@@ -46,8 +46,8 @@ import { Geolocation } from '@capacitor/geolocation';
 interface LocationManagerProps {
   value: string;
   onChange: (value: string) => void;
-  showPostcode?: boolean;
-  trigger?: React.ReactNode;
+  showPostcode?: boolean | undefined;
+  trigger?: React.ReactNode | undefined;
 }
 
 export function LocationManager({

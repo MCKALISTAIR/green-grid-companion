@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { VERSION_STRING, BUILD_DATE } from '@/lib/version';
 import { useVersionCheck } from '@/hooks/useVersionCheck';
 import { Sparkles, Zap, Bug, Wrench, ChevronLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 

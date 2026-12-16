@@ -3,7 +3,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 interface TypewriterTextProps {
   text: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 /**

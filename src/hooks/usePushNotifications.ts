@@ -39,7 +39,7 @@ async function pushAuthHeaders(): Promise<Record<string, string> | null> {
   if (!accessToken) return null;
   return {
     'Content-Type': 'application/json',
-    apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+    apikey: import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'],
     Authorization: `Bearer ${accessToken}`,
   };
 }
@@ -77,7 +77,7 @@ export function usePushNotifications(postcode: string) {
 
       // Use query params for GET request
       const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/push-subscriptions?action=get&device_token=${encodeURIComponent(token)}`,
+        `${import.meta.env['VITE_SUPABASE_URL']}/functions/v1/push-subscriptions?action=get&device_token=${encodeURIComponent(token)}`,
         {
           method: 'GET',
           headers,
@@ -243,7 +243,7 @@ export function usePushNotifications(postcode: string) {
         }
 
         const response = await fetch(
-          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/push-subscriptions?action=upsert`,
+          `${import.meta.env['VITE_SUPABASE_URL']}/functions/v1/push-subscriptions?action=upsert`,
           {
             method: 'POST',
             headers,
@@ -307,7 +307,7 @@ export function usePushNotifications(postcode: string) {
       }
 
       const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/push-subscriptions?action=delete&device_token=${encodeURIComponent(deviceToken)}`,
+        `${import.meta.env['VITE_SUPABASE_URL']}/functions/v1/push-subscriptions?action=delete&device_token=${encodeURIComponent(deviceToken)}`,
         {
           method: 'DELETE',
           headers,

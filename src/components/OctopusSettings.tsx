@@ -17,8 +17,8 @@ export interface OctopusSettingsProps {
   apiKey: string;
   errors: Partial<Record<LinkField, string>>;
   /** Server error for the whole form (role="alert"), shown above the fields. */
-  banner?: string;
-  bannerAction?: { label: string; onClick: () => void; disabled?: boolean };
+  banner?: string | undefined;
+  bannerAction?: { label: string; onClick: () => void; disabled?: boolean | undefined } | undefined;
   busy: boolean;
   onChange: (field: LinkField, value: string) => void;
   onBlur: (field: LinkField) => void;

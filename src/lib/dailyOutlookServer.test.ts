@@ -50,7 +50,7 @@ describe('syncDailyOutlookSubscription (BH-73)', () => {
 
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('https://example.supabase.co/functions/v1/push-subscriptions?action=upsert');
-    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer jwt');
+    expect((init.headers as Record<string, string>)['Authorization']).toBe('Bearer jwt');
     const body = JSON.parse(init.body as string);
     expect(body).toMatchObject({
       device_token: 'tok-123',
@@ -229,7 +229,7 @@ describe('syncDailyOutlookSubscription session (BH-149)', () => {
     );
     expect(getAccessToken).toHaveBeenCalled();
     const init = (fetchImpl.mock.calls[0] as unknown[])[1] as RequestInit;
-    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer anon-jwt');
+    expect((init.headers as Record<string, string>)['Authorization']).toBe('Bearer anon-jwt');
   });
 
   it('makes no request without a token, and does not confirm', async () => {

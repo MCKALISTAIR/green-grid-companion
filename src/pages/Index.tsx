@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useLayoutEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { NotificationType } from '@capacitor/haptics';
@@ -57,10 +57,14 @@ const Index = () => {
   const { postcode, setPostcode } = useAppLocation();
   const [viewMode, setViewMode] = useState<DashboardViewMode>('intensity');
   const location = useLocation();
+  const navState = location.state as {
+    startProductTour?: boolean;
+    dashboardView?: string;
+  } | null;
   useLayoutEffect(() => {
-    if (location.state?.startProductTour) setViewMode('intensity');
+    if (navState?.startProductTour) setViewMode('intensity');
     // "See my footprint" after linking Octopus (PR-O1).
-    else if (location.state?.dashboardView === 'footprint') setViewMode('footprint');
+    else if (navState?.dashboardView === 'footprint') setViewMode('footprint');
   }, [location.key, location.state]);
   const { showYearWrapped, setShowYearWrapped, wrappedYear } = useYearWrappedAutoShow();
   const { selection } = useHaptics();
@@ -238,7 +242,7 @@ const Index = () => {
     }
 
     if (nextIndex !== currentIndex) {
-      setViewMode(DASHBOARD_VIEWS[nextIndex]);
+      setViewMode(DASHBOARD_VIEWS[nextIndex]!);
       setTimeout(() => {
         const activeTabEl = document.querySelector(
           '[role="tab"][aria-selected="true"]',

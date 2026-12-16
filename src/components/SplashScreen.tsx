@@ -4,7 +4,7 @@ import { onFirstContent } from '@/lib/firstContent';
 import { Capacitor } from '@capacitor/core';
 
 interface SplashScreenProps {
-  onComplete?: () => void;
+  onComplete?: (() => void) | undefined;
 }
 
 /** Longest the web splash may stay up, even if no data has arrived (motion spec §2.5). */

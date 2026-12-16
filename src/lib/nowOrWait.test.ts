@@ -160,7 +160,7 @@ describe('planLoad', () => {
   it('skips null or broken forecast values instead of treating them as zero', () => {
     const fc = forecastFrom([...flat(4, 200), ...flat(44, 190)]);
     // A missing value must not look like a 0 g "perfect" window.
-    (fc[10].intensity as { forecast: unknown }).forecast = null;
+    (fc[10]!.intensity as { forecast: unknown }).forecast = null;
     const plan = planLoad({ forecast: fc, liveIntensity: 200, now: NOW });
     expect(plan.action).toBe('use_now');
   });

@@ -2,9 +2,9 @@ import { cn } from '@/lib/utils';
 
 interface PageHeaderProps {
   title: string;
-  description?: string;
-  className?: string;
-  actions?: React.ReactNode;
+  description?: string | undefined;
+  className?: string | undefined;
+  actions?: React.ReactNode | undefined;
 }
 
 /**

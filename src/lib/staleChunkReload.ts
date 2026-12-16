@@ -14,7 +14,7 @@ export interface StaleChunkDeps {
   target: Pick<Window, 'addEventListener'>;
   storage: Pick<Storage, 'getItem' | 'setItem'>;
   reload: () => void;
-  now?: () => number;
+  now?: (() => number) | undefined;
 }
 
 export function installStaleChunkReload(deps: StaleChunkDeps): void {

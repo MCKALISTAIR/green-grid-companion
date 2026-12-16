@@ -18,9 +18,9 @@ interface TurbineSpeedInput {
   windSpeed: number;
   weatherKnown: boolean;
   /** Position in its row; known weather only (staggers the speeds). */
-  index?: number;
+  index?: number | undefined;
   /** Countryside depth layer; known weather only (back turbines turn slower). */
-  layer?: 'back' | 'mid' | 'front';
+  layer?: 'back' | 'mid' | 'front' | undefined;
 }
 
 export function turbineRotationSeconds({

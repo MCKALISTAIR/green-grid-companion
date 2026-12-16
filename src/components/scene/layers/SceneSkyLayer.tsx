@@ -26,9 +26,9 @@ export interface SceneSkyLayerProps {
   /** BH-96: every tap on the sun (pointerup). The scene counts taps (useTapCount). */
   onSunTap: () => void;
   /** BH-90: where unknown-weather clouds may start (hero text bottom + 34). */
-  cloudTopPx?: number;
+  cloudTopPx?: number | undefined;
   /** BH-117: city scenes draw the cloud bank behind the skyline instead (SceneCloudBankLayer). */
-  bankBehindSkyline?: boolean;
+  bankBehindSkyline?: boolean | undefined;
 }
 
 /**

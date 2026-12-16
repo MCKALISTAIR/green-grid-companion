@@ -22,15 +22,15 @@ export interface TourPlacementInput {
   viewport: { width: number; height: number };
   /** Top of the bottom nav, or the viewport height when there is none. */
   navTop: number;
-  preferred?: 'top' | 'bottom';
+  preferred?: 'top' | 'bottom' | undefined;
   /** Gap between the highlighted stage and the tip. */
-  gap?: number;
+  gap?: number | undefined;
   /** driver.js stagePadding around the target. */
-  stagePadding?: number;
+  stagePadding?: number | undefined;
   /** Minimum distance from the viewport edges. */
-  collisionPadding?: number;
+  collisionPadding?: number | undefined;
   /** When false (scroll/resize repaint), never ask to scroll. */
-  allowScroll?: boolean;
+  allowScroll?: boolean | undefined;
 }
 
 export interface TourPlacement {

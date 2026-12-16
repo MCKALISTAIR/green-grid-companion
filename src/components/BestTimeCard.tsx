@@ -10,9 +10,9 @@ import { getNowOrWaitDecision } from '@/lib/nowOrWait';
 interface BestTimeCardProps {
   forecast: ForecastData[];
   /** Live intensity, so the worst-window card agrees with the now-or-wait card. */
-  intensity?: number;
+  intensity?: number | undefined;
   /** Half-hour start of the live reading; a stale one never gives a "use now". */
-  lastUpdated?: string | null;
+  lastUpdated?: string | null | undefined;
 }
 
 export function WorstTimeSlot({ forecast, intensity, lastUpdated = null }: BestTimeCardProps) {

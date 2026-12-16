@@ -47,10 +47,10 @@ describe('attribution', () => {
       ),
     );
     const items = await getRegionalHistoryAndForecast(13, 'x', 'y');
-    expect(items[0].intensity.actual).toBe(197); // 50% gas × NESO CCGT 394
-    expect(isEstimatedActual(items[0])).toBe(true);
-    expect(isEstimatedActual(items[1])).toBe(false);
+    expect(items[0]!.intensity.actual).toBe(197); // 50% gas × NESO CCGT 394
+    expect(isEstimatedActual(items[0]!)).toBe(true);
+    expect(isEstimatedActual(items[1]!)).toBe(false);
     expect(actualSeriesLabel(items)).toBe('Estimate');
-    expect(actualSeriesLabel([items[1]])).toBe('Actual');
+    expect(actualSeriesLabel([items[1]!])).toBe('Actual');
   });
 });

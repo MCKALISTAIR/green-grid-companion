@@ -70,7 +70,7 @@ function useSmartRefetch(refetchFn: () => Promise<void>, enabled: boolean) {
           try {
             if (globalRefetchFn) await globalRefetchFn();
           } catch (e) {
-            logger.warn('Smart refetch failed', e);
+            logger.warn('Smart refetch failed', { error: e });
           }
           scheduleNext();
         }, msUntilNext);

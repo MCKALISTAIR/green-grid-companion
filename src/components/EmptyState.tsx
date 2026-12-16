@@ -7,8 +7,8 @@ interface EmptyStateProps {
   icon: LucideIcon;
   title: string;
   description: string;
-  action?: ReactNode;
-  fullScreen?: boolean;
+  action?: ReactNode | undefined;
+  fullScreen?: boolean | undefined;
 }
 
 export function EmptyState({

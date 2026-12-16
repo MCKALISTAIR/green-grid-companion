@@ -3,8 +3,8 @@ import { motion } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 interface StarsProps {
-  count?: number;
-  visibility?: number; // 0-1, affected by pollution
+  count?: number | undefined;
+  visibility?: number | undefined; // 0-1, affected by pollution
 }
 
 interface Star {

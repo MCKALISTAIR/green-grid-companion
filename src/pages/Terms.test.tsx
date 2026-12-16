@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from '@/lib/router-compat';
 import Terms from './Terms';
 import termsSource from '@/content/terms.md?raw';
 import { parseMarkdown } from '@/lib/simpleMarkdown';

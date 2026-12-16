@@ -60,6 +60,6 @@ describe('/history chart (South Scotland, 4 to 11 Oct)', () => {
       { forecast: null, actual: null },
     ]);
     expect(averageForecast(rows)).toBe(100);
-    expect(averageForecast([rows[1]])).toBeNull();
+    expect(averageForecast([rows[1]!])).toBeNull();
   });
 });

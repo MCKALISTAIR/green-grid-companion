@@ -25,7 +25,7 @@ export interface CountrysideSceneLayersProps {
   hydroPercentage: number;
   isRaining: boolean;
   /** PR-2b: NESO haze band; the gas plant smokes at moderate and above. */
-  hazeBand?: HazeBand;
+  hazeBand?: HazeBand | undefined;
 }
 
 export function CountrysideSceneLayers({

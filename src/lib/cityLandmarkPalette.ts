@@ -129,8 +129,8 @@ export function capHazeInFront(hex: string, actual: number, cap: number, tint = 
   const c = hexToRgb(hex);
   const h = hexToRgb(tint);
   const out = c.map((v, i) => {
-    const want = v * (1 - cap) + h[i] * cap;
-    return Math.max(0, Math.min(255, Math.round((want - h[i] * actual) / (1 - actual))));
+    const want = v * (1 - cap) + h[i]! * cap;
+    return Math.max(0, Math.min(255, Math.round((want - h[i]! * actual) / (1 - actual))));
   });
   return '#' + out.map((v) => v.toString(16).padStart(2, '0')).join('');
 }
@@ -157,23 +157,23 @@ function rgbToHex([r, g, b]: [number, number, number]): string {
 export function mixHex(a: string, b: string, t: number): string {
   const ca = hexToRgb(a);
   const cb = hexToRgb(b);
-  return rgbToHex([0, 1, 2].map((i) => ca[i] + (cb[i] - ca[i]) * t) as [number, number, number]);
+  return rgbToHex([0, 1, 2].map((i) => ca[i]! + (cb[i]! - ca[i]!) * t) as [number, number, number]);
 }
 
 /** Lower HSL lightness by `points` (0-100 scale). */
 export function darkenHex(hex: string, points: number): string {
   const [r, g, b] = hexToRgb(hex).map((v) => v / 255);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
+  const max = Math.max(r!, g, b);
+  const min = Math.min(r!, g, b);
   const l = (max + min) / 2;
   const d = max - min;
   let h = 0;
   let s = 0;
   if (d !== 0) {
     s = d / (1 - Math.abs(2 * l - 1));
-    if (max === r) h = ((g - b) / d) % 6;
-    else if (max === g) h = (b - r) / d + 2;
-    else h = (r - g) / d + 4;
+    if (max === r) h = ((g! - b!) / d) % 6;
+    else if (max === g) h = (b! - r!) / d + 2;
+    else h = (r! - g!) / d + 4;
     h *= 60;
     if (h < 0) h += 360;
   }
@@ -203,10 +203,10 @@ export function contrastRatio(a: string, b: string): number {
       const c = v / 255;
       return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
     });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!;
   };
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
+  return (hi! + 0.05) / (lo! + 0.05);
 }
 
 const SUN_TIMES: TimeOfDay[] = ['dawn', 'morning', 'midday', 'afternoon', 'sunset'];
@@ -233,7 +233,7 @@ export function getLandmarkLight({
   timeOfDay: TimeOfDay;
   weather: CityWeatherState;
   heroLit: boolean;
-  synthwaveMode?: boolean;
+  synthwaveMode?: boolean | undefined;
 }): LandmarkLight {
   if (synthwaveMode || weather === 'fog') return { rim: null, heroWindows: false };
   const sunUp = weather === 'clear' && SUN_TIMES.includes(timeOfDay);
@@ -279,9 +279,9 @@ export function getEdinburghCastleColours({
 }: {
   timeOfDay: TimeOfDay;
   weather: CityWeatherState;
-  nesoIndex?: string;
+  nesoIndex?: string | undefined;
   heroLit: boolean;
-  synthwaveMode?: boolean;
+  synthwaveMode?: boolean | undefined;
 }): EdinburghCastleColours {
   const afterDark = timeOfDay === 'dusk' || timeOfDay === 'night';
   const floodlit = afterDark && heroLit && weather !== 'fog';

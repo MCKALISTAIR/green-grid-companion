@@ -25,16 +25,16 @@ import { getFuelHex, getFuelIcon } from '@/lib/fuelVisuals';
 
 interface GenerationMixBarProps {
   mix: MixItem[];
-  showMW?: boolean;
-  frequency?: number | null;
-  embeddedSolarMW?: number | null;
+  showMW?: boolean | undefined;
+  frequency?: number | null | undefined;
+  embeddedSolarMW?: number | null | undefined;
   /**
    * Where this mix applies — Intensity is regional (NESO), Demand is national
    * (Elexon). Shown so the two tabs don’t look like contradictory numbers.
    */
-  scopeLabel?: string;
+  scopeLabel?: string | undefined;
   /** Hide the in-bar heading when a parent section already titles the block. */
-  hideHeading?: boolean;
+  hideHeading?: boolean | undefined;
 }
 
 export function GenerationMixBar({
@@ -264,7 +264,7 @@ export function GenerationMixBar({
                 >
                   <div className="flex items-center gap-2">
                     <div
-                      className={`w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 ${getFuelColor(item.fuel)}`}
+                      className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${getFuelColor(item.fuel)}`}
                     >
                       <Icon className="w-3 h-3 text-white" aria-hidden="true" />
                     </div>
@@ -342,7 +342,7 @@ export function GenerationMixBar({
                   <div className="flex items-center justify-between px-3 pt-3 pb-1">
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${getFuelColor(item.fuel)}`}
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${getFuelColor(item.fuel)}`}
                       >
                         <Icon className="w-5 h-5 text-white" aria-hidden="true" />
                       </div>
@@ -394,17 +394,17 @@ export function GenerationMixBar({
                     totalSolarMW > 0 && (
                       <div className="px-3 pb-2 pl-[3.25rem] space-y-1 border-t border-border/30 pt-2 mt-1">
                         <div className="flex items-center gap-2 text-xs">
-                          <Factory className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+                          <Factory className="w-3 h-3 text-muted-foreground shrink-0" />
                           <span className="text-muted-foreground">Utility-scale</span>
                           <span className="ml-auto font-medium tabular-nums">
-                            {((totalSolarMW - embeddedSolarMW) / 1000).toFixed(2)} GW
+                            {((totalSolarMW - embeddedSolarMW!) / 1000).toFixed(2)} GW
                           </span>
                         </div>
                         <div className="flex items-center gap-2 text-xs">
-                          <Home className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+                          <Home className="w-3 h-3 text-muted-foreground shrink-0" />
                           <span className="text-muted-foreground">Rooftop / Embedded</span>
                           <span className="ml-auto font-medium tabular-nums">
-                            {(embeddedSolarMW / 1000).toFixed(2)} GW
+                            {(embeddedSolarMW! / 1000).toFixed(2)} GW
                           </span>
                         </div>
                       </div>

@@ -60,13 +60,13 @@ interface BuildSceneConfigInput {
   synthwaveMode: boolean;
   isNight: boolean;
   /** Drives ground plane dialect (city pavement vs countryside grass). */
-  sceneType?: SceneType;
+  sceneType?: SceneType | undefined;
   /** False while the weather is unknown; turbines idle and the hero halo is hidden. */
-  weatherKnown?: boolean;
+  weatherKnown?: boolean | undefined;
   /** PR-2b: haze band from the NESO index (see getHazeBand). Defaults to none. */
-  hazeBand?: HazeBand;
+  hazeBand?: HazeBand | undefined;
   /** Share of the mix from solar (%). Drives panel brightness; undefined = unknown. */
-  solarShare?: number;
+  solarShare?: number | undefined;
 }
 
 /**

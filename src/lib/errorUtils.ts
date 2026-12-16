@@ -5,16 +5,16 @@
 export interface ErrorInfo {
   title: string;
   description: string;
-  steps?: string[];
-  isOffline?: boolean;
+  steps?: string[] | undefined;
+  isOffline?: boolean | undefined;
 }
 
 /**
  * Context information for better error messages
  */
 export interface ErrorContext {
-  feature?: 'octopus' | 'notifications' | 'location' | 'data' | 'auth';
-  action?: 'save' | 'fetch' | 'sync' | 'link' | 'disconnect' | 'calculate';
+  feature?: 'octopus' | 'notifications' | 'location' | 'data' | 'auth' | undefined;
+  action?: 'save' | 'fetch' | 'sync' | 'link' | 'disconnect' | 'calculate' | undefined;
 }
 
 /**

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, act, fireEvent } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from '@/lib/router-compat';
 import { CONSENT_STORAGE_KEY, CONSENT_VERSION_KEY, getConsent } from '@/lib/consent';
 import { overlayQueue } from '@/lib/overlayQueue';
 import { CONSENT_COPY } from '@/lib/voice/consentCopy';
@@ -44,7 +44,7 @@ describe('CookieConsent (privacy choice sheet)', () => {
       .getAllByRole('button')
       .filter((b) => b.textContent === 'Decline' || b.textContent === 'Accept');
     expect(buttons.map((b) => b.textContent)).toEqual(['Decline', 'Accept']);
-    expect(buttons[0].className).toBe(buttons[1].className);
+    expect(buttons[0]!.className).toBe(buttons[1]!.className);
     expect(screen.queryByRole('button', { name: /close/i })).toBeNull();
     expect(screen.queryByRole('checkbox')).toBeNull();
   });

@@ -77,7 +77,7 @@ describe('scrubEvent / scrubBreadcrumb', () => {
     const json = JSON.stringify(out);
     expect(json).not.toMatch(/EH1|55\.95|-3\.19/);
     expect(out.user).toBeUndefined();
-    expect(out.breadcrumbs?.[0].data?.status_code).toBe(200);
+    expect(out.breadcrumbs?.[0]!.data?.['status_code']).toBe(200);
   });
 
   it('scrubs breadcrumb urls', () => {
@@ -85,7 +85,7 @@ describe('scrubEvent / scrubBreadcrumb', () => {
       category: 'navigation',
       data: { from: '/', to: '/map?lat=51.5&lon=-0.12' },
     });
-    expect(crumb.data?.to).toBe(`/map?lat=${REDACTED}&lon=${REDACTED}`);
+    expect(crumb.data?.['to']).toBe(`/map?lat=${REDACTED}&lon=${REDACTED}`);
   });
 });
 
@@ -109,7 +109,7 @@ describe('BH-146: sign-in tokens and secrets', () => {
         to: '/auth/callback?access_token=aaa&refresh_token=bbb&provider_token=ccc&code=ddd',
       },
     });
-    expect(crumb.data?.to).toBe(
+    expect(crumb.data?.['to']).toBe(
       `/auth/callback?access_token=${REDACTED}&refresh_token=${REDACTED}&provider_token=${REDACTED}&code=${REDACTED}`,
     );
   });

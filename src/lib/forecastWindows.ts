@@ -65,7 +65,7 @@ export function getBestWorstWindows(forecast: ForecastData[]): ForecastWindow | 
           Number.isFinite(slot.intensity.forecast) &&
           slot.intensity.forecast >= 0 &&
           Date.parse(slot.to) - Date.parse(slot.from) === 30 * 60_000 &&
-          (j === 0 || Date.parse(slot.from) === Date.parse(window[j - 1].to)) &&
+          (j === 0 || Date.parse(slot.from) === Date.parse(window[j - 1]!.to)) &&
           !futureForecast.some(
             (other, k) =>
               k !== i + j &&
@@ -88,10 +88,10 @@ export function getBestWorstWindows(forecast: ForecastData[]): ForecastWindow | 
 
   if (!Number.isFinite(minSum)) return null;
   return {
-    bestStart: parseISO(futureForecast[minStartIndex].from),
-    bestEnd: parseISO(futureForecast[minStartIndex + OPTIMAL_WINDOW_SLOTS - 1].to),
-    worstStart: parseISO(futureForecast[maxStartIndex].from),
-    worstEnd: parseISO(futureForecast[maxStartIndex + OPTIMAL_WINDOW_SLOTS - 1].to),
+    bestStart: parseISO(futureForecast[minStartIndex]!.from),
+    bestEnd: parseISO(futureForecast[minStartIndex + OPTIMAL_WINDOW_SLOTS - 1]!.to),
+    worstStart: parseISO(futureForecast[maxStartIndex]!.from),
+    worstEnd: parseISO(futureForecast[maxStartIndex + OPTIMAL_WINDOW_SLOTS - 1]!.to),
     minAvg: Math.round(minSum / OPTIMAL_WINDOW_SLOTS),
     maxAvg: Math.round(maxSum / OPTIMAL_WINDOW_SLOTS),
   };

@@ -3,11 +3,11 @@ import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 
 interface ErrorStateProps {
-  title?: string;
-  description?: string;
-  steps?: string[];
-  retry?: () => void;
-  fullScreen?: boolean;
+  title?: string | undefined;
+  description?: string | undefined;
+  steps?: string[] | undefined;
+  retry?: (() => void) | undefined;
+  fullScreen?: boolean | undefined;
 }
 
 export function ErrorState({

@@ -21,10 +21,10 @@ export function SceneSun({
   tone = 'day',
   haze = 'none',
 }: {
-  r?: number;
-  tone?: SunTone;
+  r?: number | undefined;
+  tone?: SunTone | undefined;
   /** PR-2b: haze dims the halo (x0.80 / 0.65 / 0.50) and warms the disc at high and above. */
-  haze?: HazeBand;
+  haze?: HazeBand | undefined;
 }) {
   const id = useId().replace(/:/g, '');
   const [c0, c1] = SUN_COLOURS[tone];
@@ -83,7 +83,7 @@ export function SceneCloud({
   scale = 1,
   colours,
 }: {
-  scale?: number;
+  scale?: number | undefined;
   colours: readonly [string, string] | readonly string[];
 }) {
   const id = useId().replace(/:/g, '');
@@ -181,7 +181,7 @@ function bankEdgePath(w: number, y: number) {
  * (CLOUD_BANK_DAY_BELOW_TEXT); at dusk and night it keeps the night colours.
  * Without `topPx` (scene test page, compact scenes) it hangs from the top as before.
  */
-export function CloudBank({ night = false, topPx }: { night?: boolean; topPx?: number }) {
+export function CloudBank({ night = false, topPx }: { night?: boolean | undefined; topPx?: number | undefined }) {
   const [front, back] = night ? CLOUD_BANK_COLOURS.night : CLOUD_BANK_COLOURS.day;
   if (topPx != null) {
     const top = Math.round(topPx);
@@ -271,7 +271,7 @@ export function CloudBank({ night = false, topPx }: { night?: boolean; topPx?: n
 }
 
 /** Three tapered filled streaks (wind ≥ 25 km/h). */
-export function WindStreaks({ opacity = 0.7 }: { opacity?: number }) {
+export function WindStreaks({ opacity = 0.7 }: { opacity?: number | undefined }) {
   const st = (dx: number, dy: number, L: number) =>
     `M${dx} ${dy} C${dx + L * 0.3} ${dy - 3} ${dx + L * 0.7} ${dy - 3} ${dx + L} ${dy + 0.2} C${dx + L * 0.7} ${dy + 1.4} ${dx + L * 0.3} ${dy + 1.4} ${dx} ${dy}Z`;
   return (
@@ -291,7 +291,7 @@ export function WindStreaks({ opacity = 0.7 }: { opacity?: number }) {
 }
 
 /** Short rounded capsules at 14°, max 40, count by precipitation intensity. */
-export function RainCapsules({ intensity = 0.5 }: { intensity?: number }) {
+export function RainCapsules({ intensity = 0.5 }: { intensity?: number | undefined }) {
   const n = Math.max(12, Math.min(40, Math.round(40 * intensity)));
   const drops = Array.from({ length: n }, (_, i) => ({
     x: ((i * 53) % 400) + 4,
@@ -347,7 +347,7 @@ export function FogVeil() {
 }
 
 /** Two-ribbon aurora: night + zero/very clean + clear-ish sky. */
-export function AuroraRibbon({ opacity = 0.38 }: { opacity?: number }) {
+export function AuroraRibbon({ opacity = 0.38 }: { opacity?: number | undefined }) {
   const w = 400;
   const y = 70;
   return (
@@ -398,8 +398,8 @@ export function UnknownWeatherCloudBank({
   topPx,
   timeOfDay = 'midday',
 }: {
-  topPx?: number;
-  timeOfDay?: string;
+  topPx?: number | undefined;
+  timeOfDay?: string | undefined;
 }) {
   const id = useId().replace(/:/g, '');
   const [ref, width] = useWidth<HTMLDivElement>(400);

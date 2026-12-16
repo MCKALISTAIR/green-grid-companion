@@ -8,9 +8,9 @@ interface SheepProps {
   /** Feet x and y in the mid-layer SVG units. */
   x: number;
   y: number;
-  width?: number;
+  width?: number | undefined;
   isNight: boolean;
-  delay?: number;
+  delay?: number | undefined;
 }
 
 const SheepPhrases = [
@@ -37,7 +37,7 @@ export function Sheep({ x, y, width = SHEEP_WIDTH, isNight, delay = 0 }: SheepPr
 
     // Pick random phrase
     const randomPhrase = SheepPhrases[Math.floor(Math.random() * SheepPhrases.length)];
-    setBubbleText(randomPhrase);
+    setBubbleText(randomPhrase ?? null);
     setClickCount((prev) => prev + 1);
 
     setTimeout(() => setIsJumping(false), 1000);

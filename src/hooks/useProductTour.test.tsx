@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
   location: { pathname: '/settings', key: 'settings' },
   request: vi.fn(() => ({ whenActive: vi.fn(), release: vi.fn() })),
 }));
-vi.mock('react-router-dom', () => ({
+vi.mock('@/lib/router-compat', () => ({
   useNavigate: () => mocks.navigate,
   useLocation: () => mocks.location,
 }));

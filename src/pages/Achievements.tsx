@@ -57,14 +57,14 @@ export default function AchievementsPage() {
               >
                 <button
                   type="button"
-                  className="w-full text-left p-4 flex gap-4 items-start min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-[inherit]"
+                  className="w-full text-left p-4 flex gap-4 items-start min-h-11 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-[inherit]"
                   aria-expanded={openId === achievement.id}
                   onClick={() =>
                     setOpenId((cur) => (cur === achievement.id ? null : achievement.id))
                   }
                 >
                   <div
-                    className={`flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center text-2xl ${
+                    className={`shrink-0 w-12 h-12 rounded-full flex items-center justify-center text-2xl ${
                       achievement.unlocked
                         ? 'bg-primary/10'
                         : 'bg-muted text-muted-foreground grayscale'

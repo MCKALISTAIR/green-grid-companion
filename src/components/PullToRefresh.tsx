@@ -8,7 +8,7 @@ import { spring } from '@/lib/motion';
 interface PullToRefreshProps {
   onRefresh: () => Promise<void> | void;
   children: ReactNode;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 function isAtTop(el: HTMLElement | null): boolean {
@@ -49,7 +49,7 @@ export function PullToRefresh({ onRefresh, children, disabled = false }: PullToR
     // toast rendered outside this tree still reaches here. Only DOM descendants count.
     if (!(e.target instanceof Node) || !e.currentTarget.contains(e.target)) return;
     if (!isAtTop(e.target as HTMLElement)) return;
-    startY.current = e.touches[0].clientY;
+    startY.current = e.touches[0]!.clientY;
     firedHaptic.current = false;
     past.current = false;
     d.stop();
@@ -57,7 +57,7 @@ export function PullToRefresh({ onRefresh, children, disabled = false }: PullToR
 
   const onTouchMove = (e: React.TouchEvent) => {
     if (startY.current === null || disabled || isRefreshing) return;
-    const dy = e.touches[0].clientY - startY.current;
+    const dy = e.touches[0]!.clientY - startY.current;
     if (dy <= 0 || !isAtTop(e.target as HTMLElement)) {
       if (dy <= 0) d.set(0);
       return;
@@ -116,7 +116,7 @@ export function PullToRefresh({ onRefresh, children, disabled = false }: PullToR
         <div className="bg-background/90 backdrop-blur shadow-md rounded-full p-2 border border-border">
           <motion.div
             className="w-6 h-6 text-primary"
-            style={isRefreshing || reduced ? undefined : { rotate }}
+            {...(isRefreshing || reduced ? {} : { style: { rotate } })}
           >
             <TurbineLogo
               className={`w-6 h-6 ${isRefreshing && !reduced ? '' : '[&_g]:!animate-none'}`}

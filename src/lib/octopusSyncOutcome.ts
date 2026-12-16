@@ -30,21 +30,21 @@ import { OCTOPUS_SYNC_COPY, toneBody } from '@/lib/voice/errorStatesCopy';
 export type SyncOutcome = 'ok' | 'credentials' | 'failed' | 'offline';
 
 interface MeterLike {
-  ok?: boolean;
-  http_status?: number;
-  error?: string;
-  footprint_ok?: boolean;
+  ok?: boolean | undefined;
+  http_status?: number | undefined;
+  error?: string | undefined;
+  footprint_ok?: boolean | undefined;
 }
 
 interface RunLike {
-  success?: boolean;
-  meters?: MeterLike[];
+  success?: boolean | undefined;
+  meters?: MeterLike[] | undefined;
 }
 
 /** sync-consumption returns a RunLike; full-sync returns { success, sync, calculation }. */
 export interface SyncResponseLike extends RunLike {
-  sync?: RunLike;
-  calculation?: RunLike;
+  sync?: RunLike | undefined;
+  calculation?: RunLike | undefined;
 }
 
 const CREDENTIAL_ERRORS = new Set([

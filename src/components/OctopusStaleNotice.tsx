@@ -14,8 +14,8 @@ export function OctopusStaleNotice({
   now,
 }: {
   latestConsumption: string | null | undefined;
-  variant?: 'settings' | 'history';
-  now?: Date;
+  variant?: 'settings' | 'history' | undefined;
+  now?: Date | undefined;
 }) {
   const f = octopusFreshness(latestConsumption, now);
   if (!f.newest) return null;

@@ -3,8 +3,8 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useId } from 'react';
 
 interface ValleyMistProps {
-  timeOfDay?: string;
-  isNight?: boolean;
+  timeOfDay?: string | undefined;
+  isNight?: boolean | undefined;
 }
 
 export function ValleyMist({ timeOfDay, isNight }: ValleyMistProps) {

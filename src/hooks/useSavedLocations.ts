@@ -170,8 +170,8 @@ export function useSavedLocations() {
 
           if (payload.eventType === 'UPDATE' || payload.eventType === 'INSERT') {
             const newData = payload.new as {
-              saved_locations?: SavedLocation[];
-              recent_locations?: string[];
+              saved_locations?: SavedLocation[] | undefined;
+              recent_locations?: string[] | undefined;
             };
             if (newData.saved_locations) {
               setSavedLocations(newData.saved_locations);

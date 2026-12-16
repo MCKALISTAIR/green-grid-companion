@@ -54,11 +54,11 @@ export const DIAGNOSTICS_DISCLOSURE = {
 } as const;
 
 export interface MonitoringEnv {
-  dsn?: string;
-  version?: string;
+  dsn?: string | undefined;
+  version?: string | undefined;
   isDev: boolean;
-  hostname?: string;
-  environment?: string;
+  hostname?: string | undefined;
+  environment?: string | undefined;
 }
 
 export function getRelease(version?: string): string {
@@ -84,7 +84,7 @@ export function buildSentryOptions(
   consentGranted: () => boolean,
 ): Sentry.BrowserOptions {
   return {
-    dsn: env.dsn?.trim() || undefined,
+    ...(env.dsn?.trim() ? { dsn: env.dsn.trim() } : {}),
     enabled: isMonitoringEnabled(env),
     release: getRelease(env.version),
     environment: getEnvironment(env),

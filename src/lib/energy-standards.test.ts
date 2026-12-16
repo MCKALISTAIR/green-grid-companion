@@ -3,7 +3,7 @@ import { getAverageDailyKwh, DEFAULT_HOUSE_TYPE, OFGEM_TDCV_2025 } from './energ
 
 describe('getAverageDailyKwh', () => {
   it('returns the default house type average when no arguments are provided', () => {
-    const expected = Number((OFGEM_TDCV_2025[DEFAULT_HOUSE_TYPE].annualKwh / 365).toFixed(2));
+    const expected = Number((OFGEM_TDCV_2025[DEFAULT_HOUSE_TYPE as Exclude<typeof DEFAULT_HOUSE_TYPE, 'CUSTOM'>].annualKwh / 365).toFixed(2));
     expect(getAverageDailyKwh()).toBe(expected);
   });
 

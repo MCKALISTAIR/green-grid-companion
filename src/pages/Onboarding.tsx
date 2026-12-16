@@ -1,6 +1,6 @@
 import { appStorage } from '@/lib/appStorage';
 import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { ArrowRight, MapPin, Navigation } from 'lucide-react';
 import { Geolocation as CapacitorGeolocation } from '@capacitor/geolocation';
 import { NotificationType } from '@capacitor/haptics';
@@ -31,7 +31,7 @@ import { ONBOARDING_COPY } from '@/lib/voice/onboardingCopy';
 
 type Notice = {
   kind: 'denied' | 'deniedForever' | 'failed' | 'invalid' | 'notFound' | 'offGrid' | 'outside';
-  area?: OffGridArea;
+  area?: OffGridArea | undefined;
 } | null;
 
 const Onboarding = () => {
@@ -309,7 +309,7 @@ const Onboarding = () => {
           <button
             type="button"
             onClick={showNational}
-            className="w-full min-h-11 rounded-md text-sm font-medium text-white/80 underline underline-offset-4 decoration-white/30 hover:decoration-white hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="w-full min-h-11 rounded-md text-sm font-medium text-white/80 underline underline-offset-4 decoration-white/30 hover:decoration-white hover:text-white transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             {c.skip}
           </button>

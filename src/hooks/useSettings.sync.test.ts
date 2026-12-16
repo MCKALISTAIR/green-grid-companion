@@ -77,7 +77,7 @@ describe('useSettings server sync (BH-133)', () => {
     await waitFor(() => expect(result.current.customAnnualKwh).toBe(2900));
     await new Promise((r) => setTimeout(r, 1500));
     for (const [row] of upsert.mock.calls) {
-      expect(row.settings.customAnnualKwh).not.toBe(9999);
+      expect(row.settings['customAnnualKwh']).not.toBe(9999);
     }
     expect(localStorage.getItem(SETTINGS_OWNER_KEY)).toBe('user-b');
   });

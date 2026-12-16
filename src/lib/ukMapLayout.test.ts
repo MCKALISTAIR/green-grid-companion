@@ -41,8 +41,8 @@ describe('layoutMarkers', () => {
 
   it('keeps markers inside the frame', () => {
     const out = layoutMarkers([{ id: 1, x: -10, y: 999 }], 208, 341, { size: 26, gap: 4 }, 48);
-    expect(out[0].px).toBe(13);
-    expect(out[0].py).toBe(341 + 48 - 13);
+    expect(out[0]!.px).toBe(13);
+    expect(out[0]!.py).toBe(341 + 48 - 13);
   });
 
   it('uses the compact 26px marker with an 11px label on narrow maps', () => {

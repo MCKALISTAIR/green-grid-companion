@@ -44,7 +44,7 @@ describe('push_subscriptions writes (BH-153)', () => {
     const sql = readFileSync(MIGRATION, 'utf8');
     const m = /postcode ~ '([^']+)'/.exec(sql);
     expect(m).not.toBeNull();
-    const re = new RegExp(m![1]);
+    const re = new RegExp(m![1]!);
     for (const input of ['sw1a', 'SW1A 1AA', 'EH1', 'gb', 'M1', 'B33 8TH']) {
       const stored = normalizeSubscriptionPostcode(input);
       expect(stored).not.toBeNull();

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { NotificationType } from '@capacitor/haptics';
 import { toast } from 'sonner';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from '@/lib/router-compat';
 import type { ForecastData } from '@/lib/carbonApi';
 import { usePeriodicRefresh } from '@/hooks/usePeriodicRefresh';
 import { useProductTour } from '@/hooks/useProductTour';
@@ -37,9 +37,9 @@ interface IndexPageEffectsOptions {
   scheduleDailyForecast: (forecast: ForecastData[]) => void;
   scheduleHighIntensityAlerts: (forecast: ForecastData[]) => void;
   /** True when the data request failed (so a stale/zero value isn't treated as a reading). */
-  isError?: boolean;
+  isError?: boolean | undefined;
   /** Notification ask after the first useful moment. Omit to never ask. */
-  notificationNudge?: NotificationNudgeDeps;
+  notificationNudge?: NotificationNudgeDeps | undefined;
 }
 
 export function useIndexPageEffects({

@@ -1,7 +1,7 @@
 export interface MixItem {
   fuel: string;
   perc: number;
-  mw?: number;
+  mw?: number | null | undefined;
 }
 
 export function getSortedMix(mix: MixItem[]): MixItem[] {

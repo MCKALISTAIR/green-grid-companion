@@ -49,7 +49,7 @@ function pickVariant(variants: readonly string[], salt: string): string {
   for (let i = 0; i < salt.length; i++) {
     hash = (hash * 31 + salt.charCodeAt(i)) >>> 0;
   }
-  return variants[hash % variants.length];
+  return variants[hash % variants.length] ?? '';
 }
 
 export interface ConditionParts {

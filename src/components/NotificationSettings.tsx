@@ -21,7 +21,7 @@ import { logger } from '@/lib/logger';
 import { TEST_NOTIFICATION } from '@/lib/voice/notificationCopy';
 
 interface NotificationSettingsProps {
-  onClose?: () => void;
+  onClose?: (() => void) | undefined;
 }
 
 export function NotificationSettings({ onClose: _onClose }: NotificationSettingsProps) {
@@ -212,8 +212,8 @@ export function NotificationSettings({ onClose: _onClose }: NotificationSettings
             </div>
             <Slider
               value={[localThreshold]}
-              onValueChange={([value]) => setLocalThreshold(value)}
-              onValueCommit={([value]) => updatePreference('lowIntensityThreshold', value)}
+              onValueChange={([value]) => setLocalThreshold(value!)}
+              onValueCommit={([value]) => updatePreference('lowIntensityThreshold', value!)}
               min={0}
               max={100}
               step={1}
@@ -286,8 +286,8 @@ export function NotificationSettings({ onClose: _onClose }: NotificationSettings
             </div>
             <Slider
               value={[localHighThreshold]}
-              onValueChange={([value]) => setLocalHighThreshold(value)}
-              onValueCommit={([value]) => updatePreference('highIntensityThreshold', value)}
+              onValueChange={([value]) => setLocalHighThreshold(value!)}
+              onValueCommit={([value]) => updatePreference('highIntensityThreshold', value!)}
               min={highIntensityBounds?.min ?? 0}
               max={highIntensityBounds?.max ?? 100}
               step={1}

@@ -43,15 +43,15 @@ import {
 export interface GasPlantProps {
   band: HazeBand;
   isNight: boolean;
-  x?: number;
+  x?: number | undefined;
   /** Override the day and night tokens (the city far layer wants a darker silhouette). */
-  tokens?: { day: PlantTokens; night: PlantTokens };
+  tokens?: { day: PlantTokens; night: PlantTokens } | undefined;
   /**
    * The transform the plant is drawn under (the city far layer scales and moves it),
    * so the sky above the stack is measured in the owning SVG's units and converted
    * back to the plant's own units for the plume cap (#240).
    */
-  frame?: { dy: number; scale: number };
+  frame?: { dy: number; scale: number } | undefined;
 }
 
 type PlantTokens = { light: string; shade: string; band: string };
@@ -71,7 +71,7 @@ export function GasPlant({
   // drift or lean, until wind_direction_10m is fetched (follow-up bug in BUGS.md).
   const puffCount = smoke ? (reduced ? SMOKE_STATIC_PUFFS : smoke.puffs) : 0;
   const r = SMOKE_PUFF.startPx / 2;
-  const skyUnits = useSkyUnitsAbove(frame.dy + stacks[0].top * frame.scale);
+  const skyUnits = useSkyUnitsAbove(frame.dy + stacks[0]!.top * frame.scale);
   const localSky = skyUnits.units == null ? null : skyUnits.units / frame.scale;
   const rise =
     smoke && showsSmoke(band)

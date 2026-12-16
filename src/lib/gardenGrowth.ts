@@ -7,7 +7,7 @@ export const GARDEN_WINDOW_DAYS = 14;
 
 function shiftDateKey(dateKey: string, days: number): string {
   const [y, m, d] = dateKey.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d + days, 12)).toISOString().slice(0, 10);
+  return new Date(Date.UTC(y!, m! - 1, d! + days, 12)).toISOString().slice(0, 10);
 }
 
 /** The last 14 complete UK days before today, oldest first. */
@@ -21,7 +21,7 @@ export function gardenWindowKeys(now: Date): string[] {
 /** Fetch range for the window: first day's London midnight to today's London midnight. */
 export function gardenWindowRange(now: Date): { from: Date; to: Date } {
   const keys = gardenWindowKeys(now);
-  return { from: londonMidnight(keys[0]), to: londonMidnight(londonDateKey(now)) };
+  return { from: londonMidnight(keys[0]!), to: londonMidnight(londonDateKey(now)) };
 }
 
 /**

@@ -14,7 +14,7 @@ const TINT: Record<ErrorTint, string> = {
 export interface ErrorAction {
   label: string;
   onClick: () => void;
-  kind?: 'primary' | 'secondary' | 'destructive';
+  kind?: 'primary' | 'secondary' | 'destructive' | undefined;
 }
 
 export function ErrorActionButton({ label, onClick, kind = 'primary' }: ErrorAction) {
@@ -23,7 +23,7 @@ export function ErrorActionButton({ label, onClick, kind = 'primary' }: ErrorAct
       type="button"
       onClick={onClick}
       className={cn(
-        'inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+        'inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-bold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         kind === 'primary' && 'bg-[#2f7d5b] text-white hover:bg-[#276b4e]',
         kind === 'destructive' && 'bg-[#a3261a] text-white hover:bg-[#8a2016]',
         kind === 'secondary' && 'border border-border bg-background text-foreground hover:bg-muted',
@@ -38,14 +38,14 @@ interface ErrorStateCardProps {
   tint: ErrorTint;
   icon: LucideIcon;
   /** Optional: without one, the icon sits beside the body (BH-89's offline card). */
-  title?: string;
-  body?: ReactNode;
-  actions?: ErrorAction[];
-  children?: ReactNode;
-  className?: string;
-  testId?: string;
+  title?: string | undefined;
+  body?: ReactNode | undefined;
+  actions?: ErrorAction[] | undefined;
+  children?: ReactNode | undefined;
+  className?: string | undefined;
+  testId?: string | undefined;
   /** 'alert' for failures the user just caused; 'status' otherwise. */
-  role?: 'status' | 'alert';
+  role?: 'status' | 'alert' | undefined;
 }
 
 export function ErrorStateCard({

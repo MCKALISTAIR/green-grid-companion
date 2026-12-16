@@ -31,6 +31,6 @@ describe('WorstTimeSlot passes the reading time to now-or-wait (BH-59 follow-up)
       />,
     );
     expect(spy).toHaveBeenCalled();
-    expect(spy.mock.calls[0][3]).toBe('2026-01-01T00:00:00Z');
+    expect(spy.mock.calls[0]![3]).toBe('2026-01-01T00:00:00Z');
   });
 });

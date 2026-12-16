@@ -5,7 +5,7 @@ import { useMemo } from 'react';
  * Snow ground cover — white undulating layer at the base of the scene.
  * Intensity controls how thick the snow looks (0-1).
  */
-export function SnowGround({ intensity = 0.6 }: { intensity?: number }) {
+export function SnowGround({ intensity = 0.6 }: { intensity?: number | undefined }) {
   const opacity = 0.5 + intensity * 0.4;
 
   const snowSparkles = useMemo(() => {
@@ -115,7 +115,7 @@ export function FrozenPond() {
 /**
  * Icicles hanging from factory/structure edges.
  */
-export function Icicles({ x = 0, count = 5 }: { x?: number; count?: number }) {
+export function Icicles({ x = 0, count = 5 }: { x?: number | undefined; count?: number | undefined }) {
   const icicles = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => ({

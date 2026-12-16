@@ -44,7 +44,7 @@ export function londonDayLabel(date: Date, now: Date = new Date()): string {
   if (key === londonDateKey(now)) return '';
   // Noon-to-noon step avoids DST edge cases when finding "tomorrow".
   const [y, m, d] = londonDateKey(now).split('-').map(Number);
-  const tomorrowNoonUtc = new Date(Date.UTC(y, m - 1, d + 1, 12));
+  const tomorrowNoonUtc = new Date(Date.UTC(y!, m! - 1, d! + 1, 12));
   if (key === londonDateKey(tomorrowNoonUtc)) return 'tomorrow';
   return weekdayFormatter.format(date);
 }
@@ -110,7 +110,7 @@ export function pickedDateKey(date: Date): string {
 /** The instant of 00:00 Europe/London on `dateKey` (YYYY-MM-DD). UK midnight is never skipped or repeated. */
 export function londonMidnight(dateKey: string): Date {
   const [y, m, d] = dateKey.split('-').map(Number);
-  const utcMidnight = Date.UTC(y, m - 1, d);
+  const utcMidnight = Date.UTC(y!, m! - 1, d);
   // UK is UTC+0 or UTC+1, so London midnight is UTC midnight or one hour before.
   for (const candidate of [utcMidnight, utcMidnight - HOUR_MS]) {
     const at = new Date(candidate);
@@ -122,7 +122,7 @@ export function londonMidnight(dateKey: string): Date {
 /** Next calendar day key, stepping noon to noon so clock changes can't skip a day. */
 export function nextDateKey(dateKey: string): string {
   const [y, m, d] = dateKey.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d + 1, 12)).toISOString().slice(0, 10);
+  return new Date(Date.UTC(y!, m! - 1, d! + 1, 12)).toISOString().slice(0, 10);
 }
 
 /** Start (London midnight) and inclusive end (1 ms before the next London midnight) of a UK day. */
@@ -167,10 +167,10 @@ export function formatLondonSlotSpoken(date: Date): string {
   const zone = londonRepeatedZone(date);
   if (!zone) return time;
   const [h, m] = time.split(':').map(Number);
-  const h12 = h % 12 === 0 ? 12 : h % 12;
+  const h12 = h! % 12 === 0 ? 12 : h! % 12;
   const clock = m === 0 ? `${h12}` : `${h12}:${String(m).padStart(2, '0')}`;
   const when = zone === 'BST' ? 'before' : 'after';
-  return `${clock} ${h < 12 ? 'am' : 'pm'} ${zone}, ${when} the clocks went back`;
+  return `${clock} ${h! < 12 ? 'am' : 'pm'} ${zone}, ${when} the clocks went back`;
 }
 
 const dayMonthFormatter = new Intl.DateTimeFormat('en-GB', {

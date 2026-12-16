@@ -16,7 +16,7 @@ import {
   TrendingUp,
   Leaf,
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { ensureAuthSession } from '@/lib/auth-utils';
 import { AnimatePresence, motion } from 'framer-motion';
 import { stateTransition } from '@/lib/motion';

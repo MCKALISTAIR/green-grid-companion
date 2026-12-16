@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from '@/lib/router-compat';
 
 const refetch = vi.fn();
 vi.mock('@/hooks/useCarbonData', () => ({
@@ -48,7 +48,7 @@ describe('Planner forecast error (Design state 6)', () => {
     expect(card).toHaveTextContent(
       "Your choice is saved. We'll find the best time as soon as the forecast loads.",
     );
-    fireEvent.click(screen.getAllByRole('button', { name: 'Retry' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Retry' })[0]!);
     expect(screen.getByTestId('planner-error-sticky')).toHaveTextContent(
       "Couldn't load the forecast",
     );

@@ -1,9 +1,9 @@
 import { motion } from 'framer-motion';
 
 interface FlowersProps {
-  positions: { x: number; y: number; color?: string }[]; // SVG coordinates for flower positions
+  positions: { x: number; y: number; color?: string | undefined }[]; // SVG coordinates for flower positions
   /** Uniform scale about the stem foot (1 = the original bee-flower size). */
-  scale?: number;
+  scale?: number | undefined;
 }
 
 /** Stem length in flower units: the foot sits this far below the flower head. */

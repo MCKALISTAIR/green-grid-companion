@@ -39,10 +39,10 @@ import {
 // Storage key for previous anonymous user ID
 
 interface AccountBackupProps {
-  isSyncing?: boolean;
-  lastSyncedAt?: Date | null;
-  onSyncNow?: () => void;
-  formatLastSync?: (date: Date | null) => string;
+  isSyncing?: boolean | undefined;
+  lastSyncedAt?: Date | null | undefined;
+  onSyncNow?: (() => void) | undefined;
+  formatLastSync?: ((date: Date | null) => string) | undefined;
 }
 
 export function AccountBackup({
@@ -509,7 +509,7 @@ export function AccountBackup({
                       value={deleteConfirmText}
                       onChange={(e) => setDeleteConfirmText(e.target.value.toUpperCase())}
                       placeholder="DELETE"
-                      className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      className="mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                       autoComplete="off"
                     />
                   </div>

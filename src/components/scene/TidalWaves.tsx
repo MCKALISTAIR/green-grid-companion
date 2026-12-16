@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useId } from 'react';
 
 interface TidalWavesProps {
-  intensity?: number; // 0-1, how active the waves are
+  intensity?: number | undefined; // 0-1, how active the waves are
 }
 
 export function TidalWaves({ intensity = 0.5 }: TidalWavesProps) {

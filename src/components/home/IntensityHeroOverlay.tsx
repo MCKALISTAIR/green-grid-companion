@@ -1,6 +1,6 @@
 import { AlertTriangle, ChevronDown, Info, Leaf, MapPin, RefreshCw, Trophy } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { useOffline } from '@/hooks/useOffline';
@@ -38,22 +38,22 @@ interface IntensityHeroOverlayProps {
   setPostcode: (value: string) => void;
   region: string | undefined;
   /** BH-29: GB figure standing in for a missing regional one. */
-  usingNationalFallback?: boolean;
-  fallbackRegionName?: string;
+  usingNationalFallback?: boolean | undefined;
+  fallbackRegionName?: string | undefined;
   intensity: number;
   previousIntensity: number | null | undefined;
   index: string;
   /** The figure is NESO's published actual for this half hour, not the forecast. */
-  isActualReading?: boolean;
+  isActualReading?: boolean | undefined;
   generationMix: GenerationMix[] | undefined;
   isLoading: boolean;
   isBackgroundFetching: boolean;
   isError: boolean;
   /** With isError: the Carbon Intensity API request itself failed (timeout, network, 5xx). */
-  nesoRequestFailed?: boolean;
+  nesoRequestFailed?: boolean | undefined;
   lastUpdated: string | null | undefined;
   /** When set, the number is a cached one: show the amber Last known chip. */
-  lastKnownAt?: string | null;
+  lastKnownAt?: string | null | undefined;
   nextUpdate: string | Date | null | undefined;
   getNextUpdate: (lastUpdated?: string) => Date | null;
   relativeTime: string;
@@ -63,7 +63,7 @@ interface IntensityHeroOverlayProps {
   onSparkleComplete: () => void;
   hideGauge: boolean;
   /** BH-143: garden stage from useSceneGrowth (low-carbon days in the last 14). */
-  growthStage?: SceneGrowthStage;
+  growthStage?: SceneGrowthStage | undefined;
 }
 
 /**
@@ -217,7 +217,7 @@ export function IntensityHeroOverlay({
               isInk ? 'text-hero-ink' : 'text-white drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)]',
             )}
           >
-            <span className="relative flex h-1.5 w-1.5 flex-shrink-0">
+            <span className="relative flex h-1.5 w-1.5 shrink-0">
               <span
                 className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-60 ${freshnessColor}`}
               />
@@ -261,7 +261,7 @@ export function IntensityHeroOverlay({
                 className="hero-chip flex min-h-11 max-w-full items-center gap-2 text-sm font-semibold tracking-wide transition-all cursor-pointer px-4 py-2 rounded-full shadow-sm group"
                 title={region || undefined}
               >
-                <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+                <MapPin className="w-3.5 h-3.5 shrink-0" />
                 <span className={usingNationalFallback ? 'whitespace-nowrap' : 'truncate'}>
                   {showLoading ? 'Loading...' : region || 'Select location'}
                 </span>
@@ -298,7 +298,7 @@ export function IntensityHeroOverlay({
                 to="/achievements"
                 data-testid="new-badge-pill"
                 data-compact="true"
-                className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#0f1a24] shadow-md transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f1a24] focus-visible:ring-offset-2"
+                className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#0f1a24] shadow-md transition-transform active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0f1a24] focus-visible:ring-offset-2"
                 aria-label={`New badge, ${unseenBadges} unseen`}
               >
                 <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -313,7 +313,7 @@ export function IntensityHeroOverlay({
               <Link
                 to="/achievements"
                 data-testid="new-badge-pill"
-                className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3.5 text-[13px] font-bold leading-none text-[#0f1a24] shadow-md transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f1a24] focus-visible:ring-offset-2"
+                className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3.5 text-[13px] font-bold leading-none text-[#0f1a24] shadow-md transition-transform active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#0f1a24] focus-visible:ring-offset-2"
                 aria-label="New badge: open the Trophy Room"
               >
                 <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -392,7 +392,7 @@ export function IntensityHeroOverlay({
                     className="hero-chip pointer-events-auto min-h-11 h-auto max-w-full gap-1.5 px-3.5 rounded-full text-[13px] font-semibold tracking-wide transition-colors"
                     title={region || undefined}
                   >
-                    <MapPin className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span
                       className={
                         usingNationalFallback && !showTrophyChip ? 'whitespace-nowrap' : 'truncate'
@@ -611,7 +611,7 @@ function FallbackInfoDot({ message }: { message: string }) {
           variant="ghost"
           size="icon"
           type="button"
-          className="pointer-events-auto min-h-11 min-w-11 h-11 w-11 rounded-full p-0 scene-hud-info flex-shrink-0"
+          className="pointer-events-auto min-h-11 min-w-11 h-11 w-11 rounded-full p-0 scene-hud-info shrink-0"
           aria-label={message}
           data-testid="regional-fallback-info"
         >

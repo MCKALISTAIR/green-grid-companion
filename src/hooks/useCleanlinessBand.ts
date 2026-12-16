@@ -44,6 +44,7 @@ export function useCleanlinessBand(intensity: number, clearAfterMs = 3500, index
       const t = setTimeout(() => setTransition(null), clearAfterMs);
       return () => clearTimeout(t);
     }
+    return undefined;
   }, [band, clearAfterMs]);
 
   return { band, transition };

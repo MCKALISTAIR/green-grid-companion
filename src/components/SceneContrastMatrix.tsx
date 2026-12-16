@@ -19,9 +19,9 @@ const HSL_RE = /hsl\(\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)%\s+(-?\d+(?:\.\d+)
 function hslStringToRgb(hsl: string): [number, number, number] | null {
   const m = HSL_RE.exec(hsl);
   if (!m) return null;
-  const h = parseFloat(m[1]);
-  const s = parseFloat(m[2]) / 100;
-  const l = parseFloat(m[3]) / 100;
+  const h = parseFloat(m[1]!);
+  const s = parseFloat(m[2]!) / 100;
+  const l = parseFloat(m[3]!) / 100;
   const c = (1 - Math.abs(2 * l - 1)) * s;
   const hp = h / 60;
   const x = c * (1 - Math.abs((hp % 2) - 1));

@@ -10,10 +10,10 @@ export function CityVehicle({
   delay = 0,
   speed = 12,
 }: {
-  direction?: 'left' | 'right';
-  isEV?: boolean;
-  delay?: number;
-  speed?: number;
+  direction?: 'left' | 'right' | undefined;
+  isEV?: boolean | undefined;
+  delay?: number | undefined;
+  speed?: number | undefined;
 }) {
   const y = direction === 'right' ? 139.5 : 143.5;
   const startX = direction === 'right' ? -20 : 420;
@@ -76,9 +76,9 @@ export function CityBus({
   isElectric = false,
   delay = 0,
 }: {
-  direction?: 'left' | 'right';
-  isElectric?: boolean;
-  delay?: number;
+  direction?: 'left' | 'right' | undefined;
+  isElectric?: boolean | undefined;
+  delay?: number | undefined;
 }) {
   const y = direction === 'right' ? 138.5 : 142.5;
   const startX = direction === 'right' ? -40 : 440;
@@ -124,8 +124,8 @@ export function TubeFlash({
   enabled = true,
   cityVariant = 'generic',
 }: {
-  enabled?: boolean;
-  cityVariant?: CityVariant;
+  enabled?: boolean | undefined;
+  cityVariant?: CityVariant | undefined;
 }) {
   if (!enabled || cityVariant !== 'london') return null;
   const y = CITY_GROUND_Y - 4;
@@ -167,7 +167,7 @@ export function Pigeon({
 }: {
   x: number;
   y: number;
-  delay?: number;
+  delay?: number | undefined;
 }) {
   const [pos, setPos] = useState({ x: initialX, y: initialY });
   const [scaleX, setScaleX] = useState<number>(CITY_SCALE.pigeon.baseScale); // Horizontal scale/flip
@@ -185,7 +185,7 @@ export function Pigeon({
 
   const updatePosition = (
     newPos: { x: number; y: number },
-    config: { duration: number; ease?: 'easeOut' | 'easeIn' | 'easeInOut' | 'linear' },
+    config: { duration: number; ease?: 'easeOut' | 'easeIn' | 'easeInOut' | 'linear' | undefined },
   ) => {
     positionRef.current = newPos;
     setTransitionConfig(config);
@@ -483,7 +483,7 @@ export function Pigeon({
 }
 
 // 🏗️ Construction crane (for high-carbon / building phase)
-export function ConstructionCrane({ x = 350, isNight }: { x?: number; isNight: boolean }) {
+export function ConstructionCrane({ x = 350, isNight }: { x?: number | undefined; isNight: boolean }) {
   const color = isNight ? '#475569' : '#f59e0b';
   return (
     <g>
@@ -542,15 +542,15 @@ export function LondonEye({
   showWheel = true,
   showStructure = true,
 }: {
-  x?: number;
-  y?: number;
-  radius?: number;
+  x?: number | undefined;
+  y?: number | undefined;
+  radius?: number | undefined;
   isNight: boolean;
-  skipIntro?: boolean;
+  skipIntro?: boolean | undefined;
   /** When false, omit the rotating rim/spokes/pods (used for the grounded front pass). */
-  showWheel?: boolean;
+  showWheel?: boolean | undefined;
   /** When false, omit legs/plinth (used for the back-layer silhouette pass). */
-  showStructure?: boolean;
+  showStructure?: boolean | undefined;
 }) {
   const podCount = 16;
   const podRadius = 1.8;
@@ -685,7 +685,7 @@ export function BatteryStorageContainer({
   cleanliness,
   isNight,
 }: {
-  x?: number;
+  x?: number | undefined;
   cleanliness: number;
   isNight: boolean;
 }) {
@@ -776,9 +776,9 @@ export function CityTraffic({
   cleanliness: number;
   isNight: boolean;
   /** Cap road clutter for one-hero composition (defaults: night 3 / day 5). */
-  maxVehicles?: number;
+  maxVehicles?: number | undefined;
   /** Bus is loud visual noise — off unless the band allows it. */
-  showBus?: boolean;
+  showBus?: boolean | undefined;
 }) {
   // More EVs when cleaner — only reshuffle when the band crosses 50%.
   const highEvShare = cleanliness > 0.5;

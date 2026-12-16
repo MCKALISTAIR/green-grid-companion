@@ -28,7 +28,7 @@ describe('searchLocation when the geocoding function fails', () => {
     vi.stubGlobal('fetch', fetchMock);
     expect(await searchLocation('Nowhere-in-particular-xyz')).toBeNull();
     expect(invoke).toHaveBeenCalledWith('geocoding', expect.anything());
-    expect(String(fetchMock.mock.calls[0][0])).toContain('nominatim.openstreetmap.org/search');
+    expect(String(fetchMock.mock.calls[0]![0])).toContain('nominatim.openstreetmap.org/search');
   });
 });
 
@@ -42,6 +42,6 @@ describe('searchLocation without a session (BH-148)', () => {
     vi.stubGlobal('fetch', fetchMock);
     expect(await searchLocation('Somewhere-else-xyz')).toBeNull();
     expect(invoke).not.toHaveBeenCalled();
-    expect(String(fetchMock.mock.calls[0][0])).toContain('nominatim.openstreetmap.org/search');
+    expect(String(fetchMock.mock.calls[0]![0])).toContain('nominatim.openstreetmap.org/search');
   });
 });

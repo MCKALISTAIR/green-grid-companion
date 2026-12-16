@@ -10,10 +10,10 @@ export function Seagull({
   delay = 0,
   scale = 1,
 }: {
-  startX?: number;
-  startY?: number;
-  delay?: number;
-  scale?: number;
+  startX?: number | undefined;
+  startY?: number | undefined;
+  delay?: number | undefined;
+  scale?: number | undefined;
 }) {
   return (
     <motion.g
@@ -64,9 +64,9 @@ export function SailingBoat({
   delay = 0,
   isNight = false,
 }: {
-  x?: number;
-  delay?: number;
-  isNight?: boolean;
+  x?: number | undefined;
+  delay?: number | undefined;
+  isNight?: boolean | undefined;
 }) {
   const hullColor = isNight ? '#334155' : '#1e3a5f';
   const sailColor = isNight ? '#94a3b8' : '#f1f5f9';
@@ -107,9 +107,9 @@ export function FishingBoat({
   delay = 0,
   isNight = false,
 }: {
-  x?: number;
-  delay?: number;
-  isNight?: boolean;
+  x?: number | undefined;
+  delay?: number | undefined;
+  isNight?: boolean | undefined;
 }) {
   const hullColor = isNight ? '#1e293b' : '#1e40af';
   const cabinColor = isNight ? '#334155' : '#f1f5f9';
@@ -166,10 +166,10 @@ export function CoastalOffshoreWind({
   windSpeed = 10,
   weatherKnown = true,
 }: {
-  count?: number;
-  windSpeed?: number;
+  count?: number | undefined;
+  windSpeed?: number | undefined;
   /** Unknown weather → every turbine at the shared idle speed */
-  weatherKnown?: boolean;
+  weatherKnown?: boolean | undefined;
 }) {
   const seconds = (i: number) =>
     turbineRotationSeconds({ kind: 'coastal', windSpeed, weatherKnown, index: i });
@@ -227,9 +227,9 @@ export function RockPool({
   y = 116,
   isNight = false,
 }: {
-  x?: number;
-  y?: number;
-  isNight?: boolean;
+  x?: number | undefined;
+  y?: number | undefined;
+  isNight?: boolean | undefined;
 }) {
   const rockColor = isNight ? '#334155' : '#78716c';
   const poolColor = isNight ? '#1e3a5f' : '#7dd3fc';
@@ -314,7 +314,7 @@ export function RockPool({
 }
 
 // 🦀 Crab — scuttles sideways
-export function Crab({ x = 280, y = 118, delay = 0 }: { x?: number; y?: number; delay?: number }) {
+export function Crab({ x = 280, y = 118, delay = 0 }: { x?: number | undefined; y?: number | undefined; delay?: number | undefined }) {
   return (
     <motion.g
       initial={{ opacity: 0 }}
@@ -369,9 +369,9 @@ export function HarbourSeal({
   y = 96,
   delay = 0,
 }: {
-  x?: number;
-  y?: number;
-  delay?: number;
+  x?: number | undefined;
+  y?: number | undefined;
+  delay?: number | undefined;
 }) {
   return (
     <motion.g
@@ -472,8 +472,8 @@ export function SeagullFlock({
   count = 4,
   isNight = false,
 }: {
-  count?: number;
-  isNight?: boolean;
+  count?: number | undefined;
+  isNight?: boolean | undefined;
 }) {
   const gulls = useMemo(
     () =>

@@ -3,7 +3,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 interface ButterflyProps {
   startX: number;
-  delay?: number;
+  delay?: number | undefined;
 }
 
 export function Butterfly({ startX, delay = 0 }: ButterflyProps) {

@@ -53,5 +53,5 @@ export function getAverageDailyKwh(
 }
 
 export function getHouseTypeLabel(type: HouseType): string {
-  return OFGEM_TDCV_2025[type].label;
+  return type === 'CUSTOM' ? 'Custom' : OFGEM_TDCV_2025[type].label;
 }

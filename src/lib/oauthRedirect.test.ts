@@ -10,7 +10,7 @@ const BASE = 'https://getgridsense.com/';
 
 function fakeDeps(
   href: string,
-  opts: { stored?: string | null; setError?: string; hang?: boolean; intended?: boolean } = {},
+  opts: { stored?: string | null | undefined; setError?: string | undefined; hang?: boolean | undefined; intended?: boolean | undefined } = {},
 ) {
   let stored = opts.stored ?? null;
   const auth: OAuthSessionClient = {

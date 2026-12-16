@@ -33,14 +33,14 @@ DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName;
 
 const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & { hideOverlay?: boolean }
+  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & { hideOverlay?: boolean | undefined }
 >(({ className, children, hideOverlay, ...props }, ref) => (
   <DrawerPortal>
     {!hideOverlay && <DrawerOverlay />}
     <DrawerPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-50 flex h-auto max-h-[96dvh] flex-col rounded-t-[20px] border border-b-0 border-border/60 bg-background outline-none',
+        'fixed inset-x-0 bottom-0 z-50 flex h-auto max-h-[96dvh] flex-col rounded-t-[20px] border border-b-0 border-border/60 bg-background outline-hidden',
         'pb-[env(safe-area-inset-bottom)]',
         className,
       )}

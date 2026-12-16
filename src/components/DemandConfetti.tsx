@@ -28,7 +28,7 @@ export function DemandConfetti() {
       id: i,
       x: 35 + Math.random() * 30, // center-ish explosion area
       y: 10 + Math.random() * 15,
-      color: COLORS[i % COLORS.length],
+      color: COLORS[i % COLORS.length]!,
       angle: Math.random() * 360,
       scale: 0.4 + Math.random() * 0.8,
       rotateSpeed: 180 + Math.random() * 360,

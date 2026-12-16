@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 
 interface RabbitProps {
-  delay?: number;
+  delay?: number | undefined;
 }
 
 export function Rabbit({ delay = 0 }: RabbitProps) {

@@ -69,7 +69,7 @@ const TIMES_OF_DAY: TimeOfDay[] = [
 ];
 export default function SceneTest() {
   const [scaleToFit, setScaleToFit] = useState(true);
-  const [selectedCase, setSelectedCase] = useState<SceneCase>(SCENE_CASES[0]);
+  const [selectedCase, setSelectedCase] = useState<SceneCase>(SCENE_CASES[0]!);
   const [sceneTypePref, setSceneTypePref] = useState<SceneTypeOpt>(() => {
     try {
       return (localStorage.getItem(PREFERENCE_KEY) as SceneTypeOpt) || 'auto';

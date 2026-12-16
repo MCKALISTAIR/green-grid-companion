@@ -1,0 +1,76 @@
+{
+ "functions": [
+  {
+   "name": "check-carbon-intensity",
+   "classification": "cron target",
+   "signal": "scheduled job referenced in supabase/migrations",
+   "outcome": "left"
+  },
+  {
+   "name": "daily-forecast",
+   "classification": "cron target",
+   "signal": "scheduled job referenced in supabase/migrations",
+   "outcome": "left"
+  },
+  {
+   "name": "weekly-digest",
+   "classification": "cron target",
+   "signal": "scheduled job referenced in supabase/migrations",
+   "outcome": "left"
+  },
+  {
+   "name": "monthly-report",
+   "classification": "cron target",
+   "signal": "scheduled job referenced in supabase/migrations",
+   "outcome": "left"
+  },
+  {
+   "name": "octopus-energy",
+   "classification": "cron target",
+   "signal": "scheduled sync referenced in supabase/migrations; also called from src/",
+   "outcome": "left"
+  },
+  {
+   "name": "cleanup-anonymous-accounts",
+   "classification": "unknown",
+   "signal": "no internal call sites; cron-secret handler",
+   "outcome": "left"
+  },
+  {
+   "name": "geocoding",
+   "classification": "unknown",
+   "signal": "external caller: referenced in supabase/migrations and called by the shipped Capacitor iOS app at its fixed URL",
+   "outcome": "left"
+  },
+  {
+   "name": "push-subscriptions",
+   "classification": "unknown",
+   "signal": "external caller: referenced in supabase/migrations and called by the shipped Capacitor iOS app at its fixed URL",
+   "outcome": "left"
+  },
+  {
+   "name": "weather",
+   "classification": "unknown",
+   "signal": "external caller: macos-menu-bar app and the shipped Capacitor iOS app call its fixed URL",
+   "outcome": "left"
+  },
+  {
+   "name": "grid-demand",
+   "classification": "unknown",
+   "signal": "external caller: the shipped Capacitor iOS app calls its fixed URL",
+   "outcome": "left"
+  },
+  {
+   "name": "delete-account",
+   "classification": "unknown",
+   "signal": "external caller: the shipped Capacitor iOS app calls its fixed URL",
+   "outcome": "left"
+  },
+  {
+   "name": "export-data",
+   "classification": "unknown",
+   "signal": "external caller: the shipped Capacitor iOS app calls its fixed URL",
+   "outcome": "left"
+  }
+ ]
+}

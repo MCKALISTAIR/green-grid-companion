@@ -27,7 +27,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 interface YearWrappedProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  year?: number;
+  year?: number | undefined;
 }
 
 type SlideType = 'intro' | 'renewables' | 'intensity' | 'highlights' | 'summary';

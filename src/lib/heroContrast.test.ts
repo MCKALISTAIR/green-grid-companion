@@ -20,13 +20,13 @@ const lum = (c: RGB) => {
     v /= 255;
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
 };
 const ratio = (a: RGB, b: RGB) => {
   const [x, y] = [lum(a), lum(b)];
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 };
-const mix = (c: RGB, o: RGB, a: number): RGB => c.map((v, i) => v * (1 - a) + o[i] * a) as RGB;
+const mix = (c: RGB, o: RGB, a: number): RGB => c.map((v, i) => v * (1 - a) + o[i]! * a) as RGB;
 const WHITE: RGB = [255, 255, 255];
 const BLACK: RGB = [0, 0, 0];
 // Weakest point of the dark HUD scrim over the text block (scene-hud-scrim ~55% stop).
@@ -111,7 +111,7 @@ describe('hero text AA with the intensity mood haze', () => {
   );
   it.each(cases)('%s passes 4.5:1', (_n, t, w, stop, m) => {
     const tone = getHeroTextTone(t, w);
-    const sky = mix(sat(parseHsl(stop), m.sat), hex(m.haze), m.a);
+    const sky = mix(sat(parseHsl(stop!), m.sat), hex(m.haze), m.a);
     const r =
       tone === 'ink' ? ratio(hex(HERO_INK), sky) : ratio(WHITE, mix(sky, BLACK, DARK_SCRIM));
     expect(r).toBeGreaterThanOrEqual(4.5);

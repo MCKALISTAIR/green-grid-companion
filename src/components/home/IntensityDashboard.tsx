@@ -23,8 +23,8 @@ interface IntensityDashboardProps {
   glowClass: string;
   showWeatherInInsights: boolean;
   /** NESO region id for the day-detail sheet (null/0 = GB national). */
-  regionId?: number | null;
-  regionName?: string;
+  regionId?: number | null | undefined;
+  regionName?: string | undefined;
 }
 
 /**

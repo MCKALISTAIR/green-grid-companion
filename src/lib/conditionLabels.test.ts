@@ -13,7 +13,7 @@ describe('getConditionLabel', () => {
   it('leads with the official band name in Cheeky, then one line', () => {
     const label = getConditionLabel('very high', 'cheeky', 'test', DAY);
     expect(label.startsWith('Very high. ')).toBe(true);
-    expect(CHEEKY_LINES['very high'].map((l) => `Very high. ${l}`)).toContain(label);
+    expect(CHEEKY_LINES['very high']!.map((l) => `Very high. ${l}`)).toContain(label);
   });
 
   it('is stable for the same band, salt and day', () => {
@@ -37,7 +37,7 @@ describe('getConditionLabel', () => {
     expect(getConditionParts('moderate', 'plain')).toEqual({ band: 'Moderate', quip: null });
     const parts = getConditionParts('moderate', 'cheeky', '', DAY);
     expect(parts.band).toBe('Moderate');
-    expect(CHEEKY_LINES.moderate).toContain(parts.quip);
+    expect(CHEEKY_LINES['moderate']).toContain(parts.quip);
   });
 });
 

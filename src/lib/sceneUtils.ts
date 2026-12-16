@@ -153,7 +153,7 @@ function sampleSegments(segments: BezierSegment[], x: number): number {
     }
   }
   // Fallback: clamp to last segment end
-  return segments[segments.length - 1].ey;
+  return segments[segments.length - 1]!.ey;
 }
 
 // Hill path definitions (must match Landscape.tsx paths)

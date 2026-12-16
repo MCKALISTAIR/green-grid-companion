@@ -4,7 +4,7 @@ import { useState } from 'react';
 interface OwlProps {
   treeX: number; // X position to perch on tree (0-400 SVG coords)
   treeY: number; // Y position on tree branch
-  scale?: number; // Optional scale factor
+  scale?: number | undefined; // Optional scale factor
 }
 
 export function Owl({ treeX, treeY, scale = 1 }: OwlProps) {

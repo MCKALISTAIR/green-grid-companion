@@ -4,7 +4,7 @@ interface SceneWaveDividerProps {
   /** 0 = dirty (flat, murky), 1 = clean (tall playful waves) */
   cleanliness: number;
   /** CSS color of the fill — should match the content area below the scene */
-  fillColor?: string;
+  fillColor?: string | undefined;
 }
 
 /** Builds a smooth SVG wave path across the full width.

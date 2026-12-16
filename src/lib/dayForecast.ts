@@ -35,11 +35,11 @@ export function londonOffsetMs(instant: number): number {
     partsFormatter.formatToParts(new Date(instant)).map((p) => [p.type, p.value]),
   );
   const wall = Date.UTC(
-    Number(parts.year),
-    Number(parts.month) - 1,
-    Number(parts.day),
-    Number(parts.hour) % 24,
-    Number(parts.minute),
+    Number(parts['year']),
+    Number(parts['month']) - 1,
+    Number(parts['day']),
+    Number(parts['hour']) % 24,
+    Number(parts['minute']),
   );
   return wall - Math.floor(instant / 60_000) * 60_000;
 }
@@ -47,7 +47,7 @@ export function londonOffsetMs(instant: number): number {
 /** Instant of a London wall-clock time on a London date ("2026-10-25", 6) -> ms. */
 export function londonWallTimeToInstant(dateKey: string, hour: number, minute = 0): number {
   const [y, m, d] = dateKey.split('-').map(Number);
-  const guess = Date.UTC(y, m - 1, d, hour, minute);
+  const guess = Date.UTC(y!, m! - 1, d, hour, minute);
   let instant = guess - londonOffsetMs(guess);
   // Second pass settles times right after a DST switch.
   instant = guess - londonOffsetMs(instant);
@@ -65,7 +65,7 @@ export interface DayBounds {
 export function londonDayBounds(dateKey: string): DayBounds {
   const [y, m, d] = dateKey.split('-').map(Number);
   const start = londonWallTimeToInstant(dateKey, 0);
-  const nextKey = londonDateKey(new Date(Date.UTC(y, m - 1, d + 1, 12)));
+  const nextKey = londonDateKey(new Date(Date.UTC(y!, m! - 1, d! + 1, 12)));
   const end = londonWallTimeToInstant(nextKey, 0);
   return { start, end, slotCount: Math.round((end - start) / SLOT_MS) };
 }
@@ -76,7 +76,7 @@ const weekdayFmt = new Intl.DateTimeFormat('en-GB', { timeZone: LONDON_TZ, weekd
 export function relativeDayLabel(dateKey: string, now: Date = new Date()): string {
   const todayKey = londonDateKey(now);
   const [y, m, d] = todayKey.split('-').map(Number);
-  const shift = (n: number) => londonDateKey(new Date(Date.UTC(y, m - 1, d + n, 12)));
+  const shift = (n: number) => londonDateKey(new Date(Date.UTC(y!, m! - 1, d! + n, 12)));
   if (dateKey === todayKey) return 'Today';
   if (dateKey === shift(1)) return 'Tomorrow';
   return weekdayFmt.format(londonWallTimeToInstant(dateKey, 12));

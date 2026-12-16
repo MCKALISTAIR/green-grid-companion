@@ -9,9 +9,9 @@ export interface Achievement {
   description: string;
   icon: string;
   unlocked: boolean;
-  unlockedAt?: string;
-  progress?: number;
-  maxProgress?: number;
+  unlockedAt?: string | undefined;
+  progress?: number | undefined;
+  maxProgress?: number | undefined;
 }
 
 const ACHIEVEMENTS_KEY = 'gridgreen-achievements-v1';

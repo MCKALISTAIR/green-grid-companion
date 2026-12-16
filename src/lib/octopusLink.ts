@@ -46,8 +46,8 @@ export function apiKeyError(value: string): string | undefined {
 
 export interface LinkedMeter {
   mpan: string;
-  serial_number?: string;
-  meter_type?: string;
+  serial_number?: string | undefined;
+  meter_type?: string | undefined;
 }
 
 export type LinkFailureReason =
@@ -72,11 +72,11 @@ export type LinkField = 'accountNumber' | 'apiKey';
  */
 export interface LinkResult {
   ok: boolean;
-  meters?: LinkedMeter[];
-  reason?: LinkFailureReason;
-  field?: LinkField;
+  meters?: LinkedMeter[] | undefined;
+  reason?: LinkFailureReason | undefined;
+  field?: LinkField | undefined;
   /** Seconds, from save-credentials' 429 body. */
-  retryAfter?: number;
+  retryAfter?: number | undefined;
 }
 
 /** Prefixes of the get-meters `error` strings (index.ts, get-meters). */
@@ -137,7 +137,7 @@ export function parseGetMetersAnswer(data: unknown): LinkResult {
 
 /** HTTP status of a supabase-js FunctionsHttpError (error.context is the Response). */
 export function functionErrorStatus(error: unknown): number | undefined {
-  const ctx = (error as { context?: { status?: unknown } } | null)?.context;
+  const ctx = (error as { context?: { status?: unknown } | undefined } | null)?.context;
   return typeof ctx?.status === 'number' ? ctx.status : undefined;
 }
 

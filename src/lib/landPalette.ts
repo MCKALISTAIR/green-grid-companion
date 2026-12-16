@@ -22,8 +22,8 @@ export interface LandPalette {
 export interface LandPaletteInput {
   isNight: boolean;
   synthwaveMode: boolean;
-  isSnowing?: boolean;
-  timeOfDay?: TimeOfDay;
+  isSnowing?: boolean | undefined;
+  timeOfDay?: TimeOfDay | undefined;
 }
 
 export function getLandPalette({

@@ -17,7 +17,7 @@ export function footprintPeriod(data: FootprintData, range: FootprintRange, sele
   if (range === 'month') {
     fromKey = `${key.slice(0, 7)}-01`;
     const [y, m] = key.split('-').map(Number);
-    endKey = new Date(Date.UTC(y, m, 1, 12)).toISOString().slice(0, 10);
+    endKey = new Date(Date.UTC(y!, m, 1, 12)).toISOString().slice(0, 10);
   }
   if (range === 'year') {
     fromKey = `${key.slice(0, 4)}-01-01`;

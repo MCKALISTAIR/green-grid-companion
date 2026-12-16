@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { useTransitionNavigate } from '@/hooks/useTransitionNavigate';
 import { Home, ListOrdered, Calendar, Settings, Clock, Zap, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -22,7 +22,7 @@ export function SideNav() {
     path: string;
     icon: LucideIcon;
     label: string;
-    dataTour?: string;
+    dataTour?: string | undefined;
   }) => (
     <Button
       variant="ghost"

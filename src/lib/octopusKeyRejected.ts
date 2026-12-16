@@ -11,8 +11,8 @@ export const KEY_REJECTED_ERRORS: ReadonlySet<string> = new Set([
 ]);
 
 interface MeterLike {
-  last_sync_error?: string | null;
-  last_sync_error_at?: string | null;
+  last_sync_error?: string | null | undefined;
+  last_sync_error_at?: string | null | undefined;
 }
 
 export interface KeyRejected {

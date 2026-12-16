@@ -110,9 +110,9 @@ export interface CompleteOAuthDeps {
   auth: OAuthSessionClient;
   location: Pick<Location, 'href'>;
   history: Pick<History, 'replaceState' | 'state'>;
-  warn?: (message: string, context?: Record<string, unknown>) => void;
+  warn?: ((message: string, context?: Record<string, unknown>) => void) | undefined;
   /** Give up and render anyway after this long (ms). */
-  timeoutMs?: number;
+  timeoutMs?: number | undefined;
   /**
    * BH-145: true once if this device started a sign-in moments ago
    * (see oauthIntent.ts). Tokens are refused when it returns false.

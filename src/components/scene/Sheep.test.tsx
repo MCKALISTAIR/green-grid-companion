@@ -28,9 +28,9 @@ describe('Sheep (#239 Design review)', () => {
     const [, tx, ty, sc] = t
       .match(/translate\(([\d.-]+) ([\d.-]+)\) scale\(([\d.]+)\)/)!
       .map(Number);
-    expect(40 * sc).toBeCloseTo(13, 5);
-    expect(tx + 20 * sc).toBeCloseTo(300, 1);
-    expect(ty + 30 * sc).toBeCloseTo(100, 1);
+    expect(40 * sc!).toBeCloseTo(13, 5);
+    expect(tx! + 20 * sc!).toBeCloseTo(300, 1);
+    expect(ty! + 30 * sc!).toBeCloseTo(100, 1);
   });
 
   it('renders as an SVG group and still says something when tapped', () => {

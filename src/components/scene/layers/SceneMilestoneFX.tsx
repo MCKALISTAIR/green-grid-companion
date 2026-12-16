@@ -10,7 +10,7 @@ export interface SceneMilestoneFXProps {
   weather: WeatherData;
   sceneConfig: SceneVisualConfig;
   /** False while loading or after an error, when intensity is a placeholder 0. */
-  hasLiveReading?: boolean;
+  hasLiveReading?: boolean | undefined;
 }
 
 export function SceneMilestoneFX({

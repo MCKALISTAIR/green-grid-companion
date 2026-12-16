@@ -12,7 +12,7 @@ interface Particle {
 interface RenewableSparkleProps {
   /** Set to true to fire the burst; parent should reset after onComplete */
   trigger: boolean;
-  onComplete?: () => void;
+  onComplete?: (() => void) | undefined;
 }
 
 const COLORS = ['#4ade80', '#86efac', '#facc15', '#34d399', '#a3e635', '#6ee7b7'];
@@ -23,7 +23,7 @@ function buildParticles(): Particle[] {
     id: i,
     angle: (i / PARTICLE_COUNT) * 360 + Math.random() * 20 - 10,
     distance: 22 + Math.random() * 16,
-    color: COLORS[i % COLORS.length],
+    color: COLORS[i % COLORS.length]!,
   }));
 }
 
@@ -40,7 +40,7 @@ export function RenewableSparkle({ trigger, onComplete }: RenewableSparkleProps)
   if (shouldReduceMotion) return null;
 
   return (
-    <AnimatePresence onExitComplete={onComplete}>
+    <AnimatePresence {...(onComplete ? { onExitComplete: onComplete } : {})}>
       {trigger && (
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           {particlesRef.current.map((p) => {

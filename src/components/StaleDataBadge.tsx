@@ -3,9 +3,9 @@ import { useOffline } from '@/hooks/useOffline';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface StaleDataBadgeProps {
-  lastUpdated?: string | null;
+  lastUpdated?: string | null | undefined;
   /** How many minutes old the data can be before showing the badge (default: 35 = one missed half-hour cycle + buffer) */
-  thresholdMinutes?: number;
+  thresholdMinutes?: number | undefined;
 }
 
 /**

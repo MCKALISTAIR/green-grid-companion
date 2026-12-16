@@ -3,22 +3,22 @@ import { TimeOfDay } from './useTimeOfDay';
 
 export interface SceneOverrides {
   weather?: {
-    isRaining?: boolean;
-    isSnowing?: boolean;
-    isThunderstorm?: boolean;
-    isFoggy?: boolean;
-    cloudCover?: number;
-    windSpeed?: number;
-  };
-  timeOfDay?: TimeOfDay;
-  intensity?: number; // 0-500
-  season?: 'spring' | 'summer' | 'autumn' | 'winter';
-  sceneType?: 'countryside' | 'city' | 'coastal';
+    isRaining?: boolean | undefined;
+    isSnowing?: boolean | undefined;
+    isThunderstorm?: boolean | undefined;
+    isFoggy?: boolean | undefined;
+    cloudCover?: number | undefined;
+    windSpeed?: number | undefined;
+  } | undefined;
+  timeOfDay?: TimeOfDay | undefined;
+  intensity?: number | undefined; // 0-500
+  season?: 'spring' | 'summer' | 'autumn' | 'winter' | undefined;
+  sceneType?: 'countryside' | 'city' | 'coastal' | undefined;
   elements?: {
-    showUFO?: boolean;
-    showTrain?: boolean;
-    showDrone?: boolean;
-  };
+    showUFO?: boolean | undefined;
+    showTrain?: boolean | undefined;
+    showDrone?: boolean | undefined;
+  } | undefined;
 }
 
 const STORAGE_KEY = 'gridgreen-director-mode';

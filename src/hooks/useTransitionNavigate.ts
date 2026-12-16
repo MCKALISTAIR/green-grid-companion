@@ -1,4 +1,4 @@
-import { useNavigate, NavigateOptions, To } from 'react-router-dom';
+import { useNavigate, type NavigateOptions } from '@/lib/router-compat';
 import { useCallback } from 'react';
 
 /**
@@ -16,7 +16,7 @@ export function useTransitionNavigate() {
   const navigate = useNavigate();
 
   return useCallback(
-    (to: To | number, options?: NavigateOptions) => {
+    (to: string | number, options?: NavigateOptions) => {
       if (typeof to === 'number') {
         navigate(to);
       } else {

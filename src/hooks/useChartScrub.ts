@@ -18,7 +18,7 @@ export function slotIndexAt(container: HTMLElement, clientX: number): number | n
     const dist = Math.abs(clientX - (r.left + r.width / 2));
     if (dist < bestDist) {
       bestDist = dist;
-      best = Number(el.dataset.slotIndex);
+      best = Number(el.dataset['slotIndex']);
     }
   });
   return best;
@@ -30,7 +30,7 @@ export function slotIndexAt(container: HTMLElement, clientX: number): number | n
  * One selectionStart/End pair per gesture, a selectionChanged per half-hour slot.
  */
 export function useChartScrub(
-  containerRef: RefObject<HTMLElement>,
+  containerRef: RefObject<HTMLElement | null>,
   onIndex: (index: number) => void,
 ): boolean {
   const [scrubbing, setScrubbing] = useState(false);
@@ -66,8 +66,8 @@ export function useChartScrub(
     const onStart = (e: TouchEvent) => {
       if (e.touches.length !== 1) return clear();
       const t = e.touches[0];
-      start = { x: t.clientX, y: t.clientY };
-      lastX = t.clientX;
+      start = { x: t!.clientX, y: t!.clientY };
+      lastX = t!.clientX;
       current = null;
       clear();
       timer = setTimeout(() => {

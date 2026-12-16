@@ -27,7 +27,7 @@ const OFFSETS = [[0], [-2, 2], [-2.8, 0, 2.8]];
 
 /** Which clumps each stage draws and how many blooms each gets (capped). */
 function plan(stage: number): { x: number; n: number }[] {
-  if (stage >= 4) return CLUMP_X.map((x, i) => ({ x, n: CLUMP_SIZE[i] }));
+  if (stage >= 4) return CLUMP_X.map((x, i) => ({ x, n: CLUMP_SIZE[i] ?? 2 }));
   if (stage >= 3) return [14, 58, 104, 152, 204, 340, 372].map((x) => ({ x, n: 2 }));
   if (stage >= 2) return [34, 128, 204, 356].map((x, i) => ({ x, n: i % 2 ? 1 : 2 }));
   if (stage >= 1)
@@ -51,10 +51,10 @@ const headY = (x: number) =>
 /** Flower heads, grouped in clumps, with each stem foot on the front-hill ridge. */
 export function gardenFlowerPositions(stage: number): GardenFlower[] {
   return plan(stage).flatMap(({ x, n }, clump) =>
-    OFFSETS[n - 1].map((dx) => ({
+    OFFSETS[n - 1]!.map((dx) => ({
       x: x + dx,
       y: headY(x + dx),
-      color: GARDEN_FLOWER_COLOURS[clump % GARDEN_FLOWER_COLOURS.length],
+      color: GARDEN_FLOWER_COLOURS[clump % GARDEN_FLOWER_COLOURS.length]!,
       clump,
     })),
   );

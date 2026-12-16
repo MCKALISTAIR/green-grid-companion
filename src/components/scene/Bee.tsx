@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 interface BeeProps {
   startX: number; // Starting X position (%)
   startY: number; // Starting Y position (%)
-  delay?: number;
+  delay?: number | undefined;
 }
 
 export function Bee({ startX, startY, delay = 0 }: BeeProps) {

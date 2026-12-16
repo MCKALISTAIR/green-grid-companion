@@ -87,18 +87,18 @@ export interface LoadPlan {
 export interface PlanLoadOptions {
   forecast: ForecastData[] | null | undefined;
   /** Live gCO₂/kWh for the current half hour, preferred over the forecast. */
-  liveIntensity?: number | null;
+  liveIntensity?: number | null | undefined;
   /**
    * Half-hour start of the live reading. When given and older than
    * LIVE_READING_MAX_AGE_MINUTES (or unparseable), the plan is stale_data:
    * stale data must never produce a "use now".
    */
-  liveFrom?: string | Date | null;
-  now?: Date;
+  liveFrom?: string | Date | null | undefined;
+  now?: Date | undefined;
   /** Load length in 30-minute slots. */
-  slots?: number;
+  slots?: number | undefined;
   /** Only consider starts before now + this many hours. null = whole forecast. */
-  horizonHours?: number | null;
+  horizonHours?: number | null | undefined;
 }
 
 interface Slot {
@@ -123,7 +123,7 @@ function toSlots(forecast: ForecastData[]): Slot[] {
   }
   out.sort((a, b) => a.from - b.from);
   // Drop duplicate slots (same start), keeping the first.
-  return out.filter((s, i) => i === 0 || s.from !== out[i - 1].from);
+  return out.filter((s, i) => i === 0 || s.from !== out[i - 1]!.from);
 }
 
 /** Average of `len` contiguous slots starting at `i`, or null if there's a gap. */
@@ -132,8 +132,8 @@ function windowAvg(slots: Slot[], i: number, len: number, firstValue?: number): 
   let sum = 0;
   for (let j = 0; j < len; j++) {
     const s = slots[i + j];
-    if (j > 0 && s.from !== slots[i + j - 1].to) return null;
-    sum += j === 0 && firstValue !== undefined ? firstValue : s.value;
+    if (j > 0 && s!.from !== slots[i + j - 1]!.to) return null;
+    sum += j === 0 && firstValue !== undefined ? firstValue : s!.value;
   }
   return sum / len;
 }
@@ -181,10 +181,10 @@ export function planLoad({
   if (
     live !== null &&
     upcoming.length &&
-    upcoming[0].from > nowMs &&
-    upcoming[0].from - nowMs <= SLOT_MS
+    upcoming[0]!.from > nowMs &&
+    upcoming[0]!.from - nowMs <= SLOT_MS
   ) {
-    upcoming.unshift({ from: upcoming[0].from - SLOT_MS, to: upcoming[0].from, value: live });
+    upcoming.unshift({ from: upcoming[0]!.from - SLOT_MS, to: upcoming[0]!.from, value: live });
   }
 
   if (upcoming.length === 0) return emptyPlan(live);
@@ -192,7 +192,7 @@ export function planLoad({
   const horizonEnd = horizonHours == null ? Infinity : nowMs + horizonHours * 3600_000;
   // Slots we can use: everything up to the horizon (a load may run past it,
   // but it must *start* before it).
-  const lastUsefulTo = upcoming[upcoming.length - 1].to;
+  const lastUsefulTo = upcoming[upcoming.length - 1]!.to;
   const coveredMs = Math.min(lastUsefulTo, horizonEnd) - nowMs;
   const coveredHours = Math.max(0, Math.round((coveredMs / 3600_000) * 2) / 2);
   const partial = horizonHours != null && lastUsefulTo < horizonEnd - SLOT_MS;
@@ -205,17 +205,17 @@ export function planLoad({
   const considered = upcoming.filter((s) => s.from < horizonEnd);
   const nowSlotStart = Math.floor(nowMs / SLOT_MS) * SLOT_MS;
   let missingSlots = 0;
-  if (considered.length && considered[0].from > nowSlotStart) {
-    missingSlots += Math.round((considered[0].from - nowSlotStart) / SLOT_MS);
+  if (considered.length && considered[0]!.from > nowSlotStart) {
+    missingSlots += Math.round((considered[0]!.from - nowSlotStart) / SLOT_MS);
   }
   for (let i = 1; i < considered.length; i++) {
-    const gap = considered[i].from - considered[i - 1].to;
+    const gap = considered[i]!.from - considered[i - 1]!.to;
     if (gap > 0) missingSlots += Math.round(gap / SLOT_MS);
   }
 
   // "Start now" option. It needs the current half hour and a complete load
   // window; otherwise we can't honestly say "now", so we say data is missing.
-  const current = upcoming[0].from <= nowMs ? 0 : -1;
+  const current = upcoming[0]!.from <= nowMs ? 0 : -1;
   const nowAvg = current === 0 ? windowAvg(upcoming, 0, len, live ?? undefined) : null;
   if (nowAvg === null) {
     return {
@@ -230,7 +230,7 @@ export function planLoad({
   // Cleanest later start (earliest wins ties).
   let best: { i: number; avg: number } | null = null;
   for (let i = current === 0 ? 1 : 0; i < upcoming.length; i++) {
-    if (upcoming[i].from >= horizonEnd) break;
+    if (upcoming[i]!.from >= horizonEnd) break;
     const avg = windowAvg(upcoming, i, len);
     if (avg === null) continue;
     if (!best || avg < best.avg) best = { i, avg };
@@ -267,8 +267,8 @@ export function planLoad({
   }
 
   const bestWindow: LoadWindow = {
-    start: new Date(upcoming[best.i].from),
-    end: new Date(upcoming[best.i + len - 1].to),
+    start: new Date(upcoming[best.i]!.from),
+    end: new Date(upcoming[best.i + len - 1]!.to),
     avg: Math.round(best.avg),
   };
   const grams = roundedNow - bestWindow.avg;

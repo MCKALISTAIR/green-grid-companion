@@ -19,22 +19,22 @@ interface WeatherEffectsProps {
   weather: WeatherData;
   isNight: boolean;
   cleanliness: number;
-  timeOfDay?: TimeOfDay;
+  timeOfDay?: TimeOfDay | undefined;
   /** sceneConfig.showWind (wind_speed_10m >= 25 km/h). */
-  showWind?: boolean;
+  showWind?: boolean | undefined;
   /** BH-90: false when the weather is unknown (offline / Open-Meteo failed). */
-  weatherKnown?: boolean;
+  weatherKnown?: boolean | undefined;
   /**
    * BH-90: px from the scene top where clouds may start (hero text bottom + 34).
    * Used by the unknown-weather bank and, since the #185 review, the overcast bank.
    */
-  cloudTopPx?: number;
+  cloudTopPx?: number | undefined;
   /**
    * BH-117: leave the full cloud bank out of the sky layer. City scenes draw it
    * in its own layer behind the skyline (SceneCloudBankLayer), so the castle,
    * London's landmarks and the neutral skyline sit in front of it.
    */
-  omitBank?: boolean;
+  omitBank?: boolean | undefined;
 }
 
 function FogLayer({
@@ -42,9 +42,9 @@ function FogLayer({
   layer = 1,
   cleanliness = 0.5,
 }: {
-  intensity?: number;
-  layer?: number;
-  cleanliness?: number;
+  intensity?: number | undefined;
+  layer?: number | undefined;
+  cleanliness?: number | undefined;
 }) {
   const duration = 20 + layer * 10;
   const yOffset = layer * 15;
@@ -84,7 +84,7 @@ function Snowflake({
 }: {
   delay: number;
   x: number;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | undefined;
 }) {
   const reduced = useReducedMotion();
   const params = useMemo(() => {
@@ -183,7 +183,7 @@ function WeatherClouds({
 }: {
   cloudCover: number;
   isNight: boolean;
-  timeOfDay?: TimeOfDay;
+  timeOfDay?: TimeOfDay | undefined;
 }) {
   const cloudCount = Math.min(4, Math.ceil(cloudCover / 25));
   const colours = cloudPalette(timeOfDay, isNight);
@@ -194,7 +194,7 @@ function WeatherClouds({
         top: 14 + (i % 3) * 9,
         // Static spot under reduced motion; the drift keyframes override `left`.
         left: 8 + ((i * 31) % 70),
-        scale: [0.8, 0.6, 0.7, 0.55][i % 4],
+        scale: [0.8, 0.6, 0.7, 0.55][i % 4]!,
         duration: 30 + i * 5,
         delay: -i * 8,
       })),
@@ -229,7 +229,7 @@ function HeavyRain({
   cleanliness = 0.5,
 }: {
   intensity: number;
-  cleanliness?: number;
+  cleanliness?: number | undefined;
 }) {
   const dropCount = Math.floor(30 * intensity);
 

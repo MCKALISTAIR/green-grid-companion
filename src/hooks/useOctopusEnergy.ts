@@ -35,7 +35,7 @@ type FullSyncRun =
   | {
       kind: 'http_error';
       outcome: 'credentials' | 'failed' | 'offline';
-      error: { message?: string };
+      error: { message?: string | undefined };
     }
   | { kind: 'done'; outcome: SyncOutcome; data: SyncData; readings: number };
 
@@ -45,7 +45,7 @@ export interface FirstSyncResult {
 }
 
 /** Toast for a non-2xx sync response; returns an error to throw. No automatic retry. */
-async function toastSyncHttpError(error: { message?: string }): Promise<SyncToastShown> {
+async function toastSyncHttpError(error: { message?: string | undefined }): Promise<SyncToastShown> {
   const outcome = withOfflineCheck(syncErrorOutcome(await readFunctionErrorBody(error)));
   toast.error(syncFailureMessage(outcome, readTone()));
   return new SyncToastShown(error.message || 'Octopus sync failed');
@@ -58,9 +58,9 @@ export interface OctopusMeter {
   is_active: boolean;
   last_sync_at: string | null;
   /** BH-127: 'octopus_http_401' / 'octopus_http_403' when Octopus rejected the key on the last sync. */
-  last_sync_error?: string | null;
-  last_sync_error_at?: string | null;
-  meter_type?: string;
+  last_sync_error?: string | null | undefined;
+  last_sync_error_at?: string | null | undefined;
+  meter_type?: string | undefined;
 }
 
 export interface FootprintRecord {
@@ -81,15 +81,15 @@ export interface FootprintSummary {
   by_intensity_index: Record<string, { count: number; carbon_g: number; kwh: number }>;
   period_days: number;
   // Export/net fields
-  export_kwh?: number;
-  export_carbon_kg?: number;
-  net_carbon_kg?: number;
-  has_export_meter?: boolean;
+  export_kwh?: number | undefined;
+  export_carbon_kg?: number | undefined;
+  net_carbon_kg?: number | undefined;
+  has_export_meter?: boolean | undefined;
 }
 
 export interface FootprintData {
   records: FootprintRecord[];
-  export_records?: FootprintRecord[];
+  export_records?: FootprintRecord[] | undefined;
   summary: FootprintSummary;
 }
 
@@ -97,7 +97,7 @@ export interface OctopusStatus {
   is_linked: boolean;
   has_credentials: boolean;
   /** Last 4 characters of the stored API key (the key itself never leaves the server). */
-  api_key_hint?: string | null;
+  api_key_hint?: string | null | undefined;
   meters: OctopusMeter[];
   latest_consumption: string | null;
   footprint_records: number;
@@ -112,13 +112,13 @@ export interface GreennessForecastItem {
 }
 
 export interface DispatchSlot {
-  start?: string;
-  end?: string;
-  startDt?: string;
-  endDt?: string;
-  chargeKwh?: number;
-  source?: string;
-  location?: string;
+  start?: string | undefined;
+  end?: string | undefined;
+  startDt?: string | undefined;
+  endDt?: string | undefined;
+  chargeKwh?: number | undefined;
+  source?: string | undefined;
+  location?: string | undefined;
 }
 
 export interface IntelligentDispatchData {
@@ -128,9 +128,9 @@ export interface IntelligentDispatchData {
   chargingStartDispatch: {
     startTime: string;
     endTime: string;
-    source?: string;
+    source?: string | undefined;
   } | null;
-  message?: string;
+  message?: string | undefined;
 }
 
 // Only non-secret UI hints are cached on the device. API keys are never

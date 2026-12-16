@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 
 interface SettingsSectionHeadingProps {
   children: React.ReactNode;
-  className?: string;
+  className?: string | undefined;
 }
 
 /** Shared Settings section title — quieter than PageHeader, same hand. */

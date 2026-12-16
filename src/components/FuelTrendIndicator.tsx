@@ -7,9 +7,9 @@ interface FuelTrendIndicatorProps {
   currentPerc: number;
   previousPerc: number | null;
   trend: 'up' | 'down' | 'stable' | null;
-  size?: 'sm' | 'md';
-  showDiff?: boolean;
-  className?: string;
+  size?: 'sm' | 'md' | undefined;
+  showDiff?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function FuelTrendIndicator({
@@ -31,6 +31,7 @@ export function FuelTrendIndicator({
       }, 3000);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [trend, previousPerc]);
 
   if (!trend || trend === 'stable' || previousPerc === null) {

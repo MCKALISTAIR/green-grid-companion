@@ -350,7 +350,7 @@ export interface MeterSyncResult {
   last_sync_updated: boolean;
   period_from?: string;
   period_to?: string;
-  error?: string;
+  error?: string | undefined;
   footprint_error?: string;
 }
 

@@ -66,21 +66,21 @@ export function layoutMarkers(
       for (let j = i + 1; j < pts.length; j++) {
         const a = pts[i];
         const b = pts[j];
-        const dx = b.px - a.px;
-        const dy = b.py - a.py;
+        const dx = b!.px - a!.px;
+        const dy = b!.py - a!.py;
         const ox = min - Math.abs(dx);
         const oy = min - Math.abs(dy);
         if (ox <= 0 || oy <= 0) continue;
         moved = true;
         // Push along the axis that needs the smaller move; ties go vertical. +0.01 settles rounding.
         if (ox < oy) {
-          const s = (dx === 0 ? (a.id < b.id ? 1 : -1) : Math.sign(dx)) * (ox / 2 + 0.01);
-          a.px -= s;
-          b.px += s;
+          const s = (dx === 0 ? (a!.id < b!.id ? 1 : -1) : Math.sign(dx)) * (ox / 2 + 0.01);
+          a!.px -= s;
+          b!.px += s;
         } else {
-          const s = (dy === 0 ? (a.id < b.id ? 1 : -1) : Math.sign(dy)) * (oy / 2 + 0.01);
-          a.py -= s;
-          b.py += s;
+          const s = (dy === 0 ? (a!.id < b!.id ? 1 : -1) : Math.sign(dy)) * (oy / 2 + 0.01);
+          a!.py -= s;
+          b!.py += s;
         }
         clamp(a);
         clamp(b);

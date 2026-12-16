@@ -1,10 +1,327 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;600;700&display=swap');
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Fonts load with a <link> in the head() of
+ *   src/routes/__root.tsx.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
 
-/* GridSense — Plus Jakarta Sans craft type (see docs/TYPOGRAPHY.md) */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * GridSense design tokens stay HSL channel triplets in :root / .dark (below), read as
+ * hsl(var(--token)) across components and scene art. This block maps them to utilities.
+ */
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  /* Tailwind v3 defaults, kept so existing rounded-xl/2xl/3xl surfaces do not change. */
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-on-tint: hsl(var(--primary-on-tint));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-ring-offset-background: hsl(var(--background));
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --color-intensity-very-low: hsl(var(--intensity-very-low));
+  --color-intensity-low: hsl(var(--intensity-low));
+  --color-intensity-moderate: hsl(var(--intensity-moderate));
+  --color-intensity-high: hsl(var(--intensity-high));
+  --color-intensity-very-high: hsl(var(--intensity-very-high));
+  --color-intensity-very-low-text: hsl(var(--intensity-very-low-text));
+  --color-intensity-low-text: hsl(var(--intensity-low-text));
+  --color-intensity-moderate-text: hsl(var(--intensity-moderate-text));
+  --color-intensity-high-text: hsl(var(--intensity-high-text));
+  --color-intensity-very-high-text: hsl(var(--intensity-very-high-text));
+
+  --color-gen-wind: hsl(var(--gen-wind));
+  --color-gen-solar: hsl(var(--gen-solar));
+  --color-gen-nuclear: hsl(var(--gen-nuclear));
+  --color-gen-gas: hsl(var(--gen-gas));
+  --color-gen-coal: hsl(var(--gen-coal));
+  --color-gen-hydro: hsl(var(--gen-hydro));
+  --color-gen-biomass: hsl(var(--gen-biomass));
+  --color-gen-imports: hsl(var(--gen-imports));
+  --color-gen-other: hsl(var(--gen-other));
+}
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    'Inconsolata', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+
+  /* Same values as the :root shadow tokens; the names keep their pre-upgrade sizes. */
+  --shadow-sm: 0 1px 2px 0 hsl(210 20% 20% / 0.04);
+  --shadow-md: 0 8px 20px -8px hsl(210 20% 20% / 0.12);
+  --shadow-lg: 0 16px 40px -12px hsl(210 20% 20% / 0.14);
+  --shadow-xl: 0 24px 56px -16px hsl(210 20% 20% / 0.18);
+
+  /* Tailwind v3 sizes for the names whose scale moved in v4. */
+  --blur-sm: 4px;
+  --drop-shadow-sm: 0 1px 1px rgb(0 0 0 / 0.05);
+}
+
+/* Tailwind v3 behaviour the app was designed against. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  ::placeholder {
+    color: #9ca3af;
+    opacity: 1;
+  }
+}
+
+/* Ported from index.html: safe areas and the static first screen. Kept in the base layer,
+   ahead of the app's base rules, so the app's body styles still win. */
+@layer base {
+  :root {
+    --sat: env(safe-area-inset-top);
+    --sar: env(safe-area-inset-right);
+    --sab: env(safe-area-inset-bottom);
+    --sal: env(safe-area-inset-left);
+  }
+
+  /* Prevent overscroll bounce on iOS */
+  html,
+  body {
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Ensure app takes full screen including safe areas */
+  html,
+  body {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    /* Extend background to cover safe areas */
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+  }
+
+  #root {
+    height: 100%;
+    width: 100%;
+    /* Ensure root extends into safe areas */
+    min-height: calc(100vh + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+    min-height: calc(
+      -webkit-fill-available + env(safe-area-inset-top) + env(safe-area-inset-bottom)
+    );
+  }
+
+  /* Static first screen: useful with or without JavaScript. React replaces it
+   with the live app, so no made-up live reading is ever shown here. */
+  body {
+    background: #f1f7f9;
+    color: #0f172a;
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .gs-first-screen {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: max(24px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom));
+    background:
+      radial-gradient(circle at 85% 10%, rgb(16 185 129 / 0.11), transparent 45%),
+      linear-gradient(160deg, #f1f7f9, #e7f4ee);
+  }
+  .gs-first-screen-card {
+    width: 100%;
+    max-width: 520px;
+    padding: 28px;
+    border: 1px solid rgb(15 23 42 / 0.09);
+    border-radius: 24px;
+    background: #ffffff;
+    box-shadow: 0 20px 60px -30px rgb(15 23 42 / 0.3);
+  }
+  .gs-first-screen-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .gs-first-screen-brand img {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+  }
+  .gs-first-screen-brand span {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .gs-first-screen-eyebrow {
+    margin: 0 0 10px;
+    color: #047857;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-transform: none;
+  }
+  .gs-first-screen h1 {
+    max-width: 430px;
+    margin: 0;
+    font-size: clamp(28px, 8vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+  .gs-first-screen-description {
+    margin: 18px 0 0;
+    color: #334155;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .gs-first-screen-preview {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 16px 0;
+    border: 1px solid rgb(15 23 42 / 0.1);
+    border-radius: 12px;
+  }
+  .gs-first-screen-cta {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: #047857;
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .gs-first-screen-source {
+    margin: 20px 0 0;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+  }
+  .gs-first-screen-links {
+    margin: 6px 0 0;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .gs-first-screen-source a,
+  .gs-first-screen-links a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+  }
+  @media (max-height: 650px) {
+    .gs-first-screen {
+      align-items: flex-start;
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    .gs-first-screen-card {
+      padding: 20px;
+    }
+    .gs-first-screen-brand {
+      margin-bottom: 16px;
+    }
+    .gs-first-screen-brand img {
+      width: 48px;
+      height: 48px;
+    }
+    .gs-first-screen-eyebrow {
+      margin-bottom: 8px;
+    }
+    .gs-first-screen h1 {
+      font-size: 28px;
+    }
+    .gs-first-screen-description {
+      margin-top: 12px;
+      line-height: 1.45;
+    }
+    .gs-first-screen-preview {
+      display: none;
+    }
+    .gs-first-screen-cta {
+      margin-top: 18px;
+    }
+    .gs-first-screen-source {
+      margin-top: 14px;
+    }
+    .gs-first-screen-links {
+      margin-top: 4px;
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    body,
+    .gs-first-screen {
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    .gs-first-screen-card {
+      border-color: rgb(226 232 240 / 0.12);
+      background: #172033;
+    }
+    .gs-first-screen-eyebrow {
+      color: #6ee7b7;
+    }
+    .gs-first-screen-description,
+    .gs-first-screen-source,
+    .gs-first-screen-links {
+      color: #cbd5e1;
+    }
+  }
+}
 
 @layer base {
   /* Lock native form controls / scrollbars to the app theme so an OS-forced
@@ -197,7 +514,7 @@
 
 @layer base {
   * {
-    @apply border-border;
+    border-color: hsl(var(--border));
   }
 
   html {
@@ -220,7 +537,10 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     font-family: var(--font-sans);
     /* Native feel (BH-49): no text selection, long-press callout or link preview on app chrome. */
     -webkit-user-select: none;

@@ -18,8 +18,8 @@ const SOUTHERN_OFFSETS: Record<string, { x: number; y: number }> = {
 
 interface UKMapProps {
   regions: RegionListItem[];
-  onRegionSelect?: (regionId: number) => void;
-  selectedRegionId?: number;
+  onRegionSelect?: ((regionId: number) => void) | undefined;
+  selectedRegionId?: number | undefined;
 }
 
 // Centroids for DNO regions (Lat, Lon)

@@ -14,8 +14,8 @@ const LOADER_COPY = {
 } as const;
 
 interface PageLoaderProps {
-  message?: string;
-  fullscreen?: boolean;
+  message?: string | undefined;
+  fullscreen?: boolean | undefined;
 }
 
 export function PageLoader({ message, fullscreen = false }: PageLoaderProps) {

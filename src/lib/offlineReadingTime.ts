@@ -68,7 +68,7 @@ export function cachedReadingAt(queries: readonly CachedQueryLike[]): number | n
       // ['regional', 'all'] is the region list, not a reading.
       continue;
     } else if (root === 'regional') {
-      const rows = (data as { data?: { from?: unknown }[] }).data;
+      const rows = (data as { data?: { from?: unknown }[] | undefined }).data;
       if (Array.isArray(rows)) consider(parse(rows[0]?.from));
     } else {
       consider(parse((data as { from?: unknown }).from));

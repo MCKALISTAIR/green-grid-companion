@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { OctopusReferralLine } from '@/components/OctopusReferralLine';
 import { OCTOPUS_ENTRY_COPY as COPY } from '@/lib/voice/octopusLinkCopy';
 
-const OctopusLogo = ({ className }: { className?: string }) => (
+const OctopusLogo = ({ className }: { className?: string | undefined }) => (
   <img src="/octopus_logo.png" alt="" className={`${className} object-contain`} />
 );
 
@@ -32,7 +32,7 @@ export function OctopusBenefitsIntro({ onContinue }: OctopusBenefitsIntroProps) 
 
       <ul className="space-y-2.5">
         {COPY.benefits.map(({ label, detail }, i) => {
-          const Icon = ICONS[i];
+          const Icon = ICONS[i] ?? Leaf;
           return (
             <li
               key={label}

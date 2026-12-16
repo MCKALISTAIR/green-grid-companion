@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Capacitor } from '@capacitor/core';
 import { logger } from '@/lib/logger';
 import { deepLinkToRoute } from '@/lib/deepLink';
@@ -24,7 +24,7 @@ export function DeepLinkHandler() {
           return;
         }
         logger.info('Deep link to auth callback', { hasHash: route.hash.length > 1 });
-        navigate({ pathname: route.pathname, hash: route.hash });
+        navigate(`${route.pathname}${route.hash}`);
       };
 
       const subscription = await App.addListener('appUrlOpen', handleDeepLink);

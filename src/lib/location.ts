@@ -12,13 +12,13 @@ interface NominatimResult {
   lon: string;
   display_name: string;
   address?: {
-    postcode?: string;
-    city?: string;
-    town?: string;
-    village?: string;
-    county?: string;
-    state?: string;
-  };
+    postcode?: string | undefined;
+    city?: string | undefined;
+    town?: string | undefined;
+    village?: string | undefined;
+    county?: string | undefined;
+    state?: string | undefined;
+  } | undefined;
 }
 
 export interface LocationSearchResult {
@@ -60,7 +60,7 @@ function saveToQueryCache(query: string, result: LocationSearchResult | null) {
   const cleanQuery = query.toLowerCase().trim();
   const keys = Object.keys(cache.queries);
   if (keys.length >= 100) {
-    delete cache.queries[keys[0]];
+    delete cache.queries[keys[0]!];
   }
   cache.queries[cleanQuery] = result;
   saveCache(cache);
@@ -76,7 +76,7 @@ function saveToCoordinateCache(lat: number, lon: number, result: LocationSearchR
   const key = `${lat.toFixed(4)},${lon.toFixed(4)}`;
   const keys = Object.keys(cache.coordinates);
   if (keys.length >= 100) {
-    delete cache.coordinates[keys[0]];
+    delete cache.coordinates[keys[0]!];
   }
   cache.coordinates[key] = result;
   saveCache(cache);
@@ -439,18 +439,18 @@ async function lookupPlaceName(query: string): Promise<LocationSearchResult | nu
     const place = data[0];
     // Unused, but kept (as _name) so a malformed place still fails exactly as before.
     const _name =
-      place.address?.city ||
-      place.address?.town ||
-      place.address?.village ||
-      place.display_name.split(',')[0];
+      place!.address?.city ||
+      place!.address?.town ||
+      place!.address?.village ||
+      place!.display_name.split(',')[0];
 
     // If we have a postcode, use Carbon API
-    if (place.address?.postcode) {
-      return await lookupByCarbonApi(place.address.postcode);
+    if (place!.address?.postcode) {
+      return await lookupByCarbonApi(place!.address.postcode);
     }
 
     // Otherwise calculate from lat/lon
-    return await getRegionFromCoordinates(parseFloat(place.lat), parseFloat(place.lon));
+    return await getRegionFromCoordinates(parseFloat(place!.lat), parseFloat(place!.lon));
   } catch (e) {
     logger.error('Place lookup failed', { error: e });
     return null;
@@ -474,7 +474,7 @@ export async function checkPostcodeExists(input: string): Promise<PostcodeCheck>
   if (!endpoint) return 'missing';
   try {
     const res = await fetch(`https://api.postcodes.io/${endpoint}/${encodeURIComponent(clean)}`, {
-      signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(8000) : undefined,
+      ...(typeof AbortSignal.timeout === 'function' ? { signal: AbortSignal.timeout(8000) } : {}),
     });
     if (res.status === 404) return 'missing';
     if (!res.ok) return 'unknown';

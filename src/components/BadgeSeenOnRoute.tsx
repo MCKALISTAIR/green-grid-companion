@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { BADGE_SEEN_PATHS, markBadgesSeen } from '@/lib/trophyChip';
 
 /** Opening the Trophy Room or the Rank tab clears the New badge pill and tab dot. */

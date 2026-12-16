@@ -301,8 +301,8 @@ export function useNotifications() {
         getToken: () => getNativePushToken(),
         platform: Capacitor.getPlatform(),
         isSandbox: import.meta.env.DEV,
-        baseUrl: import.meta.env.VITE_SUPABASE_URL,
-        apiKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        baseUrl: import.meta.env['VITE_SUPABASE_URL'],
+        apiKey: import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'],
         // BH-149: make sure there is a session (anonymous if needed) so the
         // call is never sent without a token.
         getAccessToken: async () => (await ensureAuthSession())?.access_token ?? null,
@@ -362,7 +362,10 @@ export function useNotifications() {
               title: DAILY_OUTLOOK_TITLE,
               body: summary,
               schedule: {
-                on: { hour: hours, minute: minutes },
+                on: {
+                  ...(hours !== undefined ? { hour: hours } : {}),
+                  ...(minutes !== undefined ? { minute: minutes } : {}),
+                },
                 every: 'day',
               },
               smallIcon: 'ic_stat_leaf',

@@ -5,11 +5,11 @@ import { STALE_COPY } from '@/lib/voice/errorStatesCopy';
 
 interface StaleReadingNoticeProps {
   /** API half-hour start of the reading on screen (ISO). */
-  readingFrom?: string;
+  readingFrom?: string | undefined;
   onRetry: () => void;
-  nowMs?: number;
+  nowMs?: number | undefined;
   /** Show even if not an hour old (e.g. the refresh just failed). */
-  force?: boolean;
+  force?: boolean | undefined;
 }
 
 /** Design state 2: says plainly when the number on screen may be out of date. Always Plain. */

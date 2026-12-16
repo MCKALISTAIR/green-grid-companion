@@ -2,8 +2,8 @@ import { cn } from '@/lib/utils';
 import { TurbineLogo } from '@/components/TurbineLogo';
 
 interface TurbineSpinnerProps {
-  className?: string;
-  size?: 'sm' | 'md' | 'lg';
+  className?: string | undefined;
+  size?: 'sm' | 'md' | 'lg' | undefined;
 }
 
 const SIZE_CLASSES = {

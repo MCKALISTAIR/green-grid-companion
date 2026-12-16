@@ -37,3 +37,16 @@ export function selectSceneWeather(fetched: WeatherData | undefined | null): {
     ? { weather: fetched, weatherKnown: true }
     : { weather: NEUTRAL_OVERCAST_WEATHER, weatherKnown: false };
 }
+
+/** A dev-tools weather override (SceneTest / Director): any subset of the reading. */
+export type WeatherOverride = { [K in keyof WeatherData]?: WeatherData[K] | undefined };
+
+/** The reading with an override's set fields on top; unset fields keep the reading. */
+export function applyWeatherOverride(base: WeatherData, override: WeatherOverride): WeatherData {
+  const merged: WeatherData = { ...base };
+  const target = merged as unknown as Record<string, unknown>;
+  for (const [key, value] of Object.entries(override)) {
+    if (value !== undefined) target[key] = value;
+  }
+  return merged;
+}

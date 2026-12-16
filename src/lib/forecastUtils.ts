@@ -34,7 +34,7 @@ export function getForecastDifferences(item: ForecastData, now: Date) {
   const isCurrentHour = !isBefore(now, time) && isBefore(now, end);
 
   const hasActual = item.intensity.actual !== undefined && item.intensity.actual !== null && isPast;
-  const difference = hasActual ? item.intensity.actual - item.intensity.forecast : 0;
+  const difference = hasActual ? (item.intensity.actual ?? 0) - item.intensity.forecast : 0;
   const showDifference = hasActual && Math.abs(difference) > 0;
 
   return { time, isUnknown, isPast, isCurrentHour, hasActual, difference, showDifference };

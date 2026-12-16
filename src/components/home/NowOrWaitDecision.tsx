@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { ArrowRight, BatteryCharging, Clock3, Leaf } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { ForecastData } from '@/lib/carbonApi';
@@ -14,7 +14,7 @@ interface NowOrWaitDecisionProps {
   intensity: number;
   forecast: ForecastData[];
   /** Half-hour start of the live reading; a stale one never shows "Now". */
-  lastUpdated?: string | null;
+  lastUpdated?: string | null | undefined;
 }
 
 /** Re-judge every minute so a card left open goes stale instead of staying "Now". */

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Card } from '@/components/ui/card';
 import { SettingsSectionHeading } from '@/components/settings/SettingsSectionHeading';
 import { Button } from '@/components/ui/button';
@@ -41,7 +41,7 @@ import {
   OCTOPUS_NOT_LINKED_COPY as NOT_LINKED,
 } from '@/lib/voice/octopusLinkCopy';
 
-const OctopusLogo = ({ className }: { className?: string }) => (
+const OctopusLogo = ({ className }: { className?: string | undefined }) => (
   <img
     src="/octopus_logo.png" // Ensure this path is correct
     alt="Octopus Energy Logo"
@@ -102,7 +102,7 @@ export function OctopusIntegration() {
       const meters = data?.sync?.meters ?? [];
       setRejectedThisSession(
         syncOutcome(data) === 'credentials' &&
-          meters.some((m: { error?: string }) => !!m.error && KEY_REJECTED_ERRORS.has(m.error)),
+          meters.some((m: { error?: string | undefined }) => !!m.error && KEY_REJECTED_ERRORS.has(m.error)),
       );
     } catch {
       // Error handled in hook
@@ -119,7 +119,7 @@ export function OctopusIntegration() {
   // details flips the card from the entry state to the dashboard state while
   // the sheet is still open, and a moved sheet would remount and lose its
   // success screen.
-  let body: JSX.Element;
+  let body: ReactElement;
   if (isLoading && !status) {
     // 1. Loading State
     body = (

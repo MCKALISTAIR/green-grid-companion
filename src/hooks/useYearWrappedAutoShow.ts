@@ -40,6 +40,7 @@ export function useYearWrappedAutoShow() {
       }, 1500);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, []);
 
   return { showYearWrapped, setShowYearWrapped, wrappedYear };

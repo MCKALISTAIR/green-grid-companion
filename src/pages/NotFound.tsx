@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { useLocation } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
+import { useLocation } from '@/lib/router-compat';
 import { useEffect } from 'react';
 import { logger } from '@/lib/logger';
 import { Home } from 'lucide-react';

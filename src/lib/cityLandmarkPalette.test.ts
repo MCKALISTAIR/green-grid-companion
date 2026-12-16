@@ -151,7 +151,7 @@ describe('Design review of #190', () => {
   ) => getEdinburghCastleColours({ timeOfDay, weather, nesoIndex: 'low', heroLit: false });
   const lightness = (hex: string) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-    return (Math.max(r, g, b) + Math.min(r, g, b)) / 2;
+    return (Math.max(r!, g, b) + Math.min(r!, g, b)) / 2;
   };
 
   it('uses the darker sunset set (Design hexes, L -3 after pixel measurement)', () => {

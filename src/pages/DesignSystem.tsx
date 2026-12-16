@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
@@ -94,7 +94,7 @@ function Swatch({ token }: { token: TokenSwatch }) {
         <button
           type="button"
           onClick={() => copy(`hsl(var(--${token.name}))`, `--${token.name}`)}
-          className="group flex flex-col items-stretch gap-2 rounded-lg border border-border bg-card p-2 text-left transition hover:border-ring focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="group flex flex-col items-stretch gap-2 rounded-lg border border-border bg-card p-2 text-left transition hover:border-ring focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span
             className="block h-16 w-full rounded-md border border-border/60"

@@ -243,7 +243,7 @@ export const EDINBURGH_MAX_DISTRICT = 17;
 export function postcodeArea(postcode: string | null | undefined): string | null {
   const cleaned = (postcode ?? '').toUpperCase().replace(/\s/g, '');
   const match = cleaned.match(/^([A-Z]{1,2})\d/);
-  return match ? match[1] : null;
+  return match ? match[1]! : null;
 }
 
 /**

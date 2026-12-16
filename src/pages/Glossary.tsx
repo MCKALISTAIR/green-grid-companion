@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import {
   ArrowLeft,
   Wind,
@@ -256,11 +256,15 @@ export default function Glossary() {
                   <Card className="overflow-hidden h-full shadow-sm hover:shadow-md transition-shadow duration-300">
                     <div className="flex items-start p-4 gap-4">
                       <motion.div
-                        className={`p-2.5 rounded-xl shrink-0 ${colorClass} bg-opacity-20 text-foreground`}
+                        className="relative overflow-hidden p-2.5 rounded-xl shrink-0 text-foreground"
                         whileHover={{ scale: 1.15, rotate: [0, -12, 12, 0] }}
                         transition={{ duration: 0.3 }}
                       >
-                        <Icon className="w-5 h-5 text-white/90 drop-shadow-sm" />
+                        <span
+                          aria-hidden="true"
+                          className={`absolute inset-0 ${colorClass} opacity-20`}
+                        />
+                        <Icon className="relative w-5 h-5 text-white/90 drop-shadow-sm" />
                       </motion.div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between mb-1 gap-1">

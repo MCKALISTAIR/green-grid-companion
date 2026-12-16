@@ -10,7 +10,7 @@ export interface SceneAmbientLifeProps {
   shouldReduceMotion: boolean;
   birdConfig: Array<{ id: number; top: number; delay: number; duration: number; scale: number }>;
   /** BH-116: px lane below the hero text; null hides the birds; undefined keeps the % heights. */
-  birdBand?: BirdFlightBand | null;
+  birdBand?: BirdFlightBand | null | undefined;
   fireflyConfig: Array<{ id: number; delay: number; x: number; y: number }>;
 }
 

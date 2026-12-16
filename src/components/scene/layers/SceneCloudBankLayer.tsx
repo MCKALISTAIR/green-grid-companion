@@ -10,7 +10,7 @@ export interface SceneCloudBankLayerProps {
   isNight: boolean;
   timeOfDay: TimeOfDay;
   weatherKnown: boolean;
-  cloudTopPx?: number;
+  cloudTopPx?: number | undefined;
 }
 
 /**

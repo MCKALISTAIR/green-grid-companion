@@ -7,7 +7,7 @@ const hm = (d: Date | null) =>
   d!.toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
 const mins = (a: string, b: string) => {
   const [x, y] = [a, b].map((s) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3)));
-  return Math.abs(x - y);
+  return Math.abs(x! - y!);
 };
 
 describe('getSunTimes', () => {

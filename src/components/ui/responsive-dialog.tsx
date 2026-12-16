@@ -40,19 +40,19 @@ import { TALL_DETENTS } from '@/lib/responsiveDialogConstants';
  * (non-modal, never drag-dismissable; see ConsentSheet).
  */
 
-const Ctx = React.createContext<{ sheet: boolean; tall?: boolean }>({ sheet: false });
+const Ctx = React.createContext<{ sheet: boolean; tall?: boolean | undefined }>({ sheet: false });
 
 type RootProps = {
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  defaultOpen?: boolean;
+  open?: boolean | undefined;
+  onOpenChange?: ((open: boolean) => void) | undefined;
+  defaultOpen?: boolean | undefined;
   children: React.ReactNode;
-  detents?: 'content' | 'tall';
+  detents?: 'content' | 'tall' | undefined;
 };
 
 export function ResponsiveDialog({ detents = 'content', children, ...props }: RootProps) {
   const sheet = useIsSheetLayout();
-  const [snap, setSnap] = React.useState<number | string | null>(TALL_DETENTS[0]);
+  const [snap, setSnap] = React.useState<number | string | null>(TALL_DETENTS[0]!);
   const lastSnap = React.useRef<number | string | null>(TALL_DETENTS[0]);
 
   const { open, onOpenChange } = props;
@@ -74,7 +74,7 @@ export function ResponsiveDialog({ detents = 'content', children, ...props }: Ro
   }, [open, sheet]);
   React.useEffect(() => {
     if (open === false) {
-      setSnap(TALL_DETENTS[0]);
+      setSnap(TALL_DETENTS[0]!);
       lastSnap.current = TALL_DETENTS[0];
     }
   }, [open]);
@@ -97,7 +97,7 @@ export function ResponsiveDialog({ detents = 'content', children, ...props }: Ro
       const start = dragStartY.current;
       dragStartY.current = null;
       if (start === null || lastSnap.current !== TALL_DETENTS[0]) return;
-      const lowestHeight = TALL_DETENTS[0] * window.innerHeight;
+      const lowestHeight = TALL_DETENTS[0]! * window.innerHeight;
       if (e.pageY - start > lowestHeight * 0.25) onOpenChange?.(false);
     },
     [onOpenChange],
@@ -116,7 +116,7 @@ export function ResponsiveDialog({ detents = 'content', children, ...props }: Ro
       {detents === 'tall' ? (
         <Drawer
           {...props}
-          onOpenChange={onOpenChange}
+          {...(onOpenChange ? { onOpenChange } : {})}
           closeThreshold={0.25}
           snapPoints={TALL_DETENTS}
           activeSnapPoint={snap}
@@ -128,7 +128,7 @@ export function ResponsiveDialog({ detents = 'content', children, ...props }: Ro
           {children}
         </Drawer>
       ) : (
-        <Drawer {...props} onOpenChange={onOpenChange} closeThreshold={0.25}>
+        <Drawer {...props} {...(onOpenChange ? { onOpenChange } : {})} closeThreshold={0.25}>
           {children}
         </Drawer>
       )}
@@ -159,7 +159,7 @@ const DIALOG_ONLY = /^(?:sm:|md:|lg:)?(?:w-|max-w-|max-h-|top-|left-|translate-|
 
 export const ResponsiveDialogContent = React.forwardRef<
   HTMLDivElement,
-  React.ComponentPropsWithoutRef<typeof DialogContent> & { sheetClassName?: string }
+  React.ComponentPropsWithoutRef<typeof DialogContent> & { sheetClassName?: string | undefined }
 >(({ className, sheetClassName, children, ...props }, ref) => {
   const { sheet, tall } = React.useContext(Ctx);
   if (!sheet) {
@@ -192,7 +192,7 @@ export const ResponsiveDialogContent = React.forwardRef<
       }}
     >
       <DrawerClose
-        className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground opacity-80 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground opacity-80 hover:opacity-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         aria-label="Close"
       >
         <X className="h-4 w-4" aria-hidden="true" />

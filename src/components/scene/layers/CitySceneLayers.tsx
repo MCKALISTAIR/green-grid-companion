@@ -38,15 +38,15 @@ export interface CitySceneLayersProps {
    * Edinburgh Castle in the far layer; 'generic' gets the neutral skyline with
    * the church spire (PR-B1, Design brief §11). Defaults to 'generic'.
    */
-  cityVariant?: CityVariant;
+  cityVariant?: CityVariant | undefined;
   /**
    * NESO index string ('very low' … 'very high') when there is a live reading.
    * Drives the decorative very-clean landmark light (castle / spire) and the
    * castle's haze. Art only; no data logic here.
    */
-  nesoIndex?: string;
+  nesoIndex?: string | undefined;
   /** Collapsed weather state for landmark colour treatments (§11.2). */
-  weatherState?: CityWeatherState;
+  weatherState?: CityWeatherState | undefined;
 }
 
 export function CitySceneLayers({

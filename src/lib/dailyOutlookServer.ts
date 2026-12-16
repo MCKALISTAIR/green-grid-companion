@@ -43,11 +43,11 @@ export interface SyncOptions {
   isSandbox: boolean;
   baseUrl: string;
   apiKey: string;
-  accessToken?: string | null;
+  accessToken?: string | null | undefined;
   /** Preferred: resolves a token, creating a session if needed (BH-149). */
-  getAccessToken?: () => Promise<string | null>;
-  fetchImpl?: (url: string, init?: RequestInit) => Promise<Response>;
-  now?: () => Date;
+  getAccessToken?: (() => Promise<string | null>) | undefined;
+  fetchImpl?: ((url: string, init?: RequestInit) => Promise<Response>) | undefined;
+  now?: (() => Date) | undefined;
 }
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -104,7 +104,7 @@ async function upsert(
     accessToken = null;
   }
   if (!accessToken) return null;
-  headers.Authorization = `Bearer ${accessToken}`;
+  headers['Authorization'] = `Bearer ${accessToken}`;
   const res = await (opts.fetchImpl ?? fetch)(
     `${opts.baseUrl}/functions/v1/push-subscriptions?action=upsert`,
     {
@@ -126,7 +126,7 @@ async function upsert(
   );
   if (!res.ok) return null;
   const json = (await res.json().catch(() => null)) as {
-    data?: Record<string, unknown>;
+    data?: Record<string, unknown> | undefined;
     push_delivery?: unknown;
   } | null;
   return { data: json?.data ?? null, pushDelivery: json?.push_delivery };
@@ -185,11 +185,11 @@ export async function syncDailyOutlookSubscription(opts: SyncOptions): Promise<S
   } catch {
     data = null;
   }
-  const echoedTime = typeof data?.daily_forecast_time === 'string' ? data.daily_forecast_time : '';
+  const echoedTime = typeof data?.['daily_forecast_time'] === 'string' ? data['daily_forecast_time'] : '';
   const ok =
     !!data &&
-    data.device_token === token &&
-    data.daily_forecast_enabled === true &&
+    data['device_token'] === token &&
+    data['daily_forecast_enabled'] === true &&
     echoedTime.slice(0, 5) === opts.time;
   if (!ok) {
     writeServerOutlook(null);
@@ -203,7 +203,7 @@ export async function syncDailyOutlookSubscription(opts: SyncOptions): Promise<S
   const confirmation: ServerOutlookConfirmation = {
     deviceToken: token,
     time: opts.time,
-    postcode: typeof data!.postcode === 'string' ? (data!.postcode as string) : postcode,
+    postcode: typeof data!['postcode'] === 'string' ? (data!['postcode'] as string) : postcode,
     confirmedAt: (opts.now?.() ?? new Date()).toISOString(),
   };
   writeServerOutlook(confirmation);

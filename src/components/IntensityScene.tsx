@@ -1,3 +1,4 @@
+import { applyWeatherOverride } from '@/lib/sceneWeather';
 import { useHaptics } from '@/hooks/useHaptics';
 import { NotificationType } from '@capacitor/haptics';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -41,38 +42,38 @@ import {
 interface IntensitySceneProps {
   intensity: number;
   index: string;
-  generationMix?: GenerationMix[];
+  generationMix?: GenerationMix[] | undefined;
   /** BH-143: garden stage from useSceneGrowth on the page; sparse when omitted. */
-  growthStage?: SceneGrowthStage;
-  isVintage?: boolean;
-  className?: string;
-  sceneTypeOverride?: SceneType;
-  timeOfDayOverride?: TimeOfDay;
-  weatherOverride?: Partial<WeatherData>;
-  style?: React.CSSProperties;
+  growthStage?: SceneGrowthStage | undefined;
+  isVintage?: boolean | undefined;
+  className?: string | undefined;
+  sceneTypeOverride?: SceneType | undefined;
+  timeOfDayOverride?: TimeOfDay | undefined;
+  weatherOverride?: Partial<WeatherData> | undefined;
+  style?: React.CSSProperties | undefined;
   /**
    * False while data is loading or failed, when `intensity` is a placeholder.
    * Gates milestone effects such as the zero-carbon celebration.
    */
-  hasLiveReading?: boolean;
+  hasLiveReading?: boolean | undefined;
   /**
    * Demand (and other gauge-less) modes: pull silhouettes up in a shorter band
    * so skyline reads above the scalloped sheet instead of empty sky.
    */
-  compact?: boolean;
+  compact?: boolean | undefined;
   /**
    * BH-90: px from the scene top where unknown-weather clouds may start: the hero
    * text bottom + 34 (village REDRAW-PLAN), so no cloud edge crosses the text.
    */
-  cloudTopPx?: number;
+  cloudTopPx?: number | undefined;
   /**
    * BH-116: the lane (px from the scene top) ambient birds fly in, below the
    * hero text + 12 px. null: no birds (no room, or not measured yet). Omitted
    * (no hero text over the scene): birds fly at their usual 10-40% heights.
    */
-  birdBand?: BirdFlightBand | null;
+  birdBand?: BirdFlightBand | null | undefined;
   /** Design review of #184: tells the hero when synthwave is on, so its text goes white. */
-  onSynthwaveChange?: (on: boolean) => void;
+  onSynthwaveChange?: ((on: boolean) => void) | undefined;
 }
 
 export function IntensityScene({
@@ -138,10 +139,10 @@ export function IntensityScene({
   // Override Weather - wrapped in useMemo to prevent dependency issues
   const weather = useMemo(() => {
     if (weatherOverride) {
-      return { ...realWeather, ...weatherOverride };
+      return applyWeatherOverride(realWeather, weatherOverride);
     }
     return isDirectorMode && overrides.weather
-      ? { ...realWeather, ...overrides.weather }
+      ? applyWeatherOverride(realWeather, overrides.weather)
       : realWeather;
   }, [weatherOverride, isDirectorMode, overrides.weather, realWeather]);
   // A SceneTest / Director weather override counts as known weather (dev tools).
@@ -346,7 +347,7 @@ export function IntensityScene({
       className={`relative w-full overflow-hidden pb-4 lg:pb-8 transition-colors duration-1000 ${isVintage ? 'sepia-[.6] contrast-125 grayscale-[.3]' : ''} ${className || ''}`}
       style={{
         height: 'clamp(min(280px, 45dvh), min(55dvh, 75vw), min(620px, 70dvh))',
-        ...style,
+        ...(style as MotionStyle | undefined),
       }}
       // PR-2b round 4: with a sky blend (day, high and very high) the sky and its
       // grey blend sit here, outside the scene filter, so the set colour lands.

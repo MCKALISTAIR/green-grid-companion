@@ -11,8 +11,8 @@ interface Settings {
   houseType: HouseType;
   customAnnualKwh: number;
   showGridFrequency: boolean;
-  customAppliance?: { name: string; power: number; duration: number; label: string } | null;
-  customEvent?: { name: string; duration: string; power: string } | null;
+  customAppliance?: { name: string; power: number; duration: number; label: string } | null | undefined;
+  customEvent?: { name: string; duration: string; power: string } | null | undefined;
 }
 
 const DEFAULT_SETTINGS: Settings = {
@@ -206,7 +206,7 @@ export function useSettings() {
           logger.debug('Realtime settings update', { event: payload.eventType });
 
           if (payload.eventType === 'UPDATE' || payload.eventType === 'INSERT') {
-            const newData = payload.new as { settings?: Settings };
+            const newData = payload.new as { settings?: Settings | undefined };
             if (newData.settings && Object.keys(newData.settings).length > 0) {
               setSettings({ ...DEFAULT_SETTINGS, ...newData.settings });
             }

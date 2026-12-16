@@ -41,7 +41,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export function londonDaysAgo(readingAt: number, now: number): number {
   const day = (t: number) => {
     const [y, m, d] = londonDateKey(new Date(t)).split('-').map(Number);
-    return Date.UTC(y, m - 1, d);
+    return Date.UTC(y!, m! - 1, d);
   };
   return Math.round((day(now) - day(readingAt)) / DAY_MS);
 }
@@ -67,7 +67,7 @@ export function capitaliseFirst(text: string): string {
 export function readingWhen(
   readingAt: number,
   now: number,
-  { atStart = false }: { atStart?: boolean } = {},
+  { atStart = false }: { atStart?: boolean | undefined } = {},
 ): string {
   const text = readingWhenMidLine(readingAt, now);
   return atStart ? capitaliseFirst(text) : text;

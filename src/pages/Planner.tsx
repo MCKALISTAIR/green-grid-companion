@@ -179,7 +179,7 @@ export default function Planner() {
     liveIntensity,
     // A stale live reading must never give "Now" (BH-59).
     ...(liveIntensity !== null ? { liveFrom: lastUpdated ?? null } : {}),
-    slots: Math.ceil(selectedAppliance.duration * 2),
+    slots: Math.ceil(selectedAppliance!.duration * 2),
     horizonHours: null,
   });
   const bestSlot =
@@ -191,7 +191,7 @@ export default function Planner() {
   const startNow = plan.action === 'use_now';
   const savings =
     plan.action === 'wait'
-      ? Math.round(plan.gramsCleaner * selectedAppliance.power * selectedAppliance.duration)
+      ? Math.round(plan.gramsCleaner * selectedAppliance!.power * selectedAppliance!.duration)
       : 0;
 
   const scheduleReminder = async () => {
@@ -216,12 +216,10 @@ export default function Planner() {
       await LocalNotifications.schedule({
         notifications: [
           {
-            title: `${selectedAppliance.name} in 15 minutes`,
-            body: `Start your ${selectedAppliance.name} in 15 minutes to catch the cleanest window.`,
+            title: `${selectedAppliance!.name} in 15 minutes`,
+            body: `Start your ${selectedAppliance!.name} in 15 minutes to catch the cleanest window.`,
             id: plannerReminderId(notificationTime.getTime()),
             schedule: { at: notificationTime },
-            sound: undefined,
-            attachments: undefined,
             actionTypeId: '',
             extra: null,
           },
@@ -251,7 +249,7 @@ export default function Planner() {
             {APPLIANCES.map((app) => (
               <Button
                 key={app.id}
-                variant={selectedAppliance.id === app.id ? 'default' : 'outline'}
+                variant={selectedAppliance!.id === app.id ? 'default' : 'outline'}
                 className="h-auto py-4 flex flex-col gap-2 relative overflow-hidden transition-all duration-200"
                 onClick={() => {
                   setSelectedAppliance(app);
@@ -260,14 +258,14 @@ export default function Planner() {
                 aria-label={`${app.name}, ${PROGRAMME[app.id] ? `${PROGRAMME[app.id]}, ` : ''}${app.duration} hours`}
               >
                 <motion.div
-                  key={selectedAppliance.id === app.id ? 'active' : 'idle'}
+                  key={selectedAppliance!.id === app.id ? 'active' : 'idle'}
                   animate={
-                    selectedAppliance.id === app.id ? { scale: [1, 1.15, 1], y: [0, -3, 0] } : {}
+                    selectedAppliance!.id === app.id ? { scale: [1, 1.15, 1], y: [0, -3, 0] } : {}
                   }
                   transition={{ type: 'spring' as const, stiffness: 350, damping: 15 }}
                 >
                   <app.icon
-                    className={`w-8 h-8 ${selectedAppliance.id === app.id ? 'text-primary-foreground' : 'text-primary'}`}
+                    className={`w-8 h-8 ${selectedAppliance!.id === app.id ? 'text-primary-foreground' : 'text-primary'}`}
                   />
                 </motion.div>
                 <div className="text-center">
@@ -281,11 +279,11 @@ export default function Planner() {
             <ResponsiveDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <ResponsiveDialogTrigger asChild>
                 <Button
-                  variant={selectedAppliance.id === 'custom' ? 'default' : 'outline'}
+                  variant={selectedAppliance!.id === 'custom' ? 'default' : 'outline'}
                   className={`h-auto py-4 flex flex-col gap-2 border-dashed ${APPLIANCES.length % 2 === 0 ? 'col-span-2' : ''}`}
                   aria-label={
-                    selectedAppliance.id === 'custom'
-                      ? `${selectedAppliance.name}, tap to edit`
+                    selectedAppliance!.id === 'custom'
+                      ? `${selectedAppliance!.name}, tap to edit`
                       : 'Add your own appliance'
                   }
                   onClick={() => {
@@ -294,13 +292,13 @@ export default function Planner() {
                   }}
                 >
                   <Plus
-                    className={`w-8 h-8 ${selectedAppliance.id === 'custom' ? 'text-primary-foreground' : 'text-primary'}`}
+                    className={`w-8 h-8 ${selectedAppliance!.id === 'custom' ? 'text-primary-foreground' : 'text-primary'}`}
                   />
                   <div className="text-center">
                     <div className="font-semibold">
-                      {selectedAppliance.id === 'custom' ? selectedAppliance.name : 'Custom'}
+                      {selectedAppliance!.id === 'custom' ? selectedAppliance!.name : 'Custom'}
                     </div>
-                    {selectedAppliance.id === 'custom' && (
+                    {selectedAppliance!.id === 'custom' && (
                       <div className="text-[10px] opacity-90 font-normal">Tap to edit</div>
                     )}
                   </div>
@@ -402,7 +400,7 @@ export default function Planner() {
                   tint="amber"
                   icon={AlertTriangle}
                   title={PLANNER_ERROR_COPY.title}
-                  body={PLANNER_ERROR_COPY.body(selectedAppliance.name, readTone())}
+                  body={PLANNER_ERROR_COPY.body(selectedAppliance!.name, readTone())}
                   actions={[{ label: PLANNER_ERROR_COPY.action, onClick: () => void refetch() }]}
                 />
                 {/* Short screens (320x568): a sticky Retry above the dock so the primary
@@ -430,7 +428,7 @@ export default function Planner() {
               </motion.div>
             ) : startNow ? (
               <motion.div
-                key={selectedAppliance.id + '-now'}
+                key={selectedAppliance!.id + '-now'}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
@@ -459,7 +457,7 @@ export default function Planner() {
               </motion.div>
             ) : bestSlot ? (
               <motion.div
-                key={selectedAppliance.id + '-' + bestSlot.startTime}
+                key={selectedAppliance!.id + '-' + bestSlot.startTime}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
@@ -493,7 +491,7 @@ export default function Planner() {
                         Save about {savings}g CO₂
                       </p>
                       <p className="text-xs text-muted-foreground mt-1">
-                        {selectedAppliance.power} kW for {selectedAppliance.duration}h, using the
+                        {selectedAppliance!.power} kW for {selectedAppliance!.duration}h, using the
                         forecast averages.
                       </p>
                       <EstimateDisclaimer className="mt-1" />

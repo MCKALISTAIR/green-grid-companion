@@ -1,6 +1,6 @@
 import { appStorage } from '@/lib/appStorage';
 import { useCallback, useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from '@/lib/router-compat';
 import { driver, type Driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
 import { buildProductTourSteps } from '@/data/product-tour';

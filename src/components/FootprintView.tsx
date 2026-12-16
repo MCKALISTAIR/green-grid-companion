@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { OctopusStaleNotice } from './OctopusStaleNotice';
 import { OCTOPUS_LINKED_CARD_COPY as LINKED } from '@/lib/voice/octopusLinkCopy';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -184,7 +184,7 @@ export function FootprintView() {
     const dataPoints = dailyData.map((d) => ({ date: d.date, carbon: d.carbon_kg, kwh: d.kwh }));
     const bestPeriod =
       dataPoints.length > 0
-        ? dataPoints.reduce((min, d) => (d.carbon < min.carbon ? d : min), dataPoints[0])
+        ? dataPoints.reduce((min, d) => (d.carbon < min!.carbon ? d : min), dataPoints[0])
         : null;
 
     // Time of day analysis - More granular periods
@@ -304,8 +304,8 @@ export function FootprintView() {
       .filter((idx) => selectedPeriod.summary.by_intensity_index[idx])
       .map((idx) => ({
         name: idx.charAt(0).toUpperCase() + idx.slice(1),
-        kwh: Number(selectedPeriod.summary.by_intensity_index[idx].kwh.toFixed(1)),
-        carbon: Number((selectedPeriod.summary.by_intensity_index[idx].carbon_g / 1000).toFixed(2)),
+        kwh: Number(selectedPeriod.summary.by_intensity_index[idx]!.kwh.toFixed(1)),
+        carbon: Number((selectedPeriod.summary.by_intensity_index[idx]!.carbon_g / 1000).toFixed(2)),
         index: idx,
       }));
   }, [selectedPeriod]);
@@ -630,20 +630,20 @@ export function FootprintView() {
                   format(dailyData[0].fullDate, 'EEEE, MMMM d, yyyy')}
                 {timeRange === 'week' && dailyData.length > 0 && (
                   <>
-                    {format(dailyData[0].fullDate, 'MMM d')} -{' '}
-                    {format(dailyData[dailyData.length - 1].fullDate, 'MMM d, yyyy')}
+                    {format(dailyData[0]!.fullDate, 'MMM d')} -{' '}
+                    {format(dailyData[dailyData.length - 1]!.fullDate, 'MMM d, yyyy')}
                   </>
                 )}
                 {timeRange === 'month' && dailyData.length > 0 && (
                   <>
-                    {format(dailyData[0].fullDate, 'MMM d')} -{' '}
-                    {format(dailyData[dailyData.length - 1].fullDate, 'MMM d, yyyy')}
+                    {format(dailyData[0]!.fullDate, 'MMM d')} -{' '}
+                    {format(dailyData[dailyData.length - 1]!.fullDate, 'MMM d, yyyy')}
                   </>
                 )}
                 {timeRange === 'year' && dailyData.length > 0 && (
                   <>
-                    {format(dailyData[0].fullDate, 'MMM yyyy')} -{' '}
-                    {format(dailyData[dailyData.length - 1].fullDate, 'MMM yyyy')}
+                    {format(dailyData[0]!.fullDate, 'MMM yyyy')} -{' '}
+                    {format(dailyData[dailyData.length - 1]!.fullDate, 'MMM yyyy')}
                   </>
                 )}
               </p>

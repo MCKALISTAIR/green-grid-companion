@@ -9,8 +9,8 @@ interface SlowLoadingNoticeProps {
   active: boolean;
   onRetry: () => void;
   /** How long to wait before admitting it's slow. */
-  delayMs?: number;
-  className?: string;
+  delayMs?: number | undefined;
+  className?: string | undefined;
 }
 
 /** Design state 1: "Still waiting for NESO" with a retry, only once a load has dragged on 8 s. */

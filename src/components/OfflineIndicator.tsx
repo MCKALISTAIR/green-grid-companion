@@ -133,7 +133,7 @@ export function OfflineIndicator() {
             <button
               type="button"
               data-testid="connection-pill-retry"
-              className="-my-1 -mr-1.5 rounded-full px-2 py-1 font-semibold text-primary underline underline-offset-2 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="-my-1 -mr-1.5 rounded-full px-2 py-1 font-semibold text-primary underline underline-offset-2 hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() =>
                 void queryClient.refetchQueries({ type: 'active' }, { cancelRefetch: false })
               }

@@ -10,11 +10,11 @@ import { factAriaLabel } from '@/lib/factAriaLabel';
 
 interface EnergyFactBubbleProps {
   intensity: number;
-  generationMix?: GenerationMix[];
-  className?: string;
-  variant?: 'bubble' | 'plain';
+  generationMix?: GenerationMix[] | undefined;
+  className?: string | undefined;
+  variant?: 'bubble' | 'plain' | undefined;
   /** False while loading or after a failure: no fact until there's a real reading. */
-  hasReading?: boolean;
+  hasReading?: boolean | undefined;
 }
 
 export function EnergyFactBubble({
@@ -101,7 +101,7 @@ export function EnergyFactBubble({
             tabIndex={0}
             aria-label={factAriaLabel(currentFact.text)}
             className={`
-              relative cursor-pointer select-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary/50
+              relative cursor-pointer select-none transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary/50
               ${
                 variant === 'bubble'
                   ? 'rounded-2xl text-xs md:text-sm font-medium p-3 shadow-lg backdrop-blur-md border border-white/20'

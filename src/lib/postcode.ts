@@ -26,7 +26,7 @@ export function isValidPostcode(input: string): boolean {
 export function toOutwardCode(input: string): string {
   const v = input.trim();
   const full = v.match(FULL_RE);
-  if (full) return full[1].toUpperCase();
+  if (full) return full[1]!.toUpperCase();
   if (OUTWARD_RE.test(v)) return v.toUpperCase();
   return v;
 }

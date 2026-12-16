@@ -57,11 +57,11 @@ class Logger {
 
     // Report to Sentry if enabled
     if (this.config.enableSentry) {
-      const error = context?.error instanceof Error ? context.error : new Error(message);
+      const error = context?.['error'] instanceof Error ? context['error'] : new Error(message);
 
       Sentry.captureException(error, {
         level: 'error',
-        extra: context,
+        ...(context ? { extra: context } : {}),
         tags: {
           platform: this.isNative ? 'native' : 'web',
         },
@@ -77,7 +77,7 @@ class Logger {
       Sentry.addBreadcrumb({
         category,
         message,
-        data,
+        ...(data ? { data } : {}),
         level: 'info',
         timestamp: Date.now() / 1000,
       });
@@ -87,9 +87,9 @@ class Logger {
   /**
    * Set user context for Sentry
    */
-  setUser(user: { id?: string; email?: string; [key: string]: unknown }): void {
+  setUser(user: { id?: string | undefined; email?: string | undefined; [key: string]: unknown }): void {
     if (this.config.enableSentry) {
-      Sentry.setUser(user);
+      Sentry.setUser(user as Sentry.User);
     }
   }
 

@@ -134,7 +134,7 @@ describe('grass never reacts to carbon (Design decision 12)', () => {
             return colours;
           });
         });
-        expect(drawn[0].flat().length).toBeGreaterThan(10);
+        expect(drawn[0]!.flat().length).toBeGreaterThan(10);
         for (const d of drawn) expect(d, `${t} snow=${isSnowing}`).toEqual(drawn[0]);
       }
     }

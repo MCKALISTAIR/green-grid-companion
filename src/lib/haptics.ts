@@ -50,7 +50,7 @@ function prefersReducedMotion(): boolean {
 
 export interface HapticGateOptions {
   /** Scene taps, celebrations and other nice-to-haves: skipped under Reduce Motion. */
-  decorative?: boolean;
+  decorative?: boolean | undefined;
 }
 
 /** True when a haptic of this kind may fire right now. */

@@ -15,7 +15,7 @@ function ExternalLink({
 }: {
   href: string;
   children: React.ReactNode;
-  className?: string;
+  className?: string | undefined;
 }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={cn(linkClass, className)}>
@@ -25,7 +25,7 @@ function ExternalLink({
 }
 
 /** Full credits block (Settings footer, Help). */
-export function DataAttribution({ className }: { className?: string }) {
+export function DataAttribution({ className }: { className?: string | undefined }) {
   return (
     <div className={cn('space-y-1', className)}>
       <p>
@@ -70,7 +70,7 @@ export function DataAttribution({ className }: { className?: string }) {
 }
 
 /** Compact one-liner for popovers next to live data. */
-export function CompactDataAttribution({ className }: { className?: string }) {
+export function CompactDataAttribution({ className }: { className?: string | undefined }) {
   return (
     <p className={cn('text-muted-foreground', className)}>
       Data: <ExternalLink href={ATTRIBUTION.neso.url}>{ATTRIBUTION.neso.name}</ExternalLink> (
@@ -101,7 +101,7 @@ function GridMixAttributionText() {
 }
 
 /** Credit line shown under the live generation mix (Demand view). */
-export function GridMixAttribution({ className }: { className?: string }) {
+export function GridMixAttribution({ className }: { className?: string | undefined }) {
   return (
     <div className={cn('text-xs text-muted-foreground', className)}>
       <GridMixAttributionText />

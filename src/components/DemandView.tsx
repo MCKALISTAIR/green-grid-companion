@@ -176,7 +176,7 @@ export function DemandView() {
               {lastUpdated && (
                 <div className="flex items-center gap-2 mt-2">
                   {/* Pulsing freshness dot */}
-                  <span className="relative flex h-2 w-2 flex-shrink-0">
+                  <span className="relative flex h-2 w-2 shrink-0">
                     <span
                       className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-60 ${freshnessColor}`}
                     />
@@ -308,7 +308,7 @@ export function DemandView() {
                 <div className="flex flex-col gap-2">
                   <div className="flex flex-col gap-2 min-w-0">
                     <motion.div
-                      className="w-8 h-8 rounded-md flex items-center justify-center flex-shrink-0"
+                      className="w-8 h-8 rounded-md flex items-center justify-center shrink-0"
                       style={{ backgroundColor: hex, opacity: isZero ? 0.35 : 1 }}
                       animate={
                         !isZero && fuelKey === 'solar'
@@ -343,7 +343,7 @@ export function DemandView() {
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                className="min-h-11 min-w-11 flex-shrink-0 rounded-full p-0 flex items-center justify-center hover:bg-muted transition-colors"
+                                className="min-h-11 min-w-11 shrink-0 rounded-full p-0 flex items-center justify-center hover:bg-muted transition-colors"
                                 aria-label="More information about Biomass classification"
                               >
                                 <Info className="w-3.5 h-3.5 cursor-help text-muted-foreground" />

@@ -15,7 +15,7 @@ export function OctopusKeyRejectedNotice({
 }: {
   at: Date | null;
   onRelink: () => void;
-  now?: Date;
+  now?: Date | undefined;
 }) {
   const ago = at ? formatDistance(at, now ?? new Date(), { addSuffix: true }) : null;
   return (

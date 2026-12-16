@@ -15,24 +15,24 @@ export interface CityLandscapeProps {
   cleanliness: number;
   isNight: boolean;
   synthwaveMode: boolean;
-  isSnowing?: boolean;
-  isChristmas?: boolean;
-  skipIntro?: boolean;
-  windSpeed?: number;
-  timeOfDay?: TimeOfDayCityLandscape;
+  isSnowing?: boolean | undefined;
+  isChristmas?: boolean | undefined;
+  skipIntro?: boolean | undefined;
+  windSpeed?: number | undefined;
+  timeOfDay?: TimeOfDayCityLandscape | undefined;
   /**
    * Which city this is (PR-B2). The London landmarks draw only for 'london'.
    * Defaults to 'generic' so a missing prop never shows London anywhere else.
    */
-  cityVariant?: CityVariant;
+  cityVariant?: CityVariant | undefined;
   /**
    * Very-clean hero (PR-B1): the NESO band is very low. The generic church
    * spire gets a warm rim light (or lit windows after dark). London's hero
    * stays the Eye; Edinburgh's is the castle in the far layer.
    */
-  landmarkHero?: boolean;
+  landmarkHero?: boolean | undefined;
   /** Real weather for the landmark light (no sun rim under cloud, none in fog). */
-  weatherState?: CityWeatherState;
+  weatherState?: CityWeatherState | undefined;
 }
 
 function useCityPalette(
@@ -163,11 +163,11 @@ function Building({
   windowDark: string;
   isNight: boolean;
   cleanliness: number;
-  delay?: number;
-  skipIntro?: boolean;
-  windowsFlicker?: boolean;
+  delay?: number | undefined;
+  skipIntro?: boolean | undefined;
+  windowsFlicker?: boolean | undefined;
   /** Rooftop mast on tall blocks. Off for the neutral skyline (brief §11.1: no antennae). */
-  antenna?: boolean;
+  antenna?: boolean | undefined;
 }) {
   // Window grid
   const windowRows = Math.floor(height / 12);
@@ -316,8 +316,8 @@ function ChurchSpire({
   height: number;
   fill: string;
   isNight: boolean;
-  delay?: number;
-  skipIntro?: boolean;
+  delay?: number | undefined;
+  skipIntro?: boolean | undefined;
 }) {
   const baseWidth = 28;
   const spireHeight = height * 0.4;
@@ -406,8 +406,8 @@ function DomeBuilding({
   height: number;
   fill: string;
   isNight: boolean;
-  delay?: number;
-  skipIntro?: boolean;
+  delay?: number | undefined;
+  skipIntro?: boolean | undefined;
 }) {
   const domeRadius = width * 0.4;
   const bodyHeight = height - domeRadius;
@@ -485,8 +485,8 @@ function GlassTower({
   windowLit: string;
   isNight: boolean;
   cleanliness: number;
-  delay?: number;
-  skipIntro?: boolean;
+  delay?: number | undefined;
+  skipIntro?: boolean | undefined;
 }) {
   const baseY = 150 - height;
   const taperWidth = width * 0.3;
@@ -580,8 +580,8 @@ function ClockTower({
   height: number;
   fill: string;
   isNight: boolean;
-  delay?: number;
-  skipIntro?: boolean;
+  delay?: number | undefined;
+  skipIntro?: boolean | undefined;
 }) {
   const baseWidth = 16;
   const baseY = 150 - height;
@@ -656,8 +656,8 @@ function ArtDecoBuilding({
   windowDark: string;
   isNight: boolean;
   cleanliness: number;
-  delay?: number;
-  skipIntro?: boolean;
+  delay?: number | undefined;
+  skipIntro?: boolean | undefined;
 }) {
   const baseY = 150 - height;
   const stepCount = 3;
@@ -736,7 +736,7 @@ function ArtDecoBuilding({
 }
 
 // Road with lane markings
-function CityRoad({ fill, skipIntro }: { fill: string; skipIntro?: boolean }) {
+function CityRoad({ fill, skipIntro }: { fill: string; skipIntro?: boolean | undefined }) {
   return (
     <motion.g
       initial={skipIntro ? { opacity: 1 } : { opacity: 0 }}
@@ -1183,7 +1183,7 @@ function NeutralTower({
   palette: ReturnType<typeof useCityPalette>;
   isNight: boolean;
   cleanliness: number;
-  skipIntro?: boolean;
+  skipIntro?: boolean | undefined;
   windowsFlicker: boolean;
 }) {
   const h = toBuilding(block.u);
@@ -1685,7 +1685,7 @@ function UrbanTree({
 }: {
   x: number;
   y: number;
-  scale?: number;
+  scale?: number | undefined;
   isNight: boolean;
 }) {
   return (

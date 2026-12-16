@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { useTransitionNavigate } from '@/hooks/useTransitionNavigate';
 import { Home, Trophy, CalendarDays, Settings2, History } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,7 @@ import { useUnseenBadge } from '@/lib/trophyChip';
 const pillTransition = { type: 'spring' as const, stiffness: 450, damping: 25 };
 
 interface BottomNavProps {
-  onHomeClick?: () => void;
+  onHomeClick?: (() => void) | undefined;
 }
 
 type TabDef = {
@@ -20,7 +20,7 @@ type TabDef = {
   path: string;
   label: string;
   Icon: typeof Home;
-  tour?: string;
+  tour?: string | undefined;
 };
 
 /** One active accent (primary green) — art direction: no rainbow Lucide docks. */

@@ -216,11 +216,15 @@ export default function MapPage() {
                           <div>
                             <h2 className="font-semibold text-sm">{region.shortname}</h2>
                             <div
-                              className={`text-[10px] inline-flex items-center px-1.5 py-0.5 rounded-full mt-0.5 ${getIntensityColor(region.intensity.index)} bg-opacity-20`}
+                              className="relative overflow-hidden text-[10px] inline-flex items-center px-1.5 py-0.5 rounded-full mt-0.5"
                             >
                               <span
+                                aria-hidden="true"
+                                className={`absolute inset-0 ${getIntensityColor(region.intensity.index)} opacity-20`}
+                              />
+                              <span
                                 data-testid="rank-band-pill"
-                                className="font-medium text-[#0f1a24]"
+                                className="relative font-medium text-[#0f1a24]"
                               >
                                 {getConditionParts(region.intensity.index, 'plain').band}
                               </span>

@@ -1,5 +1,6 @@
+import { applyWeatherOverride } from '@/lib/sceneWeather';
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { Capacitor } from '@capacitor/core';
 import { useCarbonData } from '@/hooks/useCarbonData';
@@ -25,7 +26,9 @@ export function StatusBarManager() {
     isDirectorMode && overrides.intensity !== undefined ? overrides.intensity : realIntensity;
 
   const weather =
-    isDirectorMode && overrides.weather ? { ...realWeather, ...overrides.weather } : realWeather;
+    isDirectorMode && overrides.weather
+      ? applyWeatherOverride(realWeather, overrides.weather)
+      : realWeather;
 
   // Determine effective index string based on intensity
   const index = getCarbonIndex(intensity);
@@ -56,7 +59,7 @@ export function StatusBarManager() {
           await StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light });
         }
       } catch (e) {
-        logger.error('Failed to set status bar:', e);
+        logger.error('Failed to set status bar:', { error: e });
       }
     };
 

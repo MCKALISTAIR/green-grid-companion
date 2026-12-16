@@ -1,2 +1,6 @@
 [test]
 preload = ["./src/test/setup_bun.ts"]
+
+[install]
+minimumReleaseAge = 86400
+minimumReleaseAgeExcludes = ["@lovable.dev/vite-tanstack-config", "@lovable.dev/mcp-js", "@lovable.dev/ai-gateway", "@lovable.dev/email-js", "@lovable.dev/webhooks-js", "@lovable.dev/lovable-auth-js", "@lovable.dev/workflows-sdk"]

@@ -88,6 +88,6 @@ describe('useSettings persistence on native storage', () => {
     const calls = upsert.mock.calls as unknown as Array<
       [{ settings: { customAnnualKwh: number } }]
     >;
-    expect(calls[0][0].settings.customAnnualKwh).toBe(3333);
+    expect(calls[0]![0].settings.customAnnualKwh).toBe(3333);
   });
 });

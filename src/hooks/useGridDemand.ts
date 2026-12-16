@@ -22,19 +22,19 @@ export interface GenerationSourceMW {
  */
 export interface GridDemandData {
   status: 'ok' | 'unavailable';
-  reason?: string;
+  reason?: string | undefined;
   timestamp: string | null;
   dataTime: string | null;
   fetchedAt: string;
-  settlementDate?: string | null;
-  settlementPeriod?: number | null;
+  settlementDate?: string | null | undefined;
+  settlementPeriod?: number | null | undefined;
   totalDemandMW: number | null;
-  totalSupplyMW?: number | null;
+  totalSupplyMW?: number | null | undefined;
   gridFrequency: number | null;
   frequencyTime: string | null;
   embeddedSolarMW: number | null;
   embeddedWindMW: number | null;
-  embeddedIsEstimate?: boolean;
+  embeddedIsEstimate?: boolean | undefined;
   mix: GenerationSourceMW[];
 }
 

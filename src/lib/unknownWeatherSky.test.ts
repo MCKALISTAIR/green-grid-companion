@@ -41,7 +41,7 @@ const luminance = (hex: string) => {
     const v = c / 255;
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
 };
 
 describe('BH-90 unknown-weather sky', () => {
@@ -61,7 +61,7 @@ describe('BH-90 unknown-weather sky', () => {
   it('is light grey-blue at the top, fading into the cloud tone below', () => {
     const [top, bottom] = UNKNOWN_WEATHER_PALETTE.day.sky;
     const [r, , b] = hexRgb(top);
-    expect(b).toBeGreaterThan(r); // grey-blue
+    expect(b).toBeGreaterThan(r!); // grey-blue
     expect(luminance(bottom)).toBeGreaterThan(luminance(top));
   });
 

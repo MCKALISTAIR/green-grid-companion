@@ -8,7 +8,7 @@ import { formatLondonTime } from '@/lib/londonTime';
 
 interface ToneCopy {
   plain: string;
-  cheeky?: string;
+  cheeky?: string | undefined;
 }
 
 /** Plain unless the user picked Cheeky and the state has a Cheeky line. */

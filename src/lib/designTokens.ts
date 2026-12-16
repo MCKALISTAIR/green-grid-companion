@@ -26,9 +26,9 @@ export function readToken(name: string): string {
 function hslTripleToRgb(triple: string): [number, number, number] | null {
   const m = HSL_TRIPLE.exec(triple);
   if (!m) return null;
-  const h = parseFloat(m[1]);
-  const s = parseFloat(m[2]) / 100;
-  const l = parseFloat(m[3]) / 100;
+  const h = parseFloat(m[1]!);
+  const s = parseFloat(m[2]!) / 100;
+  const l = parseFloat(m[3]!) / 100;
   const c = (1 - Math.abs(2 * l - 1)) * s;
   const hp = h / 60;
   const x = c * (1 - Math.abs((hp % 2) - 1));

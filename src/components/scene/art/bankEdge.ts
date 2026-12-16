@@ -78,7 +78,7 @@ const cubicTo = (c: Lobe) =>
 /** The bank's top edge as one path. */
 export function irregularBankEdge(width: number, seed: number, phase = 0): string {
   const lobes = bankLobes(width, seed, phase);
-  return `M${f1(lobes[0][0][0])} ${f1(lobes[0][0][1])} ` + lobes.map(cubicTo).join(' ');
+  return `M${f1(lobes[0]![0][0])} ${f1(lobes[0]![0][1])} ` + lobes.map(cubicTo).join(' ');
 }
 
 /** The lit rim: only the crown of each lobe (ART-DIRECTION.md §4 rim light). */

@@ -8,9 +8,9 @@ import { getDailyStats } from '@/lib/dayForecast';
 interface ForecastSummaryProps {
   forecast: ForecastData[];
   /** NESO region id (null/0 = GB national). */
-  regionId?: number | null;
+  regionId?: number | null | undefined;
   /** Region display name for the zero-forecast note. */
-  regionName?: string;
+  regionName?: string | undefined;
 }
 
 /**
@@ -24,7 +24,7 @@ function ColumnLabel({
 }: {
   short: string;
   full: string;
-  className?: string;
+  className?: string | undefined;
 }) {
   return (
     <span className={className}>
@@ -35,7 +35,7 @@ function ColumnLabel({
 }
 
 /** Missing values render as an en dash with a spoken "no data", never 0. */
-function Value({ value, className }: { value: number | null; className?: string }) {
+function Value({ value, className }: { value: number | null; className?: string | undefined }) {
   if (value === null) {
     return (
       <span className={className}>

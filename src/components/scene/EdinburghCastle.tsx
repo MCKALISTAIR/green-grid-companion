@@ -132,10 +132,10 @@ export interface EdinburghCastleProps {
   timeOfDay: TimeOfDay;
   weather: CityWeatherState;
   /** NESO band string (the `index` the hero shows); drives far-layer haze. */
-  nesoIndex?: string;
+  nesoIndex?: string | undefined;
   /** Very-clean hero (NESO band very low): warm rim light, or lit windows after dark. */
   heroLit: boolean;
-  synthwaveMode?: boolean;
+  synthwaveMode?: boolean | undefined;
 }
 
 export function EdinburghCastle({
@@ -192,7 +192,7 @@ export function EdinburghCastle({
       {c.snowCap && (
         <g data-castle-snow="true">
           {WALL_WALKS.map(([x, y, w]) => (
-            <rect key={x} x={x} y={y - 0.4} width={w} height={0.8} fill={LANDMARK_SNOW_CAP} />
+            <rect key={x} x={x} y={y! - 0.4} width={w} height={0.8} fill={LANDMARK_SNOW_CAP} />
           ))}
           <polygon points="113.6,114.6 141,114.8 141,115.6 113.9,115.4" fill={LANDMARK_SNOW_CAP} />
         </g>

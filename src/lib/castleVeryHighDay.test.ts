@@ -4,7 +4,7 @@ import { getEdinburghCastleColours } from '@/lib/cityLandmarkPalette';
 const lum = (hex: string) => {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
   const l = c.map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+  return 0.2126 * l[0]! + 0.7152 * l[1]! + 0.0722 * l[2]!;
 };
 
 describe('castle day silhouette at every hazy band', () => {
@@ -48,7 +48,7 @@ describe('capHazeInFront', () => {
         (i) =>
           parseInt(hex.slice(i, i + 2), 16) * (1 - a) + parseInt(HAZE_TINT.slice(i, i + 2), 16) * a,
       );
-    comp(out, 0.45).forEach((v, i) => expect(Math.abs(v - comp(c, 0.25)[i])).toBeLessThan(1));
+    comp(out, 0.45).forEach((v, i) => expect(Math.abs(v - comp(c, 0.25)[i]!)).toBeLessThan(1));
   });
 
   it('is a no-op when the haze is already at or under the cap', async () => {

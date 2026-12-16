@@ -22,7 +22,7 @@ export interface RegionalData {
   regionid: number;
   dnoregion: string;
   shortname: string;
-  postcode?: string;
+  postcode?: string | undefined;
   data: {
     from: string;
     to: string;
@@ -40,16 +40,16 @@ export interface ForecastData {
   to: string;
   intensity: {
     forecast: number;
-    actual?: number | null;
+    actual?: number | null | undefined;
     /**
      * True when `actual` was not published by NESO and GridSense calculated it
      * from the generation mix (calculateIntensityFromMix). The regional API has
      * no actuals, so past regional values are always app estimates.
      */
-    actualEstimated?: boolean;
+    actualEstimated?: boolean | undefined;
     index: 'very low' | 'low' | 'moderate' | 'high' | 'very high';
   };
-  generationmix?: GenerationMix[];
+  generationmix?: GenerationMix[] | undefined;
 }
 
 /** True when the item's "actual" is a GridSense estimate rather than a NESO figure. */
@@ -71,7 +71,7 @@ export function actualSeriesLabel(items: Pick<ForecastData, 'intensity'>[]): 'Ac
  */
 /** True when pickLiveIntensity would return NESO's published actual, not the forecast. */
 export function isActualIntensity(
-  intensity: { forecast?: number | null; actual?: number | null } | null | undefined,
+  intensity: { forecast?: number | null | undefined; actual?: number | null | undefined } | null | undefined,
 ): boolean {
   const a = intensity?.actual;
   return typeof a === 'number' && Number.isFinite(a) && a >= 0;
@@ -80,8 +80,8 @@ export function isActualIntensity(
 export function pickLiveIntensity(
   intensity:
     | {
-        forecast?: number | null;
-        actual?: number | null;
+        forecast?: number | null | undefined;
+        actual?: number | null | undefined;
       }
     | null
     | undefined,
@@ -399,7 +399,7 @@ export async function getGenerationMix(signal?: AbortSignal): Promise<Generation
   const now = Date.now();
   const timed = await fetchWithNoCache(`${BASE_URL}/generation/${openSlotRange(now)}`, signal);
   const timedJson = timed.ok ? await readJson(timed) : null;
-  const open = pickOpenSlot<{ from: string; to: string; generationmix?: GenerationMix[] }>(
+  const open = pickOpenSlot<{ from: string; to: string; generationmix?: GenerationMix[] | undefined }>(
     timedJson?.data,
     now,
   );
@@ -434,7 +434,7 @@ export async function getAllRegions(signal?: AbortSignal): Promise<RegionListIte
   );
   // Shape: { data: [{ from, to, regions: [...] }] }
   const timedJson = timed.ok ? await readJson(timed) : null;
-  const open = pickOpenSlot<{ from: string; to: string; regions?: RegionListItem[] }>(
+  const open = pickOpenSlot<{ from: string; to: string; regions?: RegionListItem[] | undefined }>(
     timedJson?.data,
     now,
   );

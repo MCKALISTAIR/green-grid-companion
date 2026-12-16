@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 
 interface FoxProps {
-  onClick?: () => void;
+  onClick?: (() => void) | undefined;
 }
 
 export function Fox({ onClick }: FoxProps) {

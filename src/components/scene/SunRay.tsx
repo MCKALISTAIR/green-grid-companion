@@ -11,7 +11,7 @@ export function SunRay({ angle, delay }: { angle: number; delay: number }) {
         transform: `rotate(${angle}deg)`,
         transformOrigin: 'top right',
       }}
-      initial={reduce ? false : undefined}
+      {...(reduce ? { initial: false as const } : {})}
       animate={reduce ? { opacity: 0.5 } : { opacity: [0.3, 0.7, 0.3] }}
       transition={
         reduce

@@ -20,7 +20,7 @@ export interface SceneEcosystemLayerProps {
   showFox: boolean;
   onFoxClick: () => void;
   /** Streak-tied growth unlocks wildlife at slightly dirtier grids. */
-  growthStage?: SceneGrowthStage;
+  growthStage?: SceneGrowthStage | undefined;
 }
 
 export function SceneEcosystemLayer({

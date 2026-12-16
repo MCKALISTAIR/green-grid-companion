@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { toast } from 'sonner';
 import { NotificationType } from '@capacitor/haptics';
 import { Check, ChevronDown, ExternalLink, Zap } from 'lucide-react';
@@ -84,7 +84,7 @@ function LinkSheetBody({ onClose }: { onClose: () => void }) {
 
   const [accountNumber, setAccountNumber] = useState('');
   const [apiKey, setApiKey] = useState('');
-  const [errors, setErrors] = useState<Partial<Record<LinkField, string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<LinkField, string | undefined>>>({});
   const [touched, setTouched] = useState<Partial<Record<LinkField, boolean>>>({});
   const [failure, setFailure] = useState<LinkResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -167,7 +167,10 @@ function LinkSheetBody({ onClose }: { onClose: () => void }) {
     const accErr = accountNumberError(accountNumber);
     const keyErr = apiKeyError(apiKey);
     if (accErr || keyErr) {
-      setErrors({ accountNumber: accErr, apiKey: keyErr });
+      setErrors({
+        ...(accErr ? { accountNumber: accErr } : {}),
+        ...(keyErr ? { apiKey: keyErr } : {}),
+      });
       setTouched({ accountNumber: true, apiKey: true });
       return;
     }

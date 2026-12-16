@@ -13,7 +13,7 @@ const EVENT = 'gridsense-badges-changed';
 /** Routes that count as having seen your badges. */
 export const BADGE_SEEN_PATHS = ['/achievements', '/map'];
 
-type Unlock = { unlocked: boolean; unlockedAt?: string };
+type Unlock = { unlocked: boolean; unlockedAt?: string | undefined };
 
 /** How many unlocked badges are newer than the last Trophy Room visit. */
 export function countUnseenBadges(achievements: Unlock[], seenAt: string | null): number {

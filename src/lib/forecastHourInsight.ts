@@ -131,6 +131,7 @@ export function getForecastHourInsight(
   }
 
   const item = forecast[selectedIndex];
+  if (!item) return null;
   const time = parseISO(item.from);
   const to = parseISO(item.to);
   const isPast = isBefore(to, now);
@@ -142,11 +143,11 @@ export function getForecastHourInsight(
 
   return {
     index: selectedIndex,
-    timeLabel: buildTimeLabel(item.from, now, isCurrent, isPast),
+    timeLabel: buildTimeLabel(item!.from, now, isCurrent, isPast),
     value,
     band,
     // Band name only: the Cheeky line is too long for the chart strip and would truncate.
-    condition: getConditionParts(band, tone, item.from).band,
+    condition: getConditionParts(band, tone, item!.from).band,
     vsNow: buildVsNow(value, currentIntensity, isCurrent),
     action: buildAction(
       band,
@@ -160,7 +161,7 @@ export function getForecastHourInsight(
       forecast.slice(selectedIndex + 1).some((f) => f.intensity.forecast < value),
     ),
     inBestWindow,
-    washClass: WASH[band] ?? WASH.moderate,
+    washClass: WASH[band] ?? WASH['moderate'] ?? '',
     isPast,
     isCurrent,
   };

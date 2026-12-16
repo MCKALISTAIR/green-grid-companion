@@ -95,7 +95,7 @@ vi.mock('framer-motion', async () => {
   const strip = (props: Record<string, unknown>) =>
     Object.fromEntries(Object.entries(props).filter(([k]) => !MOTION_PROPS.has(k)));
   const wrap = (Tag: React.ElementType) =>
-    R.forwardRef(({ children, ...props }: { children?: React.ReactNode }, ref) =>
+    R.forwardRef(({ children, ...props }: { children?: React.ReactNode | undefined }, ref) =>
       R.createElement(Tag, { ...strip(props), ref }, children),
     );
   const cache = new Map<unknown, unknown>();

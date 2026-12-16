@@ -6,16 +6,16 @@ import { cn } from '@/lib/utils';
 interface AnimatedNumberProps {
   value: number;
   /** Digits after the decimal; 0 rounds to an integer. */
-  decimals?: number;
-  prefix?: string;
-  suffix?: string;
-  className?: string;
+  decimals?: number | undefined;
+  prefix?: string | undefined;
+  suffix?: string | undefined;
+  className?: string | undefined;
   /**
    * Spring feel — snappier for small % ticks, softer for larger GW swings.
    * Defaults match DemandView's GW readout.
    */
-  stiffness?: number;
-  damping?: number;
+  stiffness?: number | undefined;
+  damping?: number | undefined;
 }
 
 function formatFixed(value: number, decimals: number): string {

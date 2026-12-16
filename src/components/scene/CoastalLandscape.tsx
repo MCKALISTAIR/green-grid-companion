@@ -6,11 +6,11 @@ export interface CoastalLandscapeProps {
   cleanliness: number;
   isNight: boolean;
   synthwaveMode: boolean;
-  isSnowing?: boolean;
-  isChristmas?: boolean;
-  skipIntro?: boolean;
-  windSpeed?: number;
-  timeOfDay?: 'night' | 'dawn' | 'morning' | 'midday' | 'afternoon' | 'sunset' | 'dusk';
+  isSnowing?: boolean | undefined;
+  isChristmas?: boolean | undefined;
+  skipIntro?: boolean | undefined;
+  windSpeed?: number | undefined;
+  timeOfDay?: 'night' | 'dawn' | 'morning' | 'midday' | 'afternoon' | 'sunset' | 'dusk' | undefined;
 }
 
 function useCoastalPalette(
@@ -92,7 +92,7 @@ function OceanWaves({
   sea: string;
   seaHighlight: string;
   foam: string;
-  skipIntro?: boolean;
+  skipIntro?: boolean | undefined;
 }) {
   return (
     <motion.g
@@ -161,7 +161,7 @@ function Lighthouse({
   x: number;
   isNight: boolean;
   fill: string;
-  skipIntro?: boolean;
+  skipIntro?: boolean | undefined;
 }) {
   const [isFlashing, setIsFlashing] = useState(false);
   const { impactLight } = useHaptics({ decorative: true });
@@ -264,7 +264,7 @@ function Cliff({
   side: 'left' | 'right';
   fill: string;
   highlight: string;
-  skipIntro?: boolean;
+  skipIntro?: boolean | undefined;
 }) {
   const isLeft = side === 'left';
   return (
@@ -289,7 +289,7 @@ function Cliff({
 }
 
 // Sandy beach — curved shoreline (no hard vertical cut into the sea)
-function Beach({ sand, skipIntro }: { sand: string; skipIntro?: boolean }) {
+function Beach({ sand, skipIntro }: { sand: string; skipIntro?: boolean | undefined }) {
   return (
     <motion.g
       initial={skipIntro ? { opacity: 1 } : { opacity: 0 }}
@@ -316,7 +316,7 @@ function Beach({ sand, skipIntro }: { sand: string; skipIntro?: boolean }) {
 }
 
 // Harbour wall / jetty
-function HarbourWall({ skipIntro }: { skipIntro?: boolean }) {
+function HarbourWall({ skipIntro }: { skipIntro?: boolean | undefined }) {
   return (
     <motion.g
       initial={skipIntro ? { opacity: 1 } : { opacity: 0 }}

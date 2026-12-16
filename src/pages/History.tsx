@@ -74,7 +74,7 @@ import { useAppLocation } from '@/contexts/LocationContext';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { halfHourKey } from '@/lib/halfHour';
 
-function RegionChip({ region, className }: { region?: string | null; className?: string }) {
+function RegionChip({ region, className }: { region?: string | null | undefined; className?: string | undefined }) {
   return (
     <span
       className={cn(
@@ -703,7 +703,7 @@ export default function HistoryPage() {
                           formatter={(
                             value: number | string,
                             name: string,
-                            props: { payload: { carbonMass?: number } },
+                            props: { payload: { carbonMass?: number | undefined } },
                           ) => {
                             if (name === actualLabel || name === 'Forecast')
                               return [`${value} gCO2/kWh`, name];

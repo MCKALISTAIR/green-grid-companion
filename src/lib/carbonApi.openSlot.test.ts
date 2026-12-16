@@ -86,8 +86,8 @@ describe('live readings ask NESO for the open half hour', () => {
     const r = await getRegionalIntensityById(13);
     expect(r.shortname).toBe('London');
     expect(r.data).toHaveLength(1);
-    expect(r.data[0].from).toBe(open.from);
-    expect(r.data[0].intensity.forecast).toBe(272);
+    expect(r.data[0]!.from).toBe(open.from);
+    expect(r.data[0]!.intensity.forecast).toBe(272);
   });
 
   it('generation and region list use the open slot too', async () => {
@@ -115,7 +115,7 @@ describe('live readings ask NESO for the open half hour', () => {
     });
     expect(await getGenerationMix()).toEqual(mix);
     const regions = await getAllRegions();
-    expect(regions[0].shortname).toBe('North Scotland');
+    expect(regions[0]!.shortname).toBe('North Scotland');
   });
 });
 

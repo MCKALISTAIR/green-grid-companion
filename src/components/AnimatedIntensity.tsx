@@ -8,14 +8,14 @@ import { cn } from '@/lib/utils';
 interface AnimatedIntensityProps {
   value: number;
   previousValue: number | null;
-  animationDuration?: number;
-  className?: string;
+  animationDuration?: number | undefined;
+  className?: string | undefined;
   /** Pass true while background data is fetching to show a subtle breath animation */
-  isUpdating?: boolean;
+  isUpdating?: boolean | undefined;
   /** `hero` = Carrot-style giant readout over the scene */
-  size?: 'default' | 'hero';
+  size?: 'default' | 'hero' | undefined;
   /** Stronger outline/shadow for night or dirty skies */
-  highContrast?: boolean;
+  highContrast?: boolean | undefined;
 }
 
 export function AnimatedIntensity({

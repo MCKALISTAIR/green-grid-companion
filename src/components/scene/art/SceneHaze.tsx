@@ -64,9 +64,9 @@ export interface SceneHazeProps {
   band: HazeBand;
   sceneType: SceneType;
   timeOfDay: TimeOfDay;
-  isFoggy?: boolean;
+  isFoggy?: boolean | undefined;
   /** Synthwave is its own palette: no haze over it. */
-  synthwaveMode?: boolean;
+  synthwaveMode?: boolean | undefined;
 }
 
 export function SceneHaze({ band, sceneType, timeOfDay, isFoggy, synthwaveMode }: SceneHazeProps) {
@@ -94,8 +94,8 @@ export function SceneHaze({ band, sceneType, timeOfDay, isFoggy, synthwaveMode }
         [bottom, tokens.front],
       ]
     : [];
-  const top = stops.length ? stops[0][0] : 0;
-  const span = Math.max(1, bottom - top);
+  const top = stops.length ? stops[0]![0] : 0;
+  const span = Math.max(1, bottom - top!);
   const gid = `scene-haze-${sceneType}-${band.replace(' ', '-')}`;
 
   return (
@@ -127,7 +127,7 @@ export function SceneHaze({ band, sceneType, timeOfDay, isFoggy, synthwaveMode }
               {stops.map(([y, a], i) => (
                 <stop
                   key={i}
-                  offset={Math.max(0, Math.min(1, (y - top) / span)).toFixed(4)}
+                  offset={Math.max(0, Math.min(1, (y! - top!) / span)).toFixed(4)}
                   stopColor={tokens.tint}
                   stopOpacity={a}
                 />
@@ -139,7 +139,7 @@ export function SceneHaze({ band, sceneType, timeOfDay, isFoggy, synthwaveMode }
             x={vx - 2000}
             y={top}
             width={vw + 4000}
-            height={bottom - top + 200}
+            height={bottom - top! + 200}
             fill={`url(#${gid})`}
           />
         </svg>

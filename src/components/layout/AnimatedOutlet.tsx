@@ -1,10 +1,13 @@
-import { useOutlet, useLocation } from 'react-router-dom';
-import { Suspense, useRef, useState, type ReactNode } from 'react';
+import { useLocation } from '@/lib/router-compat';
+import { rootRouteId, useMatches, useRouter } from '@tanstack/react-router';
+import { Suspense, lazy, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { getNavSlideDirection, type NavSlideDirection } from '@/lib/navTabs';
 import { createPageSlideVariants, pageTransition } from '@/lib/motion';
 import { PageLoader } from '@/components/ui/PageLoader';
+
+const NotFound = lazy(() => import('@/pages/NotFound'));
 
 /**
  * Captures the route element at mount so AnimatePresence can exit the
@@ -16,9 +19,22 @@ function FrozenRoute({ children }: { children: ReactNode }) {
   return <>{frozen}</>;
 }
 
+/** The page for the current URL: the matched route's component, or the not-found page. */
+function useMatchedPage(): ReactNode {
+  const router = useRouter();
+  const leafRouteId = useMatches({ select: (matches) => matches[matches.length - 1]?.routeId });
+  if (!leafRouteId || leafRouteId === rootRouteId) return <NotFound />;
+  const routes = router.routesById as unknown as Record<
+    string,
+    { options: { component?: ComponentType | undefined } } | undefined
+  >;
+  const Page = routes[leafRouteId]?.options.component;
+  return Page ? <Page /> : <NotFound />;
+}
+
 export function AnimatedOutlet() {
   const location = useLocation();
-  const outlet = useOutlet();
+  const outlet = useMatchedPage();
   const shouldReduceMotion = useReducedMotion();
   const prevPathRef = useRef(location.pathname);
   const directionRef = useRef<NavSlideDirection>('fade');

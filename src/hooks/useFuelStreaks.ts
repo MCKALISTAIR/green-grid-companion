@@ -22,7 +22,7 @@ export interface FuelStreakData {
   streakStarted: string | null; // When the current streak started
   currentPerc: number;
   verifiedHistorically: boolean; // Whether we've verified via API
-  exceededLookback?: boolean; // True if fuel wasn't found in max lookback period
+  exceededLookback?: boolean | undefined; // True if fuel wasn't found in max lookback period
 }
 
 export interface FuelRecord {
@@ -31,7 +31,7 @@ export interface FuelRecord {
   newRecord: number; // days
   achievedAt: string; // ISO timestamp
   celebrated: boolean;
-  exceededLookback?: boolean; // True if the streak exceeds API lookback limit
+  exceededLookback?: boolean | undefined; // True if the streak exceeds API lookback limit
 }
 
 export interface FuelStreak {
@@ -40,9 +40,9 @@ export interface FuelStreak {
   hours: number;
   isActive: boolean; // Currently at 0%
   isNewRecord: boolean;
-  previousRecord?: number;
+  previousRecord?: number | undefined;
   isVerified: boolean; // Has historical verification
-  exceededLookback?: boolean; // True if the streak is "30+ days"
+  exceededLookback?: boolean | undefined; // True if the streak is "30+ days"
 }
 
 interface StoredLastSeen {

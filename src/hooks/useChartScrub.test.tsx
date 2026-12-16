@@ -46,7 +46,7 @@ beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
     this: HTMLElement,
   ) {
-    const i = Number(this.dataset.slotIndex ?? 0);
+    const i = Number(this.dataset['slotIndex'] ?? 0);
     return { left: i * 56, width: 48, top: 0, height: 100 } as DOMRect;
   });
 });
@@ -61,7 +61,7 @@ describe('useChartScrub', () => {
     const strip = getByTestId('strip');
     touch(strip, 'touchstart', 20);
     act(() => void vi.advanceTimersByTime(SCRUB_HOLD_MS));
-    expect(strip.dataset.scrubbing).toBe('true');
+    expect(strip.dataset['scrubbing']).toBe('true');
     expect(onIndex).toHaveBeenLastCalledWith(0);
 
     vi.advanceTimersByTime(50);
@@ -74,7 +74,7 @@ describe('useChartScrub', () => {
 
     expect(onIndex.mock.calls.map((c) => c[0])).toEqual([0, 1, 2]);
     expect(calls).toEqual(['start', 'changed', 'changed', 'end']);
-    expect(strip.dataset.scrubbing).toBeUndefined();
+    expect(strip.dataset['scrubbing']).toBeUndefined();
   });
 
   it('throttles ticks to one per 40ms', () => {
@@ -97,7 +97,7 @@ describe('useChartScrub', () => {
     const move = touch(strip, 'touchmove', 60);
     act(() => void vi.advanceTimersByTime(SCRUB_HOLD_MS * 2));
     expect(move.defaultPrevented).toBe(false);
-    expect(strip.dataset.scrubbing).toBeUndefined();
+    expect(strip.dataset['scrubbing']).toBeUndefined();
     expect(calls).toEqual([]);
   });
 

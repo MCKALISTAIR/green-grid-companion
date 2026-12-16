@@ -114,7 +114,7 @@ describe('useNotifications daily outlook: server or phone, never both (BH-73)', 
     localStorage.setItem('gridgreen-postcode', 'EH1');
     renderHook(() => useNotifications());
     await waitFor(() => expect(syncDailyOutlookSubscription).toHaveBeenCalled(), { timeout: 3000 });
-    expect(vi.mocked(syncDailyOutlookSubscription).mock.calls[0][0]).toMatchObject({
+    expect(vi.mocked(syncDailyOutlookSubscription).mock.calls[0]![0]).toMatchObject({
       enabled: true,
       time: '07:30',
       postcode: 'EH1',

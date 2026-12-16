@@ -86,7 +86,7 @@ describe('CitySceneLayers city variant', () => {
     expect(found).not.toContain('far-crane');
     expect(found).toContain('princes-street-gardens');
     expect(container.querySelector('[data-art="city-gas-plant"]')).toBeNull();
-    expect(found.some((a) => a.includes('gas'))).toBe(false);
+    expect(found.some((a) => a!.includes('gas'))).toBe(false);
   });
 
   it('Edinburgh puts the castle in its own far layer behind the back row, without the tower', () => {

@@ -3,8 +3,8 @@ import { useId, useState } from 'react';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 interface MoonProps {
-  position?: number; // 0-1, arc position
-  onDoubleClick?: () => void;
+  position?: number | undefined; // 0-1, arc position
+  onDoubleClick?: (() => void) | undefined;
 }
 
 export function Moon({ position = 0.5, onDoubleClick }: MoonProps) {

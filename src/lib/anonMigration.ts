@@ -20,9 +20,9 @@ export const ANON_USER_ID_KEY = 'octopus-anon-user-id';
 export const ANON_PROOF_KEY = 'octopus-anon-proof';
 
 export interface MigrationResult {
-  credentials?: boolean;
-  meters?: number;
-  footprint_records?: number;
+  credentials?: boolean | undefined;
+  meters?: number | undefined;
+  footprint_records?: number | undefined;
 }
 
 export interface AnonMigrationDeps {
@@ -32,8 +32,8 @@ export interface AnonMigrationDeps {
     previousUserToken: string | null,
   ): Promise<{ data: unknown; error: unknown }>;
   storage: Pick<Storage, 'getItem' | 'removeItem'>;
-  onMigrated?: (result: MigrationResult) => void;
-  onError?: (error: unknown) => void;
+  onMigrated?: ((result: MigrationResult) => void) | undefined;
+  onError?: ((error: unknown) => void) | undefined;
 }
 
 /**
@@ -43,7 +43,7 @@ export interface AnonMigrationDeps {
  * always refused. Clears any stale id otherwise.
  */
 export function rememberAnonUserId(
-  user: { id?: string; is_anonymous?: boolean } | null | undefined,
+  user: { id?: string | undefined; is_anonymous?: boolean | undefined } | null | undefined,
   storage: Pick<Storage, 'setItem' | 'removeItem'>,
   accessToken?: string | null,
 ): boolean {
@@ -81,7 +81,7 @@ export async function migrateAnonData(
       deps.onError?.(error);
       return false;
     }
-    const migrated = (data as { migrated?: MigrationResult } | null)?.migrated;
+    const migrated = (data as { migrated?: MigrationResult | undefined } | null)?.migrated;
     if (migrated) deps.onMigrated?.(migrated);
     return true;
   } catch (e) {

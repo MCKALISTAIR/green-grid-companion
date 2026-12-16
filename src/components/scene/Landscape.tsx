@@ -11,11 +11,11 @@ export interface LandscapeProps {
   cleanliness: number;
   isNight: boolean;
   synthwaveMode: boolean;
-  isSnowing?: boolean;
-  isChristmas?: boolean;
-  skipIntro?: boolean;
-  windSpeed?: number;
-  timeOfDay?: TimeOfDayLandscape;
+  isSnowing?: boolean | undefined;
+  isChristmas?: boolean | undefined;
+  skipIntro?: boolean | undefined;
+  windSpeed?: number | undefined;
+  timeOfDay?: TimeOfDayLandscape | undefined;
 }
 
 // Get current season based on month
@@ -40,12 +40,12 @@ function PineTree({
 }: {
   x: number;
   y: number;
-  scale?: number;
+  scale?: number | undefined;
   colorPrimary: string;
   colorShadow: string;
-  isSnowing?: boolean;
-  isChristmas?: boolean;
-  windSpeed?: number;
+  isSnowing?: boolean | undefined;
+  isChristmas?: boolean | undefined;
+  windSpeed?: number | undefined;
 }) {
   const season = getCurrentSeason();
 
@@ -153,13 +153,13 @@ function HillLayer({
 }: {
   d: string;
   fill: string;
-  trees?: { x: number; y: number; scale: number }[];
-  treeColors?: { primary: string; shadow: string };
-  delay?: number;
-  isSnowing?: boolean;
-  isChristmas?: boolean;
-  skipIntro?: boolean;
-  windSpeed?: number;
+  trees?: { x: number; y: number; scale: number }[] | undefined;
+  treeColors?: { primary: string; shadow: string } | undefined;
+  delay?: number | undefined;
+  isSnowing?: boolean | undefined;
+  isChristmas?: boolean | undefined;
+  skipIntro?: boolean | undefined;
+  windSpeed?: number | undefined;
 }) {
   return (
     <motion.g
@@ -320,10 +320,10 @@ function Cottage({
 }: {
   x: number;
   y: number;
-  scale?: number;
+  scale?: number | undefined;
   isNight: boolean;
-  cleanliness?: number;
-  timeOfDay?: TimeOfDayLandscape;
+  cleanliness?: number | undefined;
+  timeOfDay?: TimeOfDayLandscape | undefined;
 }) {
   const [windowLit, setWindowLit] = useState(isNight);
   const { impactLight } = useHaptics({ decorative: true });

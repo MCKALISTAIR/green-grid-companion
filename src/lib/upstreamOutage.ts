@@ -6,8 +6,8 @@
 import { RequestTimeoutError } from '@/lib/carbonApi';
 
 const SUPABASE_URL =
-  import.meta.env.VITE_SUPABASE_URL || 'https://klwezcjmlrdwvvzisdtd.supabase.co';
-const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
+  import.meta.env['VITE_SUPABASE_URL'] || 'https://klwezcjmlrdwvvzisdtd.supabase.co';
+const SUPABASE_KEY = import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] || '';
 
 /** NESO answered with a 5xx, or didn't answer in time. */
 export function isUpstreamFailure(error: unknown): boolean {
@@ -22,7 +22,7 @@ export async function isOwnApiReachable(fetchFn: typeof fetch = fetch): Promise<
   const timer = setTimeout(() => ctrl.abort(), 4000);
   try {
     const res = await fetchFn(`${SUPABASE_URL}/auth/v1/health`, {
-      headers: SUPABASE_KEY ? { apikey: SUPABASE_KEY } : undefined,
+      ...(SUPABASE_KEY ? { headers: { apikey: SUPABASE_KEY } } : {}),
       signal: ctrl.signal,
       cache: 'no-store',
     });
@@ -37,7 +37,7 @@ export async function isOwnApiReachable(fetchFn: typeof fetch = fetch): Promise<
 /** 'outage' only if the device is online, NESO failed upstream, and our API answers. */
 export async function classifyGridFailure(
   error: unknown,
-  opts: { online?: boolean; fetchFn?: typeof fetch } = {},
+  opts: { online?: boolean | undefined; fetchFn?: typeof fetch | undefined } = {},
 ): Promise<'outage' | 'generic'> {
   const online = opts.online ?? (typeof navigator === 'undefined' ? true : navigator.onLine);
   if (!online || !isUpstreamFailure(error)) return 'generic';

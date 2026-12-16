@@ -29,7 +29,7 @@ export function fuelFreeDays(data: ForecastData[], fuel: string) {
   let run: string[] = [],
     longest: string[] = [];
   for (const key of free) {
-    if (run.length && nextDateKey(run[run.length - 1]) !== key) run = [];
+    if (run.length && nextDateKey(run[run.length - 1]!) !== key) run = [];
     run.push(key);
     if (run.length > longest.length) longest = [...run];
   }
@@ -44,7 +44,7 @@ export function fuelFreeDays(data: ForecastData[], fuel: string) {
 interface GenerationRow {
   from: string;
   to: string;
-  generationmix?: { fuel: string; perc: number }[];
+  generationmix?: { fuel: string; perc: number }[] | undefined;
 }
 export function evidencedFuelHistory(data: GenerationRow[], fuel: string, from: Date, to: Date) {
   const rows = [...data].sort((a, b) => Date.parse(a.from) - Date.parse(b.from));

@@ -6,9 +6,9 @@ import { logger } from '@/lib/logger';
 
 interface Props {
   children: ReactNode;
-  fallback?: ReactNode;
-  name?: string; // e.g. "Chart", "Map"
-  className?: string;
+  fallback?: ReactNode | undefined;
+  name?: string | undefined; // e.g. "Chart", "Map"
+  className?: string | undefined;
 }
 
 interface State {
@@ -16,7 +16,7 @@ interface State {
 }
 
 export class ComponentErrorBoundary extends Component<Props, State> {
-  public state: State = {
+  public override state: State = {
     hasError: false,
   };
 
@@ -24,7 +24,7 @@ export class ComponentErrorBoundary extends Component<Props, State> {
     return { hasError: true };
   }
 
-  public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+  public override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     logger.error(`Component boundary error: ${this.props.name || 'Unknown'}`, {
       error,
       componentName: this.props.name,
@@ -36,7 +36,7 @@ export class ComponentErrorBoundary extends Component<Props, State> {
     this.setState({ hasError: false });
   };
 
-  public render() {
+  public override render() {
     if (this.state.hasError) {
       if (this.props.fallback) {
         return this.props.fallback;

@@ -82,8 +82,8 @@ describe('stale data never says "use now" (fail-mode hunt)', () => {
   it('negative, NaN and absurd forecast values are never treated as clean', () => {
     const now = new Date('2026-10-15T18:10:00Z');
     const forecast = flatForecast('2026-10-15T18:00:00Z', 12, 300);
-    (forecast[3].intensity as { forecast: number }).forecast = -50;
-    (forecast[4].intensity as { forecast: number }).forecast = Number.NaN;
+    (forecast[3]!.intensity as { forecast: number }).forecast = -50;
+    (forecast[4]!.intensity as { forecast: number }).forecast = Number.NaN;
     const p = planLoad({ forecast, liveIntensity: 300, now, liveFrom: '2026-10-15T18:00:00Z' });
     expect(p.best?.avg ?? 300).toBeGreaterThanOrEqual(0);
     expect(p.missingSlots).toBeGreaterThan(0);

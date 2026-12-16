@@ -3,7 +3,7 @@ import { ErrorState } from './ErrorState';
 import { logger } from '@/lib/logger';
 
 interface Props {
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 interface State {
@@ -12,7 +12,7 @@ interface State {
 }
 
 export class ErrorBoundary extends Component<Props, State> {
-  public state: State = {
+  public override state: State = {
     hasError: false,
     error: null,
   };
@@ -21,14 +21,14 @@ export class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error };
   }
 
-  public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+  public override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     logger.error('Uncaught error in application', {
       error,
       componentStack: errorInfo.componentStack,
     });
   }
 
-  public render() {
+  public override render() {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen bg-background flex items-center justify-center">

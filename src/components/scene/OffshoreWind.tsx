@@ -2,9 +2,9 @@ import { motion } from 'framer-motion';
 import { turbineRotationSeconds } from '@/lib/turbineSpeed';
 
 interface OffshoreWindProps {
-  count?: number; // How many turbines to show
-  windSpeed?: number; // Affects rotation speed
-  weatherKnown?: boolean; // Unknown weather → shared idle speed
+  count?: number | undefined; // How many turbines to show
+  windSpeed?: number | undefined; // Affects rotation speed
+  weatherKnown?: boolean | undefined; // Unknown weather → shared idle speed
 }
 
 /** Distant offshore turbines (scene x), outside the hero text column. */

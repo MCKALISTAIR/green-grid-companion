@@ -43,11 +43,11 @@ const STRIP_EDGE_FADE =
 
 interface ForecastChartProps {
   forecast: ForecastData[];
-  showNext?: number;
+  showNext?: number | undefined;
   /** Live intensity — drives vs-now copy in the hour insight strip. */
-  currentIntensity?: number;
+  currentIntensity?: number | undefined;
   /** Half-hour start of the live reading; a stale one never gives a "use now". */
-  lastUpdated?: string | null;
+  lastUpdated?: string | null | undefined;
 }
 
 /**
@@ -180,8 +180,8 @@ export function ForecastChart({
   const pinnedBlock = selectedBestBlock !== null ? bestBlocks[selectedBestBlock] : undefined;
   const pinnedBlockInfo = pinnedBlock
     ? {
-        start: formatLondonTime(parseISO(forecast[pinnedBlock.start].from)),
-        end: formatLondonTime(parseISO(forecast[pinnedBlock.end].to)),
+        start: formatLondonTime(parseISO(forecast[pinnedBlock.start]!.from)),
+        end: formatLondonTime(parseISO(forecast[pinnedBlock.end]!.to)),
         hours: (pinnedBlock.end - pinnedBlock.start + 1) * 0.5,
         avg: Math.round(
           forecast
@@ -237,7 +237,7 @@ export function ForecastChart({
             key={insight.index}
             initial={scrubbing ? false : { opacity: 0, y: reduceMotion ? 0 : 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={scrubbing ? undefined : { opacity: 0, y: reduceMotion ? 0 : -4 }}
+            {...(scrubbing ? {} : { exit: { opacity: 0, y: reduceMotion ? 0 : -4 } })}
             transition={{ duration: scrubbing ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
             className={cn('rounded-2xl border px-3.5 py-3 space-y-1', insight.washClass)}
             data-testid="forecast-hour-insight"
@@ -354,8 +354,8 @@ export function ForecastChart({
             const leftRem = 1.0 + block.start * 3.5 + sepsBeforeStart * 2.0;
             const widthRem = (block.end - block.start) * 3.5 + sepsInBlock * 2.0 + 3.0;
 
-            const startTime = formatLondonTime(parseISO(forecast[block.start].from));
-            const endTime = formatLondonTime(parseISO(forecast[block.end].to));
+            const startTime = formatLondonTime(parseISO(forecast[block.start]!.from));
+            const endTime = formatLondonTime(parseISO(forecast[block.end]!.to));
 
             return (
               <div

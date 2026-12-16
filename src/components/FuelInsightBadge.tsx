@@ -5,9 +5,9 @@ import { FuelMilestone } from '@/hooks/useFuelMilestones';
 import { cn } from '@/lib/utils';
 
 interface FuelInsightBadgeProps {
-  streak?: FuelStreak;
-  milestone?: FuelMilestone;
-  compact?: boolean;
+  streak?: FuelStreak | undefined;
+  milestone?: FuelMilestone | undefined;
+  compact?: boolean | undefined;
 }
 
 export function FuelInsightBadge({ streak, milestone, compact = false }: FuelInsightBadgeProps) {

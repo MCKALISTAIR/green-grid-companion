@@ -1,5 +1,5 @@
 interface TurbineLogoProps {
-  className?: string;
+  className?: string | undefined;
 }
 
 /** Hub centre in viewBox units. The rotor spins around exactly this point. */

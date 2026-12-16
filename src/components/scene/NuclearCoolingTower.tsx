@@ -5,8 +5,8 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 interface NuclearCoolingTowerProps {
   x: number; // X position (0-400 in SVG viewBox)
-  steamIntensity?: number; // 0-1, how much steam to show
-  isNight?: boolean;
+  steamIntensity?: number | undefined; // 0-1, how much steam to show
+  isNight?: boolean | undefined;
 }
 
 interface BurstSteam {

@@ -92,8 +92,8 @@ export function ZeroCarbonBadge({
   isRegional = true,
   tone = 'cheeky',
 }: {
-  isRegional?: boolean;
-  tone?: CommentaryTone;
+  isRegional?: boolean | undefined;
+  tone?: CommentaryTone | undefined;
 }) {
   return (
     <motion.div

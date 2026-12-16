@@ -15,19 +15,19 @@ export interface AppleDeletionAuth {
 type AuthorizeFn = (options: {
   clientId: string;
   redirectURI: string;
-  scopes?: string;
-}) => Promise<{ response: { authorizationCode?: string | null } }>;
+  scopes?: string | undefined;
+}) => Promise<{ response: { authorizationCode?: string | null | undefined } }>;
 
 export async function getAppleAuthorizationForDeletion(
   deps: {
-    platform?: string;
-    webServicesId?: string;
-    origin?: string;
-    authorize?: AuthorizeFn;
+    platform?: string | undefined;
+    webServicesId?: string | undefined;
+    origin?: string | undefined;
+    authorize?: AuthorizeFn | undefined;
   } = {},
 ): Promise<AppleDeletionAuth | null> {
   const platform = deps.platform ?? Capacitor.getPlatform();
-  const webServicesId = deps.webServicesId ?? import.meta.env.VITE_APPLE_SERVICES_ID;
+  const webServicesId = deps.webServicesId ?? import.meta.env['VITE_APPLE_SERVICES_ID'];
   const kind: 'native' | 'web' | null =
     platform === 'ios' ? 'native' : platform === 'web' && webServicesId ? 'web' : null;
   if (!kind) return null;

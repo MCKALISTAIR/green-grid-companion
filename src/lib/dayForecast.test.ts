@@ -130,15 +130,15 @@ describe('regional backfill', () => {
       { from: 'b', to: 'c', intensity: { forecast: 120, index: 'moderate' } },
     ]);
     const rows = await getRegionalHistoryAndForecast(2, 'x', 'y');
-    expect(rows[0].intensity.actual ?? null).toBeNull();
-    expect(rows[1].intensity.actual ?? null).toBeNull();
+    expect(rows[0]!.intensity.actual ?? null).toBeNull();
+    expect(rows[1]!.intensity.actual ?? null).toBeNull();
   });
 
   it('a real wind + nuclear mix is a genuine 0 estimate', async () => {
     mockFetch([SS[0]]);
     const rows = await getRegionalHistoryAndForecast(2, 'x', 'y');
-    expect(rows[0].intensity.actual).toBe(0);
-    expect(rows[0].intensity.actualEstimated).toBe(true);
+    expect(rows[0]!.intensity.actual).toBe(0);
+    expect(rows[0]!.intensity.actualEstimated).toBe(true);
   });
 });
 

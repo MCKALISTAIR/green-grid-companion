@@ -4,9 +4,9 @@ import { useHaptics } from '@/hooks/useHaptics';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 interface WindTurbineProps {
-  scale?: number;
-  speed?: number;
-  onClick?: () => void;
+  scale?: number | undefined;
+  speed?: number | undefined;
+  onClick?: (() => void) | undefined;
 }
 
 const TurbinePhrases = [
@@ -31,7 +31,7 @@ export function WindTurbine({ scale = 1, speed = 4, onClick }: WindTurbineProps)
 
     // Pick random phrase
     const randomPhrase = TurbinePhrases[Math.floor(Math.random() * TurbinePhrases.length)];
-    setBubbleText(randomPhrase);
+    setBubbleText(randomPhrase ?? null);
 
     // Trigger sparks
     if (!shouldReduceMotion) {

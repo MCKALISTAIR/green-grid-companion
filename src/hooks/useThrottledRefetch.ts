@@ -3,13 +3,13 @@ import { toast } from 'sonner';
 
 interface ThrottledRefetchOptions {
   /** Cooldown window in milliseconds. Defaults to 10s. */
-  cooldownMs?: number;
+  cooldownMs?: number | undefined;
   /** Show a toast when a refresh is skipped due to throttling. Defaults to true. */
-  notifyOnSkip?: boolean;
+  notifyOnSkip?: boolean | undefined;
   /** Custom toast title shown when skipped. */
-  skipToastTitle?: string;
+  skipToastTitle?: string | undefined;
   /** Custom toast description shown when skipped. */
-  skipToastDescription?: string;
+  skipToastDescription?: string | undefined;
 }
 
 /**

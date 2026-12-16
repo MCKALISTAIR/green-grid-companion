@@ -31,15 +31,15 @@ export function parseMarkdown(src: string): MdBlock[] {
       flush();
     } else if (heading) {
       flush();
-      blocks.push({ type: 'heading', level: heading[1].length as 1 | 2 | 3, text: heading[2] });
+      blocks.push({ type: 'heading', level: heading[1]!.length as 1 | 2 | 3, text: heading[2] ?? '' });
     } else if (item) {
       flush();
-      if (last?.type === 'list') last.items.push(item[1]);
-      else blocks.push({ type: 'list', items: [item[1]] });
+      if (last?.type === 'list') last.items.push(item[1]!);
+      else blocks.push({ type: 'list', items: [item[1]!] });
     } else if (quote) {
       flush();
-      if (last?.type === 'quote') last.lines.push(quote[1]);
-      else blocks.push({ type: 'quote', lines: [quote[1]] });
+      if (last?.type === 'quote') last.lines.push(quote[1]!);
+      else blocks.push({ type: 'quote', lines: [quote[1]!] });
     } else {
       para.push(line.trim());
     }
@@ -88,7 +88,7 @@ export function renderInline(text: string, keyPrefix = 'i'): ReactNode[] {
       );
     } else if (tok.startsWith('[')) {
       const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(tok);
-      const href = link ? safeHref(link[2]) : null;
+      const href = link ? safeHref(link[2]!) : null;
       out.push(
         href ? (
           <a

@@ -55,7 +55,7 @@ export function useFuelMilestones(mix: MixItem[]) {
       // Add today's entry (or update if exists)
       const todayIndex = history[fuel].findIndex((e) => e.date === today);
       if (todayIndex >= 0) {
-        history[fuel][todayIndex].perc = currentPerc;
+        history[fuel][todayIndex]!.perc = currentPerc;
       } else {
         history[fuel].push({ date: today, perc: currentPerc });
       }

@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 interface JumpingFishProps {
   x: number;
   y: number;
-  delay?: number;
+  delay?: number | undefined;
 }
 
 export function JumpingFish({ x, y, delay = 0 }: JumpingFishProps) {

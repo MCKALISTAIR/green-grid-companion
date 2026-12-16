@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { BottomNav } from '@/components/BottomNav';
 import { SideNav } from './SideNav';
 import { AnimatedOutlet } from './AnimatedOutlet';

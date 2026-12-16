@@ -9,10 +9,10 @@ export interface FactContext {
   intensity: number;
   windSpeed: number; // in mph or km/h (depending on source, usually km/h from open-meteo)
   isDay: boolean;
-  generationMix?: { fuel: string; perc: number }[];
-  isRaining?: boolean;
-  isSnowing?: boolean;
-  temperature?: number; // Celsius
+  generationMix?: { fuel: string; perc: number }[] | undefined;
+  isRaining?: boolean | undefined;
+  isSnowing?: boolean | undefined;
+  temperature?: number | undefined; // Celsius
 }
 
 export interface EnergyFact {
@@ -20,13 +20,13 @@ export interface EnergyFact {
   text: string;
   category: FactCategory;
   tone: FactTone;
-  condition?: (context: FactContext) => boolean;
+  condition?: ((context: FactContext) => boolean) | undefined;
   /**
    * Where the claim was checked (reputable source URL; several separated by " ; ").
    * Required for any line that states a number, date or record
    * (enforced by src/lib/energyFacts.test.ts). Unverified facts were removed.
    */
-  source?: string;
+  source?: string | undefined;
 }
 
 export const ENERGY_FACTS: EnergyFact[] = [
@@ -409,5 +409,5 @@ export function getRandomFact(
   }
 
   // 5. Random pick
-  return eligible[Math.floor(Math.random() * eligible.length)];
+  return eligible[Math.floor(Math.random() * eligible.length)]!;
 }
