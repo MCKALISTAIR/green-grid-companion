@@ -19,6 +19,7 @@ export type Database = {
           key: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           value: string
@@ -41,6 +42,7 @@ export type Database = {
           interval_start: string
           mpan: string
         }
+        ComputedFields: never
         Insert: {
           carbon_g: number
           consumption_kwh: number
@@ -71,21 +73,22 @@ export type Database = {
           latitude: number
           longitude: number
           query: string
-          response_json: Json
+          response_json: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           latitude: number
           longitude: number
           query: string
-          response_json: Json
+          response_json: NonNullable<Json>
         }
         Update: {
           created_at?: string
           latitude?: number
           longitude?: number
           query?: string
-          response_json?: Json
+          response_json?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -99,6 +102,7 @@ export type Database = {
           mpan: string
           serial_number: string
         }
+        ComputedFields: never
         Insert: {
           consumption_kwh: number
           created_at?: string
@@ -129,6 +133,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_number: string
           api_key?: string | null
@@ -167,6 +172,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avg_intensity_gco2?: number | null
           carbon_saved_g?: number | null
@@ -217,6 +223,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -268,6 +275,7 @@ export type Database = {
           weekly_digest_day: number
           weekly_digest_enabled: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           daily_forecast_enabled?: boolean
@@ -323,6 +331,7 @@ export type Database = {
           key: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           blocked_until?: number
           count?: number
@@ -348,6 +357,7 @@ export type Database = {
           sent_at: string
           subscription_id: string
         }
+        ComputedFields: never
         Insert: {
           job_name: string
           period_key: string
@@ -385,6 +395,7 @@ export type Database = {
           user_id: string
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           avg_intensity_gco2?: number | null
           carbon_saved_vs_avg_g?: number | null
@@ -425,6 +436,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           access_token: string
           created_at?: string
@@ -460,6 +472,7 @@ export type Database = {
           timestamp: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           battery_charge_kwh?: number
           battery_discharge_kwh?: number
@@ -501,6 +514,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           battery_capacity_kwh?: number | null
           created_at?: string
@@ -534,6 +548,7 @@ export type Database = {
           vehicle_id: string
           vin: string | null
         }
+        ComputedFields: never
         Insert: {
           battery_capacity_kwh?: number | null
           created_at?: string
@@ -559,25 +574,26 @@ export type Database = {
       user_preferences: {
         Row: {
           created_at: string
-          recent_locations: Json
-          saved_locations: Json
-          settings: Json
+          recent_locations: NonNullable<Json>
+          saved_locations: NonNullable<Json>
+          settings: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          recent_locations?: Json
-          saved_locations?: Json
-          settings?: Json
+          recent_locations?: NonNullable<Json>
+          saved_locations?: NonNullable<Json>
+          settings?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
-          recent_locations?: Json
-          saved_locations?: Json
-          settings?: Json
+          recent_locations?: NonNullable<Json>
+          saved_locations?: NonNullable<Json>
+          settings?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -597,9 +613,12 @@ export type Database = {
         }
         Returns: Json
       }
-      fn_cleanup_push_subscriptions: { Args: never; Returns: number }
+      fn_cleanup_push_subscriptions: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_my_credentials_status: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           account_number: string
           created_at: string
@@ -608,8 +627,11 @@ export type Database = {
           user_id: string
         }[]
       }
-      get_scheduler_secret: { Args: never; Returns: string }
-      has_tesla_linked: { Args: never; Returns: boolean }
+      get_scheduler_secret: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      has_tesla_linked: { Args: Record<PropertyKey, never>; Returns: boolean }
       user_owns_mpan: { Args: { check_mpan: string }; Returns: boolean }
     }
     Enums: {
