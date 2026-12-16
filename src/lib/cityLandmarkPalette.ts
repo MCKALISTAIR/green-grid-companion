@@ -163,8 +163,8 @@ export function mixHex(a: string, b: string, t: number): string {
 /** Lower HSL lightness by `points` (0-100 scale). */
 export function darkenHex(hex: string, points: number): string {
   const [r, g, b] = hexToRgb(hex).map((v) => v / 255);
-  const max = Math.max(r!, g, b);
-  const min = Math.min(r!, g, b);
+  const max = Math.max(r!, g!, b!);
+  const min = Math.min(r!, g!, b!);
   const l = (max + min) / 2;
   const d = max - min;
   let h = 0;

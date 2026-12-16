@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactElement } from 'react';
 import { useNavigate } from '@/lib/router-compat';
 import { Card } from '@/components/ui/card';
 import { SettingsSectionHeading } from '@/components/settings/SettingsSectionHeading';
@@ -89,7 +89,7 @@ export function OctopusIntegration() {
     setChecking(true);
     try {
       const result = await recheckMeters();
-      if (result.ok) toast.success(`Linked ${result.meters.length} meter(s).`);
+      if (result.ok) toast.success(`Linked ${(result.meters ?? []).length} meter(s).`);
       else toast.error(linkFailureMessage(result));
     } finally {
       setChecking(false);

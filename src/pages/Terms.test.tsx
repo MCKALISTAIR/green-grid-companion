@@ -1,18 +1,18 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from '@/lib/router-compat';
+import { TestRouter as MemoryRouter } from '@/test/TestRouter';
 import Terms from './Terms';
 import termsSource from '@/content/terms.md?raw';
 import { parseMarkdown } from '@/lib/simpleMarkdown';
 
 describe('/terms', () => {
-  it('renders the signed-off terms without draft markers', () => {
+  it('renders the signed-off terms without draft markers', async () => {
     const { container } = render(
       <MemoryRouter>
         <Terms />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('heading', { name: 'Terms of Use' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Terms of Use' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /1\. About these terms/ })).toBeInTheDocument();
     expect(termsSource).not.toMatch(/\[CONFIRM/);
     expect(termsSource).not.toMatch(/\bDRAFT\b/);
@@ -27,12 +27,13 @@ describe('/terms', () => {
     );
   });
 
-  it('never turns file text into markup', () => {
+  it('never turns file text into markup', async () => {
     const { container } = render(
       <MemoryRouter>
         <Terms />
       </MemoryRouter>,
     );
+    await screen.findByRole('heading', { name: 'Terms of Use' });
     expect(container.querySelector('script, iframe')).toBeNull();
     expect(parseMarkdown('<b>x</b>')).toEqual([{ type: 'paragraph', text: '<b>x</b>' }]);
   });

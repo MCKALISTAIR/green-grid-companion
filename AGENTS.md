@@ -1,6 +1,14 @@
 # Architecture rules
 
-- RouteMetadata inside BrowserRouter owns canonical and og:url through Helmet; the static head omits these identities so secondary routes cannot inherit the homepage address.
+- File routes under src/routes own matching; existing UI navigation goes through src/lib/router-compat to preserve its calling conventions.
+- The root uses ClientOnly and BootGate for device-dependent app rendering; its static first screen keeps SSR safe while startup hydrates storage and validates OAuth returns before navigation.
+- RouteMetadata under the TanStack router owns canonical and og:url through Helmet; the root head omits these identities so secondary routes cannot inherit the homepage address.
+- AnimatedOutlet keys frozen page layers by the resolved route-match ID, not the URL, because navigation can update the URL before the new match is ready.
+- QueryClient is created per router/request; browser-only persistence retains the existing cache key and version buster to avoid SSR cache leaks.
+- Tailwind v4 utilities map to the existing HSL triplet tokens in src/styles.css; preserve the channel shape because scene art reads hsl(var(...)) directly.
+- public/sw.js is the same-URL retirement worker for the old Workbox cache; never register it from new clients because it would cause repeat reloads.
+- Keep the existing Cloud function URLs: scheduled jobs, the installed iOS shell and the Mac companion depend on them.
+- TestRouter provides isolated TanStack memory routes; await the first page control in tests because router loading is asynchronous.
 
 - Product-tour replay hands off through a session-scoped pending flag and Home navigation state; Home starts the queued tour only after a real reading renders, so Settings unmounting cannot discard replay.
 - Home scene fact bubbles portal into the scene container above the HUD; other embeds retain local positioning, so readable facts do not compete with gauge text.

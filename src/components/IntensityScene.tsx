@@ -3,7 +3,7 @@ import { useHaptics } from '@/hooks/useHaptics';
 import { NotificationType } from '@capacitor/haptics';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useMemo, useState, useEffect, useRef } from 'react';
-import { motion, useMotionValue, useScroll, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useScroll, useTransform, type MotionStyle } from 'framer-motion';
 import { useTimeOfDay, TimeOfDay } from '@/hooks/useTimeOfDay';
 import { isNightTimeOfDay } from '@/lib/timeOfDayNight';
 import { useWeatherData, WeatherData } from '@/hooks/useWeatherData';

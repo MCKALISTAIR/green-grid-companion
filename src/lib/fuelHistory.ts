@@ -36,7 +36,7 @@ export function fuelFreeDays(data: ForecastData[], fuel: string) {
   return {
     days: free.length,
     longest: longest.length
-      ? { fuel, startDate: longest[0], endDate: longest[longest.length - 1], days: longest.length }
+      ? { fuel, startDate: longest[0]!, endDate: longest[longest.length - 1]!, days: longest.length }
       : null,
   };
 }

@@ -55,7 +55,11 @@ export function ResponsiveDialog({ detents = 'content', children, ...props }: Ro
   const [snap, setSnap] = React.useState<number | string | null>(TALL_DETENTS[0]!);
   const lastSnap = React.useRef<number | string | null>(TALL_DETENTS[0]);
 
-  const { open, onOpenChange } = props;
+  const { open, onOpenChange, defaultOpen } = props;
+  const drawerProps = {
+    ...(open !== undefined ? { open } : {}),
+    ...(defaultOpen !== undefined ? { defaultOpen } : {}),
+  };
   // vaul doesn't hand focus back to the trigger when a sheet closes (it stays
   // on the closing sheet), so remember what opened it and restore it ourselves.
   const returnFocusTo = React.useRef<HTMLElement | null>(null);
@@ -115,7 +119,7 @@ export function ResponsiveDialog({ detents = 'content', children, ...props }: Ro
     <Ctx.Provider value={{ sheet: true, tall: detents === 'tall' }}>
       {detents === 'tall' ? (
         <Drawer
-          {...props}
+          {...drawerProps}
           {...(onOpenChange ? { onOpenChange } : {})}
           closeThreshold={0.25}
           snapPoints={TALL_DETENTS}
@@ -128,7 +132,7 @@ export function ResponsiveDialog({ detents = 'content', children, ...props }: Ro
           {children}
         </Drawer>
       ) : (
-        <Drawer {...props} {...(onOpenChange ? { onOpenChange } : {})} closeThreshold={0.25}>
+        <Drawer {...drawerProps} {...(onOpenChange ? { onOpenChange } : {})} closeThreshold={0.25}>
           {children}
         </Drawer>
       )}

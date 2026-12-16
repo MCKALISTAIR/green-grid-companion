@@ -20,21 +20,24 @@ function FrozenRoute({ children }: { children: ReactNode }) {
 }
 
 /** The page for the current URL: the matched route's component, or the not-found page. */
-function useMatchedPage(): ReactNode {
+function useMatchedPage(): { key: string; page: ReactNode } {
   const router = useRouter();
-  const leafRouteId = useMatches({ select: (matches) => matches[matches.length - 1]?.routeId });
-  if (!leafRouteId || leafRouteId === rootRouteId) return <NotFound />;
+  const leaf = useMatches({ select: (matches) => matches[matches.length - 1] });
+  const leafRouteId = leaf?.routeId;
+  if (!leafRouteId || leafRouteId === rootRouteId) {
+    return { key: 'not-found', page: <NotFound /> };
+  }
   const routes = router.routesById as unknown as Record<
     string,
     { options: { component?: ComponentType | undefined } } | undefined
   >;
   const Page = routes[leafRouteId]?.options.component;
-  return Page ? <Page /> : <NotFound />;
+  return { key: leaf.id, page: Page ? <Page /> : <NotFound /> };
 }
 
 export function AnimatedOutlet() {
   const location = useLocation();
-  const outlet = useMatchedPage();
+  const { key: matchedKey, page: outlet } = useMatchedPage();
   const shouldReduceMotion = useReducedMotion();
   const prevPathRef = useRef(location.pathname);
   const directionRef = useRef<NavSlideDirection>('fade');
@@ -50,7 +53,7 @@ export function AnimatedOutlet() {
   return (
     <AnimatePresence mode="sync" initial={false} custom={direction}>
       <motion.div
-        key={location.pathname}
+        key={matchedKey}
         custom={direction}
         variants={slideVariants}
         initial="initial"

@@ -185,7 +185,7 @@ export function Pigeon({
 
   const updatePosition = (
     newPos: { x: number; y: number },
-    config: { duration: number; ease?: 'easeOut' | 'easeIn' | 'easeInOut' | 'linear' | undefined },
+    config: { duration: number; ease?: 'easeOut' | 'easeIn' | 'easeInOut' | 'linear' },
   ) => {
     positionRef.current = newPos;
     setTransitionConfig(config);

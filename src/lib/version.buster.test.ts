@@ -7,6 +7,6 @@ describe('query cache buster (BH-67)', () => {
     expect(QUERY_CACHE_BUSTER).toContain(`${APP_VERSION.major}.${APP_VERSION.minor}.`);
   });
   it('is wired into the query persister', () => {
-    expect(readFileSync('src/App.tsx', 'utf8')).toContain('buster: QUERY_CACHE_BUSTER');
+    expect(readFileSync('src/routes/__root.tsx', 'utf8')).toContain('buster: QUERY_CACHE_BUSTER');
   });
 });

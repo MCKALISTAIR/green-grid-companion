@@ -28,3 +28,10 @@
 - [x] Share dock dimensions, safe area and content inset across Home and page chrome.
 - [x] Verify all Home views and Settings/Plan/History scroll ends with a simulated iOS home indicator (12 browser checks passed at 0px/34px; linked Footprint metrics not available in the guest session).
 - [x] Confirm mobile and desktop appearance; do not publish. Added a persistent Playwright regression; its JS runner lacks the matching browser here, so equivalent checks ran with the available Python browser.
+
+# Upgrade for the phone app
+
+- [x] Upgrade the web app foundation while preserving screens, styling, startup and Cloud services.
+- [x] Adapt tests and check build, strict types, all routes, mobile/desktop navigation and hydration.
+- [ ] Add the Expo phone app: awaits the user's next message after this upgrade.
+- [ ] Publish the upgraded web app: awaits the user's preview review and publish decision.

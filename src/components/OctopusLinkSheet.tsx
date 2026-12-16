@@ -180,7 +180,7 @@ function LinkSheetBody({ onClose }: { onClose: () => void }) {
     const result = await saveCredentials(apiKey.trim(), account);
     if (!mounted.current) return;
     setBusy(false);
-    if (result.ok) void startFirstSync(result.meters, account);
+    if (result.ok) void startFirstSync(result.meters ?? [], account);
     else showFailure(result);
   };
 
@@ -191,7 +191,7 @@ function LinkSheetBody({ onClose }: { onClose: () => void }) {
     setRechecking(false);
     if (result.ok) {
       setFailure(null);
-      void startFirstSync(result.meters, accountNumber.trim());
+      void startFirstSync(result.meters ?? [], accountNumber.trim());
     } else {
       showFailure(result);
     }

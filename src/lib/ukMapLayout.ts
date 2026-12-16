@@ -64,8 +64,8 @@ export function layoutMarkers(
     let moved = false;
     for (let i = 0; i < pts.length; i++) {
       for (let j = i + 1; j < pts.length; j++) {
-        const a = pts[i];
-        const b = pts[j];
+        const a = pts[i]!;
+        const b = pts[j]!;
         const dx = b!.px - a!.px;
         const dy = b!.py - a!.py;
         const ox = min - Math.abs(dx);

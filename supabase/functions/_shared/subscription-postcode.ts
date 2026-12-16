@@ -22,7 +22,7 @@ export function normalizeSubscriptionPostcode(input: unknown): string | null {
   if (!v || v.length > 10) return null;
   if (v.toUpperCase() === NATIONAL_POSTCODE) return NATIONAL_POSTCODE;
   const full = v.match(FULL_RE);
-  if (full) return full[1].toUpperCase();
+  if (full) return full[1]!.toUpperCase();
   if (OUTWARD_RE.test(v)) return v.toUpperCase();
   return null;
 }

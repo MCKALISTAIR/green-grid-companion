@@ -416,7 +416,7 @@ export function useOctopusEnergy(days: number = 30) {
 
       const result = parseGetMetersAnswer(data);
       if (result.ok) {
-        logger.info(`Linked ${result.meters.length} meter(s)`);
+        logger.info(`Linked ${(result.meters ?? []).length} meter(s)`);
         localStorage.setItem(LOCAL_STORAGE_KEYS.isLinked, 'true');
         setCachedIsLinked(true);
       }

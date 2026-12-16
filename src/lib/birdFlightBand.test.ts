@@ -24,7 +24,7 @@ describe('birdFlightBand (BH-116)', () => {
       [188, 420],
       [100, 900],
     ]) {
-      const band = birdFlightBand(textBottom!, sceneH);
+      const band = birdFlightBand(textBottom!, sceneH!);
       expect(band).not.toBeNull();
       for (let pct = 0; pct <= 50; pct += 0.5) {
         const top = birdTopInBand(band!, pct);

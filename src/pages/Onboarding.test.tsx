@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from '@/lib/router-compat';
+import { TestRouter } from '@/test/TestRouter';
 import { LocationProvider } from '@/contexts/LocationContext';
 import Onboarding from './Onboarding';
 
@@ -16,17 +16,20 @@ const geo = vi.hoisted(() => ({
 }));
 vi.mock('@capacitor/geolocation', () => ({ Geolocation: geo }));
 
-function renderOnboarding() {
-  return render(
+async function renderOnboarding() {
+  const result = render(
     <LocationProvider>
-      <MemoryRouter initialEntries={['/onboarding']}>
-        <Routes>
-          <Route path="/onboarding" element={<Onboarding />} />
-          <Route path="/" element={<p>HOME</p>} />
-        </Routes>
-      </MemoryRouter>
+      <TestRouter
+        initialEntries={['/onboarding']}
+        routes={[
+          { path: '/onboarding', element: <Onboarding /> },
+          { path: '/', element: <p>HOME</p> },
+        ]}
+      />
     </LocationProvider>,
   );
+  await screen.findByRole('button', { name: 'Show my number' });
+  return result;
 }
 
 const field = () => screen.getByPlaceholderText('Postcode, like SW1A 1AA');
@@ -38,8 +41,8 @@ describe('first launch', () => {
     vi.clearAllMocks();
   });
 
-  it('is one screen with location, postcode and a GB-average skip', () => {
-    renderOnboarding();
+  it('is one screen with location, postcode and a GB-average skip', async () => {
+    await renderOnboarding();
     expect(
       screen.getByRole('heading', { name: 'How clean is your power now?' }),
     ).toBeInTheDocument();
@@ -49,7 +52,7 @@ describe('first launch', () => {
   });
 
   it('keeps only the outward code, even without a space', async () => {
-    renderOnboarding();
+    await renderOnboarding();
     fireEvent.change(field(), { target: { value: 'sw1a1aa' } });
     submit();
     await screen.findByText('HOME');
@@ -61,7 +64,7 @@ describe('first launch', () => {
 
   it('says so inline for a well-formed postcode that does not exist (ZZ99 9ZZ)', async () => {
     loc.checkPostcodeExists.mockResolvedValueOnce('missing');
-    renderOnboarding();
+    await renderOnboarding();
     fireEvent.change(field(), { target: { value: 'ZZ99 9ZZ' } });
     submit();
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -76,7 +79,7 @@ describe('first launch', () => {
 
   it("does not block when the postcode can't be checked (offline)", async () => {
     loc.checkPostcodeExists.mockResolvedValueOnce('unknown');
-    renderOnboarding();
+    await renderOnboarding();
     fireEvent.change(field(), { target: { value: 'EX4 4QJ' } });
     submit();
     await screen.findByText('HOME');
@@ -84,14 +87,14 @@ describe('first launch', () => {
   });
 
   it('skip stores the national mode so home does not bounce back', async () => {
-    renderOnboarding();
+    await renderOnboarding();
     fireEvent.click(screen.getByText('Just show me the GB average'));
     await screen.findByText('HOME');
     expect(localStorage.getItem('gridgreen-postcode')).toBe('GB');
   });
 
   it('explains Northern Ireland before showing the GB average', async () => {
-    renderOnboarding();
+    await renderOnboarding();
     fireEvent.change(field(), { target: { value: 'BT1 1AA' } });
     submit();
     expect(
@@ -109,7 +112,7 @@ describe('first launch', () => {
     ['IM1 1AA', /Isle of Man has its own grid/],
     ['BFPO 1', /We can't tell where a Forces \(BFPO\) address is/],
   ])('%s is not on the GB grid: says so and offers the GB average', async (pc, text) => {
-    renderOnboarding();
+    await renderOnboarding();
     fireEvent.change(field(), { target: { value: pc } });
     submit();
     expect(await screen.findByText(text)).toBeInTheDocument();
@@ -119,8 +122,8 @@ describe('first launch', () => {
     expect(localStorage.getItem('gridgreen-postcode')).toBe('GB');
   });
 
-  it('says so inline for something that is not a postcode', () => {
-    renderOnboarding();
+  it('says so inline for something that is not a postcode', async () => {
+    await renderOnboarding();
     fireEvent.change(field(), { target: { value: 'hello' } });
     submit();
     expect(screen.getByRole('alert')).toHaveTextContent("That doesn't look like a postcode");
@@ -129,7 +132,7 @@ describe('first launch', () => {
   it('asks for location permission when it has not been asked yet', async () => {
     geo.checkPermissions.mockResolvedValue({ location: 'prompt' });
     geo.requestPermissions.mockResolvedValue({ location: 'denied' });
-    renderOnboarding();
+    await renderOnboarding();
     fireEvent.click(screen.getByRole('button', { name: /Use my location/ }));
     expect(
       await screen.findByText('No problem. A postcode works just as well.'),
@@ -140,7 +143,7 @@ describe('first launch', () => {
 
   it('points to Settings when location was denied before', async () => {
     geo.checkPermissions.mockResolvedValue({ location: 'denied' });
-    renderOnboarding();
+    await renderOnboarding();
     fireEvent.click(screen.getByRole('button', { name: /Use my location/ }));
     expect(
       await screen.findByText(/You can turn location on later in Settings/),
@@ -158,7 +161,7 @@ describe('first launch', () => {
           JSON.stringify({ status: 200, result: [{ outcode: 'EH1', postcode: 'EH1 1YZ' }] }),
         ),
       );
-    renderOnboarding();
+    await renderOnboarding();
     fireEvent.click(screen.getByRole('button', { name: /Use my location/ }));
     await screen.findByText('HOME');
     await waitFor(() => expect(localStorage.getItem('gridgreen-postcode')).toBe('EH1'));
@@ -175,7 +178,7 @@ describe('first launch', () => {
     geo.checkPermissions.mockResolvedValue({ location: 'granted' });
     geo.getCurrentPosition.mockResolvedValue({ coords: { latitude: 48.86, longitude: 2.35 } });
     const fetchMock = reverse(null);
-    renderOnboarding();
+    await renderOnboarding();
     fireEvent.click(screen.getByRole('button', { name: /Use my location/ }));
     const card = await screen.findByTestId('outside-gb');
     expect(card).toHaveTextContent('Outside Great Britain');
@@ -196,7 +199,7 @@ describe('first launch', () => {
     geo.checkPermissions.mockResolvedValue({ location: 'granted' });
     geo.getCurrentPosition.mockResolvedValue({ coords: { latitude: 40.71, longitude: -74.0 } });
     const fetchMock = reverse(null);
-    renderOnboarding();
+    await renderOnboarding();
     fireEvent.click(screen.getByRole('button', { name: /Use my location/ }));
     expect(await screen.findByTestId('outside-gb')).toHaveTextContent(/^.*Bonjour\?/);
     fetchMock.mockRestore();
@@ -206,7 +209,7 @@ describe('first launch', () => {
     geo.checkPermissions.mockResolvedValue({ location: 'granted' });
     geo.getCurrentPosition.mockResolvedValue({ coords: { latitude: 57.5, longitude: -5.5 } });
     const fetchMock = reverse(null);
-    renderOnboarding();
+    await renderOnboarding();
     fireEvent.click(screen.getByRole('button', { name: /Use my location/ }));
     expect(await screen.findByText(/Couldn't find you just now/)).toBeInTheDocument();
     expect(screen.queryByTestId('outside-gb')).toBeNull();

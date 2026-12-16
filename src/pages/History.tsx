@@ -567,7 +567,7 @@ export default function HistoryPage() {
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <CardTitle>{timeRange === '24h' ? '24-hour view' : '7-day view'}</CardTitle>
-                        <CardDescription>
+                        <div className="text-sm text-muted-foreground">
                           <div className="flex items-center gap-3 text-xs mt-1 flex-wrap">
                             <span className="flex items-center gap-1">
                               <span className="w-2 h-2 rounded-full bg-blue-500"></span> Forecast
@@ -583,7 +583,7 @@ export default function HistoryPage() {
                               </span>
                             )}
                           </div>
-                        </CardDescription>
+                        </div>
                       </div>
                       <div className="flex bg-muted rounded-md p-1">
                         <Button
@@ -703,12 +703,12 @@ export default function HistoryPage() {
                           formatter={(
                             value: number | string,
                             name: string,
-                            props: { payload: { carbonMass?: number | undefined } },
+                            props: { payload?: { carbonMass?: number | undefined } },
                           ) => {
                             if (name === actualLabel || name === 'Forecast')
                               return [`${value} gCO2/kWh`, name];
                             if (name === 'Usage (kWh)') {
-                              const carbonMass = props.payload.carbonMass;
+                              const carbonMass = props.payload?.carbonMass;
                               return [
                                 <div key="usage">
                                   <div>{value} kWh</div>

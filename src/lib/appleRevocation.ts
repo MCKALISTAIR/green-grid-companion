@@ -37,7 +37,11 @@ export async function getAppleAuthorizationForDeletion(
       deps.authorize ??
       (async (options) => {
         const { SignInWithApple } = await import('@capacitor-community/apple-sign-in');
-        return SignInWithApple.authorize(options);
+        return SignInWithApple.authorize({
+          clientId: options.clientId,
+          redirectURI: options.redirectURI,
+          ...(options.scopes !== undefined ? { scopes: options.scopes } : {}),
+        });
       });
     const origin = deps.origin ?? window.location.origin;
     // On iOS the native prompt uses the app's bundle ID; clientId/redirectURI only matter on the web.

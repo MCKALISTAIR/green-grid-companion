@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from '@/lib/router-compat';
+import { TestRouter as MemoryRouter } from '@/test/TestRouter';
 
 const getAllRegions = vi.fn();
 vi.mock('@/lib/carbonApi', async (orig) => ({

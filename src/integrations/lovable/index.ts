@@ -6,14 +6,14 @@ import { supabase } from '../supabase/client';
 import { Capacitor } from '@capacitor/core';
 
 const lovableAuth = createLovableAuth({
-  oauthBrokerUrl: Capacitor.isNativePlatform() ? 'https://gridsense-app.lovable.app' : undefined,
+  ...(Capacitor.isNativePlatform() ? { oauthBrokerUrl: 'https://gridsense-app.lovable.app' } : {}),
 });
 
 export const lovable = {
   auth: {
     signInWithOAuth: async (provider: 'google' | 'apple', opts?: { redirect_uri?: string | undefined }) => {
       const result = await lovableAuth.signInWithOAuth(provider, {
-        ...opts,
+        ...(opts?.redirect_uri !== undefined ? { redirect_uri: opts.redirect_uri } : {}),
       });
 
       if (result.redirected) {

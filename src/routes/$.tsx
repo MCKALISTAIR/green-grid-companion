@@ -1,5 +1,6 @@
 import { lazy, type ComponentType } from 'react';
-import { createFileRoute, notFound } from '@tanstack/react-router';
+import NotFound from '@/pages/NotFound';
+import { createFileRoute } from '@tanstack/react-router';
 
 // Dev/QA pages (/__turbine-test, /__scene-test, /__design-system) exist only in
 // dev builds, or when a build sets VITE_ENABLE_DEV_ROUTES=true (the CI a11y audit
@@ -18,12 +19,9 @@ const DEV_PAGES: Record<string, ComponentType> = DEV_ROUTES_ENABLED
 function DevPage() {
   const { _splat } = Route.useParams();
   const Page = _splat ? DEV_PAGES[_splat] : undefined;
-  return Page ? <Page /> : null;
+  return Page ? <Page /> : <NotFound />;
 }
 
 export const Route = createFileRoute('/$')({
-  beforeLoad: ({ params }) => {
-    if (!params._splat || !(params._splat in DEV_PAGES)) throw notFound();
-  },
   component: DevPage,
 });

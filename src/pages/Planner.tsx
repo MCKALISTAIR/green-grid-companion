@@ -262,7 +262,7 @@ export default function Planner() {
                   animate={
                     selectedAppliance!.id === app.id ? { scale: [1, 1.15, 1], y: [0, -3, 0] } : {}
                   }
-                  transition={{ type: 'spring' as const, stiffness: 350, damping: 15 }}
+                  transition={{ type: 'tween', duration: 0.35, ease: 'easeInOut' }}
                 >
                   <app.icon
                     className={`w-8 h-8 ${selectedAppliance!.id === app.id ? 'text-primary-foreground' : 'text-primary'}`}

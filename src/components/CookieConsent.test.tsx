@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, act, fireEvent } from '@testing-library/react';
-import { MemoryRouter } from '@/lib/router-compat';
+import { TestRouter as MemoryRouter } from '@/test/TestRouter';
 import { CONSENT_STORAGE_KEY, CONSENT_VERSION_KEY, getConsent } from '@/lib/consent';
 import { overlayQueue } from '@/lib/overlayQueue';
 import { CONSENT_COPY } from '@/lib/voice/consentCopy';
@@ -23,11 +23,14 @@ describe('CookieConsent (privacy choice sheet)', () => {
     vi.resetModules();
     const { CookieConsent } = await import('./CookieConsent');
     const { overlayQueue: q } = await import('@/lib/overlayQueue');
-    const utils = render(
+    let utils!: ReturnType<typeof render>;
+    await act(async () => {
+      utils = render(
       <MemoryRouter initialEntries={[path]}>
         <CookieConsent />
       </MemoryRouter>,
-    );
+      );
+    });
     await act(async () => {
       vi.advanceTimersByTime(1000);
     });

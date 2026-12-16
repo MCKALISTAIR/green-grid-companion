@@ -14,7 +14,7 @@ describe('BH-90 unknown-weather cloud bank', () => {
       [1440, 17],
     ]) {
       let highest = Infinity;
-      for (const lobe of bankLobes(w!, seed, 11)) {
+      for (const lobe of bankLobes(w!, seed!, 11)) {
         const ys = lobe.map((p) => p[1]);
         for (let t = 0; t <= 1; t += 0.02) highest = Math.min(highest, cubicAt(ys, t));
       }

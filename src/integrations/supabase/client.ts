@@ -13,9 +13,9 @@ const SUPABASE_PUBLISHABLE_KEY =
 
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
-    storage: typeof localStorage !== 'undefined' ? localStorage : undefined,
-    persistSession: true,
-    autoRefreshToken: true,
+    storage: typeof window !== 'undefined' ? window.localStorage : undefined,
+    persistSession: typeof window !== 'undefined',
+    autoRefreshToken: typeof window !== 'undefined',
     // BH-145: never adopt a session just because tokens appear in the URL.
     // Sign-in returns are handled by src/lib/oauthRedirect.ts, which checks
     // that this device started the sign-in. PKCE means a stray ?code= can't

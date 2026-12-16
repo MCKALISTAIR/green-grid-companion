@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from '@/lib/router-compat';
+import { TestRouter as MemoryRouter } from '@/test/TestRouter';
 
 const refetch = vi.fn();
 vi.mock('@/hooks/useCarbonData', () => ({
@@ -21,15 +21,17 @@ vi.mock('@/contexts/LocationContext', () => ({
 
 import Planner from './Planner';
 
-function renderPlanner() {
+async function renderPlanner() {
   const client = new QueryClient();
-  return render(
+  const result = render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
         <Planner />
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  await screen.findByText('Dishwasher');
+  return result;
 }
 
 describe('Planner forecast error (Design state 6)', () => {
@@ -39,9 +41,9 @@ describe('Planner forecast error (Design state 6)', () => {
     refetch.mockReset();
   });
 
-  it('keeps the appliance picker and shows the error in the result card', () => {
+  it('keeps the appliance picker and shows the error in the result card', async () => {
     localStorage.setItem('gridgreen-fact-prefs', 'plain');
-    renderPlanner();
+    await renderPlanner();
     expect(screen.getByText('Dishwasher')).toBeInTheDocument();
     const card = screen.getByTestId('planner-error');
     expect(card).toHaveTextContent("Couldn't load the forecast");
@@ -55,9 +57,9 @@ describe('Planner forecast error (Design state 6)', () => {
     expect(refetch).toHaveBeenCalled();
   });
 
-  it('selection survives and the Cheeky line names it', () => {
+  it('selection survives and the Cheeky line names it', async () => {
     localStorage.setItem('gridgreen-fact-prefs', 'cheeky');
-    renderPlanner();
+    await renderPlanner();
     fireEvent.click(screen.getByText('Dishwasher'));
     expect(screen.getByTestId('planner-error')).toHaveTextContent(
       'Your Dishwasher choice is saved. The forecast is dragging its feet.',

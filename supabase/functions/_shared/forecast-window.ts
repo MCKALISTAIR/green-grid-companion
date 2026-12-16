@@ -31,15 +31,15 @@ export function greenWindow<T extends Slot>(rows: T[], best: T, tolerance = 20) 
   const threshold = best.intensity.forecast + tolerance;
   while (
     start > 0 &&
-    Date.parse(ordered[start - 1].to) === Date.parse(ordered[start].from) &&
-    ordered[start - 1].intensity.forecast <= threshold
+    Date.parse(ordered[start - 1]!.to) === Date.parse(ordered[start]!.from) &&
+    ordered[start - 1]!.intensity.forecast <= threshold
   )
     start--;
   while (
     end + 1 < ordered.length &&
-    Date.parse(ordered[end].to) === Date.parse(ordered[end + 1].from) &&
-    ordered[end + 1].intensity.forecast <= threshold
+    Date.parse(ordered[end]!.to) === Date.parse(ordered[end + 1]!.from) &&
+    ordered[end + 1]!.intensity.forecast <= threshold
   )
     end++;
-  return { from: ordered[start].from, to: ordered[end].to };
+  return { from: ordered[start]!.from, to: ordered[end]!.to };
 }
