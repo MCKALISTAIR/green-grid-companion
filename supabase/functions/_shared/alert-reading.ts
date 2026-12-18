@@ -28,6 +28,11 @@ export interface AlertReading extends IntensityReading {
 
 type Log = (message: string, detail?: unknown) => void;
 
+/** The error's class name only: never its message, which can carry the request URL. */
+function errorKind(error: unknown): string {
+  return error instanceof Error ? error.name : 'unknown error';
+}
+
 /** Parse GET /regional/postcode/{outcode}: { data: [{ shortname, data: [{ intensity }] }] }. */
 export function parseRegionalPostcodeIntensity(
   json: unknown,
@@ -51,17 +56,15 @@ export async function fetchRegionalIntensityForOutcode(
       `https://api.carbonintensity.org.uk/regional/postcode/${encodeURIComponent(outcode)}`,
     );
     if (!response.ok) {
-      log(
-        `[INTENSITY] Regional fetch for ${outcode} failed with HTTP ${response.status}; skipping`,
-      );
+      log(`[INTENSITY] Regional fetch failed with HTTP ${response.status}; skipping`);
       return null;
     }
     const parsed = parseRegionalPostcodeIntensity(await response.json());
-    if (!parsed)
-      log(`[INTENSITY] Regional reading for ${outcode} was missing or malformed; skipping`);
+    if (!parsed) log('[INTENSITY] Regional reading was missing or malformed; skipping');
     return parsed;
   } catch (error) {
-    log(`[INTENSITY] Regional fetch for ${outcode} threw; skipping`, error);
+    // The area and the raw error (whose text can quote the request URL) stay out of the logs.
+    log(`[INTENSITY] Regional fetch threw (${errorKind(error)}); skipping`);
     return null;
   }
 }
@@ -97,7 +100,7 @@ export function createAlertReadingResolver(
       return Promise.resolve(null);
     }
     if (isOffGridOutcode(key)) {
-      log(`[INTENSITY] ${key} is not on the GB grid (GY/JE/IM/BT/BFPO); skipping`);
+      log(`[INTENSITY] Subscription postcode is not on the GB grid (GY/JE/IM/BT/BFPO); skipping`);
       return Promise.resolve(null);
     }
     let pending = cache.get(key);

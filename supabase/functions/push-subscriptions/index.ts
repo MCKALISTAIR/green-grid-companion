@@ -322,7 +322,9 @@ Deno.serve(async (req) => {
         const { error } = await supabase
           .from('push_subscriptions')
           .delete()
-          .eq('device_token', deviceToken);
+          .eq('device_token', deviceToken)
+          // Only the caller's own row: a row with no owner never matches.
+          .eq('user_id', userId);
 
         if (error) {
           console.error('Error deleting subscription:', error);

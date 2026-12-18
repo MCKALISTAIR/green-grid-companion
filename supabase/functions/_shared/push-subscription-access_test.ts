@@ -11,9 +11,10 @@ Deno.test('owner can access own row', () => {
 Deno.test('another user cannot access an owned row', () => {
   assertFalse(canAccessSubscription('u1', 'u2'));
 });
-Deno.test('legacy ownerless row is accessible to a signed-in caller', () => {
-  assert(canAccessSubscription(null, 'u2'));
-  assert(canAccessSubscription(undefined, 'u2'));
+Deno.test('a row with no owner cannot be read, claimed or deleted by any caller', () => {
+  assertFalse(canAccessSubscription(null, 'u2'));
+  assertFalse(canAccessSubscription(undefined, 'u2'));
+  assertFalse(canAccessSubscription('', 'u2'));
 });
 Deno.test('upsert always stores the caller as owner', () => {
   assertEquals(ownerForUpsert('u9'), 'u9');

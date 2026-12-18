@@ -2,10 +2,9 @@
  * Access rules for the push-subscriptions function (BH-149).
  *
  * Every call needs a valid Supabase session (anonymous sessions count). A
- * row owned by a user can only be read, changed or deleted by that user. A
- * legacy row with no owner can be read or deleted by any signed-in caller who
- * holds the device token, and an upsert claims it for that caller, so after
- * one save no other session can touch it.
+ * row can only be read, changed or deleted by the user who owns it. Every save
+ * stores the caller as owner, so a row with no owner is not something the app
+ * creates: nobody can read, claim or delete one through this function.
  *
  * There is no device attestation: the old stub accepted every request, so the
  * claim has been dropped rather than kept as false security.
@@ -20,7 +19,7 @@ export function canAccessSubscription(
   existingOwner: string | null | undefined,
   callerId: string,
 ): boolean {
-  if (!existingOwner) return true;
+  if (!existingOwner) return false;
   return existingOwner === callerId;
 }
 

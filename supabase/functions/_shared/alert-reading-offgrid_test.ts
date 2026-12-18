@@ -42,3 +42,21 @@ Deno.test('resolver still fetches a GB outward code', async () => {
   assertEquals(url.endsWith('/regional/postcode/EX4'), true);
   assertEquals(r?.scope, 'regional');
 });
+
+Deno.test('a failed regional read never writes the subscriber area to the logs', async () => {
+  const cases: Array<typeof fetch> = [
+    (() =>
+      Promise.reject(
+        new TypeError('error sending request for url (.../postcode/EX4)'),
+      )) as typeof fetch,
+    (() => Promise.resolve(new Response('{}', { status: 503 }))) as typeof fetch,
+    (() => Promise.resolve(new Response('{}', { status: 200 }))) as typeof fetch,
+  ];
+  for (const fetchFn of cases) {
+    const logged: unknown[] = [];
+    const log = (...args: unknown[]) => logged.push(...args);
+    assertEquals(await createAlertReadingResolver(fetchFn, log)('EX4 4QJ'), null);
+    assertEquals(logged.length > 0, true);
+    assertEquals(logged.map(String).join(' ').includes('EX4'), false, logged.map(String).join(' '));
+  }
+});

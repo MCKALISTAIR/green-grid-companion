@@ -117,9 +117,12 @@ interface SecurityEvent {
 }
 
 function logSecurityEvent(event: SecurityEvent) {
+  // Callers' IP addresses never reach the logs, whatever a call site passes.
+  const { ip: _ip, ...details } = event.details;
   const logEntry = {
     security_event: true,
     ...event,
+    details,
     timestamp: event.timestamp || new Date().toISOString(),
   };
 
@@ -165,8 +168,8 @@ function trackAuthFailure(ip: string, reason: string, userAgent: string | null) 
         window_minutes: 15,
         message:
           existing.count >= AUTH_FAILURE_THRESHOLD
-            ? `Potential brute force attack: ${existing.count} failures from IP ${ip}`
-            : `Auth failure from ${ip}`,
+            ? `Potential brute force attack: ${existing.count} failures from one address`
+            : 'Auth failure',
       },
       timestamp: new Date().toISOString(),
     });
