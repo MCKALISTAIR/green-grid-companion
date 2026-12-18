@@ -2,7 +2,7 @@
   "expo": {
     "name": "GridSense",
     "slug": "p1558020f8a4c43dc9ea079533f5d485c",
-    "version": "1.0.0",
+    "version": "1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
