@@ -28,6 +28,11 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as GuidesIdRouteImport } from './routes/guides/$id'
+import { Route as ApiPublicAppLinksRouteImport } from './routes/api/public/app-links'
+import { Route as ApiPublicGridForecastRouteImport } from './routes/api/public/grid-forecast'
+import { Route as ApiPublicGridNowRouteImport } from './routes/api/public/grid-now'
+import { Route as ApiPublicGridRegionsRouteImport } from './routes/api/public/grid-regions'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -124,6 +129,31 @@ const GuidesIdRoute = GuidesIdRouteImport.update({
   path: '/guides/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppLinksRoute = ApiPublicAppLinksRouteImport.update({
+  id: '/api/public/app-links',
+  path: '/api/public/app-links',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicGridForecastRoute = ApiPublicGridForecastRouteImport.update({
+  id: '/api/public/grid-forecast',
+  path: '/api/public/grid-forecast',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicGridNowRoute = ApiPublicGridNowRouteImport.update({
+  id: '/api/public/grid-now',
+  path: '/api/public/grid-now',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicGridRegionsRoute = ApiPublicGridRegionsRouteImport.update({
+  id: '/api/public/grid-regions',
+  path: '/api/public/grid-regions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -145,6 +175,11 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/guides/$id': typeof GuidesIdRoute
+  '/api/public/app-links': typeof ApiPublicAppLinksRoute
+  '/api/public/grid-forecast': typeof ApiPublicGridForecastRoute
+  '/api/public/grid-now': typeof ApiPublicGridNowRoute
+  '/api/public/grid-regions': typeof ApiPublicGridRegionsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -166,6 +201,11 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/guides/$id': typeof GuidesIdRoute
+  '/api/public/app-links': typeof ApiPublicAppLinksRoute
+  '/api/public/grid-forecast': typeof ApiPublicGridForecastRoute
+  '/api/public/grid-now': typeof ApiPublicGridNowRoute
+  '/api/public/grid-regions': typeof ApiPublicGridRegionsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -188,6 +228,11 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/guides/$id': typeof GuidesIdRoute
+  '/api/public/app-links': typeof ApiPublicAppLinksRoute
+  '/api/public/grid-forecast': typeof ApiPublicGridForecastRoute
+  '/api/public/grid-now': typeof ApiPublicGridNowRoute
+  '/api/public/grid-regions': typeof ApiPublicGridRegionsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -211,6 +256,11 @@ export interface FileRouteTypes {
     | '/terms'
     | '/auth/callback'
     | '/guides/$id'
+    | '/api/public/app-links'
+    | '/api/public/grid-forecast'
+    | '/api/public/grid-now'
+    | '/api/public/grid-regions'
+    | '/api/public/version'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -232,6 +282,11 @@ export interface FileRouteTypes {
     | '/terms'
     | '/auth/callback'
     | '/guides/$id'
+    | '/api/public/app-links'
+    | '/api/public/grid-forecast'
+    | '/api/public/grid-now'
+    | '/api/public/grid-regions'
+    | '/api/public/version'
   id:
     | '__root__'
     | '/'
@@ -253,6 +308,11 @@ export interface FileRouteTypes {
     | '/terms'
     | '/auth/callback'
     | '/guides/$id'
+    | '/api/public/app-links'
+    | '/api/public/grid-forecast'
+    | '/api/public/grid-now'
+    | '/api/public/grid-regions'
+    | '/api/public/version'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -275,6 +335,11 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   GuidesIdRoute: typeof GuidesIdRoute
+  ApiPublicAppLinksRoute: typeof ApiPublicAppLinksRoute
+  ApiPublicGridForecastRoute: typeof ApiPublicGridForecastRoute
+  ApiPublicGridNowRoute: typeof ApiPublicGridNowRoute
+  ApiPublicGridRegionsRoute: typeof ApiPublicGridRegionsRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -412,6 +477,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-links': {
+      id: '/api/public/app-links'
+      path: '/api/public/app-links'
+      fullPath: '/api/public/app-links'
+      preLoaderRoute: typeof ApiPublicAppLinksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/grid-forecast': {
+      id: '/api/public/grid-forecast'
+      path: '/api/public/grid-forecast'
+      fullPath: '/api/public/grid-forecast'
+      preLoaderRoute: typeof ApiPublicGridForecastRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/grid-now': {
+      id: '/api/public/grid-now'
+      path: '/api/public/grid-now'
+      fullPath: '/api/public/grid-now'
+      preLoaderRoute: typeof ApiPublicGridNowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/grid-regions': {
+      id: '/api/public/grid-regions'
+      path: '/api/public/grid-regions'
+      fullPath: '/api/public/grid-regions'
+      preLoaderRoute: typeof ApiPublicGridRegionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -435,6 +535,11 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   GuidesIdRoute: GuidesIdRoute,
+  ApiPublicAppLinksRoute: ApiPublicAppLinksRoute,
+  ApiPublicGridForecastRoute: ApiPublicGridForecastRoute,
+  ApiPublicGridNowRoute: ApiPublicGridNowRoute,
+  ApiPublicGridRegionsRoute: ApiPublicGridRegionsRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -19,3 +19,5 @@
 - Fossil-free annual claims require complete explicit UK-day evidence, including clock-change slot counts.
 - Daily outlook windows use a shared pure continuity check so gaps and overlapping slots cannot inflate their duration.
 - Planner normalizes custom durations to its half-hour engine before optimization and savings so one duration drives both.
+- The phone app lives in expo/ and reads data only through zod-declared operations under src/routes/api/public/, called via the generated expo/lib/api.gen.ts, because installed builds keep the contract they shipped with.
+- Phone grid operations reuse src/lib/carbonApi through src/lib/grid-phone.server.ts so the website and the phone app agree on readings.

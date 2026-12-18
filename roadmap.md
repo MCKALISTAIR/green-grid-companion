@@ -33,5 +33,8 @@
 
 - [x] Upgrade the web app foundation while preserving screens, styling, startup and Cloud services.
 - [x] Adapt tests and check build, strict types, all routes, mobile/desktop navigation and hydration.
-- [ ] Add the Expo phone app: awaits the user's next message after this upgrade.
+- [x] Add the Expo phone app: Now, Plan, Regions and Settings, with a region detail screen, reading live grid data through the public operations.
+- [ ] Phone app in Quick view: its backend address answered 404 for the new operations during this turn; recheck after the turn's changes sync.
+- [ ] Phone app follow-ups: sign-in, alert thresholds, linked meter status, update-screen colours; each awaits the user's go-ahead.
+- [ ] TestFlight: awaits the web publish decision, Apple developer account access and the user's choice on replacing the existing iOS app.
 - [ ] Publish the upgraded web app: awaits the user's preview review and publish decision.

@@ -9,6 +9,7 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { readFileSync } from "node:fs";
+import { apiContractPlugin } from "./scripts/api-contract";
 
 // Single source of truth for the release version (Sentry release, PACKAGE_VERSION).
 const pkgVersion: string = JSON.parse(
@@ -22,6 +23,7 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    plugins: [apiContractPlugin()],
     define: {
       "import.meta.env.PACKAGE_VERSION": JSON.stringify(pkgVersion),
       "import.meta.env.VITE_APP_VERSION": JSON.stringify(pkgVersion),

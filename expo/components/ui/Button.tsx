@@ -20,9 +20,9 @@ const variantStyles = {
 };
 
 const textVariantStyles = {
-  default: "font-semibold text-primary-foreground",
-  tinted: "font-semibold text-primary",
-  ghost: "text-primary",
+  default: "font-semi text-primary-foreground",
+  tinted: "font-semi text-primary",
+  ghost: "font-medium text-primary",
 };
 
 export function Button({ variant = "default", children, className, ...props }: ButtonProps) {

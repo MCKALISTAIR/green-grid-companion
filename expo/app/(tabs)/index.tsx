@@ -1,0 +1,138 @@
+import { router, useIsFocused } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { SymbolView } from "expo-symbols";
+import { Pressable, RefreshControl, ScrollView, Text as RNText, View } from "react-native";
+
+import { LoadFailed } from "@/components/grid/LoadFailed";
+import { Mix, MixSkeleton } from "@/components/grid/Mix";
+import { Tape, TapeSkeleton } from "@/components/grid/Tape";
+import { Text } from "@/components/ui/Text";
+import { useNow } from "@/components/native";
+import { getGridForecast, getGridNow } from "@/lib/api.gen";
+import { APPLIANCES, bandAdvice, bandLabel, bestWindow, clock, dayWord, durationLabel, toBand, upcoming } from "@/lib/grid";
+import { readable } from "@/lib/layout";
+import { useSaved } from "@/lib/store";
+import { symbolProps } from "@/lib/symbols";
+import { bandColors, fonts, onBand, space, useThemeColors } from "@/lib/theme";
+import { useGridData } from "@/lib/useGridData";
+import { useScreenInsets } from "@/lib/useScreenInsets";
+
+export default function NowScreen() {
+  const c = useThemeColors();
+  const insets = useScreenInsets(true);
+  const focused = useIsFocused();
+  const { area, appliance } = useSaved();
+  const nowMs = useNow("minute").getTime();
+
+  const now = useGridData(`now.${area.regionId}`, () => getGridNow({ regionId: area.regionId }));
+  const forecast = useGridData(`forecast.${area.regionId}`, () => getGridForecast({ regionId: area.regionId }));
+
+  const reading = now.data;
+  const band = reading ? toBand(reading.band) : null;
+  const ground = band ? bandColors[band].deep : c.muted;
+  const slots = forecast.data ? upcoming(forecast.data.slots, nowMs) : [];
+  const day = slots.slice(0, 48);
+  const chosen = APPLIANCES.find((a) => a.id === appliance) ?? APPLIANCES[0];
+  const cleanest = bestWindow(slots, chosen.halfHours);
+
+  return (
+    <View className="flex-1 bg-background">
+      {focused && band ? <StatusBar style="light" /> : null}
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: insets.bottom + space.group }}
+        refreshControl={
+          <RefreshControl
+            refreshing={now.refreshing || forecast.refreshing}
+            onRefresh={() => {
+              void now.refresh();
+              void forecast.refresh();
+            }}
+            tintColor={band ? onBand.ink : c.mutedForeground}
+          />
+        }
+      >
+        {/* The hero is the colour of the grid right now; the strip above it keeps that colour when the list is pulled. */}
+        <View style={{ backgroundColor: ground }}>
+          <View style={{ position: "absolute", left: 0, right: 0, top: -800, height: 800, backgroundColor: ground }} />
+          <View style={[readable, { paddingTop: insets.top + space.item, paddingHorizontal: space.margin, paddingBottom: space.group }]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Area: ${area.regionName}. Change area`}
+              onPress={() => router.navigate("/settings")}
+              className="min-h-[44px] flex-row items-center gap-inline self-start active:opacity-70"
+            >
+              <RNText style={{ fontFamily: fonts.semi, fontSize: 17, color: band ? onBand.ink : c.foreground }}>{area.regionName}</RNText>
+              <SymbolView {...symbolProps("chevron.right")} size={14} tintColor={band ? onBand.soft : c.mutedForeground} />
+            </Pressable>
+
+            {reading && band ? (
+              <View accessible accessibilityLabel={`${Math.round(reading.intensity)} grams of carbon dioxide per kilowatt hour. ${bandLabel(band)}.`}>
+                <View style={{ flexDirection: "row", alignItems: "baseline", gap: space.stack }}>
+                  <RNText
+                    style={{ fontFamily: fonts.display, fontSize: 120, lineHeight: 140, letterSpacing: -5, color: onBand.ink, fontVariant: ["tabular-nums"] }}
+                  >
+                    {Math.round(reading.intensity)}
+                  </RNText>
+                  <RNText style={{ fontFamily: fonts.semi, fontSize: 17, color: onBand.soft }}>gCO₂/kWh</RNText>
+                </View>
+                <RNText style={{ fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.5, color: onBand.ink }}>{bandLabel(band)}</RNText>
+                <RNText style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 24, color: onBand.soft, marginTop: space.stack }}>
+                  {bandAdvice(band)}
+                </RNText>
+                <RNText style={{ fontFamily: fonts.medium, fontSize: 13, color: onBand.soft, marginTop: space.item }}>
+                  {now.failed ? "Couldn't refresh. Showing the last reading, " : "Reading for "}
+                  {clock(reading.from)} to {clock(reading.to)}
+                </RNText>
+              </View>
+            ) : now.failed ? null : (
+              <View className="gap-item pt-inset">
+                <View className="h-[120px] w-[190px] rounded-card bg-background/60" />
+                <View className="h-[30px] w-[220px] rounded-control bg-background/60" />
+                <View className="h-[20px] w-[260px] rounded-control bg-background/60" />
+              </View>
+            )}
+          </View>
+        </View>
+
+        <View style={readable}>
+          {!reading && now.failed ? <LoadFailed what="the grid reading" onRetry={now.retry} /> : null}
+
+          <Text className="px-margin pb-item pt-group font-bold text-[22px]">Next 24 hours</Text>
+          {day.length > 0 ? (
+            <Tape
+              slots={day}
+              accessibilityLabel={
+                cleanest ? `Forecast for the next 24 hours. Cleanest from ${clock(cleanest.start)}.` : "Forecast for the next 24 hours."
+              }
+            />
+          ) : forecast.failed ? (
+            <LoadFailed what="the forecast" onRetry={forecast.retry} />
+          ) : (
+            <TapeSkeleton />
+          )}
+
+          {cleanest ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Cleanest ${durationLabel(cleanest.halfHours)} for the ${chosen.name.toLowerCase()}: ${dayWord(cleanest.start, nowMs)} ${clock(cleanest.start)} to ${clock(cleanest.end)}. Open the plan`}
+              onPress={() => router.navigate("/plan")}
+              className="mx-margin mt-inset min-h-[64px] flex-row items-center gap-item rounded-card bg-card px-inset py-item active:opacity-80"
+              style={{ borderWidth: 1, borderColor: c.border }}
+            >
+              <View className="flex-1">
+                <Text className="text-[13px] text-muted-foreground">{`Cleanest ${durationLabel(cleanest.halfHours)} for the ${chosen.name.toLowerCase()}`}</Text>
+                <Text className="font-semi text-[17px]" style={{ fontVariant: ["tabular-nums"] }}>
+                  {cleanest.startIndex === 0 ? `Now until ${clock(cleanest.end)}` : `${dayWord(cleanest.start, nowMs)} ${clock(cleanest.start)} to ${clock(cleanest.end)}`}
+                </Text>
+              </View>
+              <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+            </Pressable>
+          ) : null}
+
+          <Text className="px-margin pb-stack pt-group font-bold text-[22px]">Where the power comes from</Text>
+          {reading ? <Mix mix={reading.mix} /> : now.failed ? null : <MixSkeleton />}
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
