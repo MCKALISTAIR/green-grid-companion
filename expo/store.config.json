@@ -3,11 +3,10 @@
   "apple": {
     "info": {
       "en-US": {
-        "title": "GridSense: Clean Energy",
+        "title": "GridSense: Carbon Tracking",
         "subtitle": "Greener electricity forecast",
         "description": "Know when the electricity you use is at its cleanest.\n\nGridSense shows a forecast for the next 24 hours, so you can see at a glance how the power in Great Britain is expected to look. A clear breakdown shows where the power comes from.\n\nPlan around the cleanest times. Tell the app what you are running, and get a nudge when the power is cleanest.\n\nCompare regions. See Great Britain right now, ordered cleanest first, and pick your own area to keep the figures that matter to you close at hand.\n\nSimple, calm, and easy to read. Open it, check the forecast, and decide when to switch things on.\n\nMain features:\n- A 24-hour outlook for your area\n- A view of where the power comes from\n- A regional ranking, cleanest first\n- A plan tab for your appliances\n- Notifications when the power is cleanest",
         "keywords": [
-          "carbon",
           "grid",
           "power",
           "green",
@@ -18,7 +17,9 @@
           "planner",
           "usage",
           "footprint",
-          "electric"
+          "electric",
+          "clean",
+          "energy"
         ],
         "promoText": ""
       }
@@ -27,7 +28,7 @@
   "play": {
     "info": {
       "en-US": {
-        "title": "GridSense: Clean Energy",
+        "title": "GridSense: Carbon Tracking",
         "shortDescription": "See when Great Britain's electricity is cleanest and plan your usage around it.",
         "fullDescription": "GridSense helps you see when the electricity in Great Britain is at its cleanest, so you can choose better moments to run the things you use at home.\n\nNext 24 hours\nThe home screen shows a forecast for the day ahead. A clear breakdown shows where the power comes from, so the numbers are easy to understand at a glance.\n\nPlan your usage\nUse the Plan tab to say what you are running. The app can then send a notification when the power is cleanest, which makes it simple to shift laundry, charging, or other flexible tasks to a greener time.\n\nCompare regions\nThe Regions tab ranks areas across Great Britain right now, cleanest first. Choose your own area and it is marked as yours, so your local outlook is always easy to find.\n\nSettings\nSet your area, check the version, and read about the app. Help and policy pages need a connection and cannot be opened while you are offline.\n\nWho it suits\nAnyone curious about carbon intensity, renewable generation, or lowering the footprint of everyday electricity use will find a calm, readable forecast here. Open it, check the outlook, and decide when to switch on."
       }
