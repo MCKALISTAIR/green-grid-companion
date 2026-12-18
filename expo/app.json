@@ -15,7 +15,7 @@
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
-      "bundleIdentifier": "app.greengridcompanion.jhjt69"
+      "bundleIdentifier": "com.getgridsense.app"
     },
     "web": {
       "bundler": "metro",
@@ -32,7 +32,7 @@
       "expo-secure-store"
     ],
     "android": {
-      "package": "app.greengridcompanion.jhjt69"
+      "package": "com.getgridsense.app"
     }
   }
 }
