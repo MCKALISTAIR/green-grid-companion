@@ -33,5 +33,13 @@
         "fullDescription": "GridSense helps you see when the electricity in Great Britain is at its cleanest, so you can choose better moments to run the things you use at home.\n\nNext 24 hours\nThe home screen shows a forecast for the day ahead. A clear breakdown shows where the power comes from, so the numbers are easy to understand at a glance.\n\nPlan your usage\nUse the Plan tab to say what you are running. The app can then send a notification when the power is cleanest, which makes it simple to shift laundry, charging, or other flexible tasks to a greener time.\n\nCompare regions\nThe Regions tab ranks areas across Great Britain right now, cleanest first. Choose your own area and it is marked as yours, so your local outlook is always easy to find.\n\nSettings\nSet your area, check the version, and read about the app. Help and policy pages need a connection and cannot be opened while you are offline.\n\nWho it suits\nAnyone curious about carbon intensity, renewable generation, or lowering the footprint of everyday electricity use will find a calm, readable forecast here. Open it, check the outlook, and decide when to switch on."
       }
     }
+  },
+  "lovable": {
+    "appleAppRecord": {
+      "projectId": "1558020f-8a4c-43dc-9ea0-79533f5d485c",
+      "bundleId": "com.getgridsense.app",
+      "ascAppId": "6849153206",
+      "firstPushedAt": "2026-12-18T14:01:52Z"
+    }
   }
 }
