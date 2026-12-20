@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /** Design's error-state card (artpass/errors/SPEC.md). */
@@ -13,23 +14,49 @@ const TINT: Record<ErrorTint, string> = {
 
 export interface ErrorAction {
   label: string;
-  onClick: () => void;
+  /** Return a promise to show `busyLabel` and a spinner until it settles. */
+  onClick: () => void | Promise<unknown>;
   kind?: 'primary' | 'secondary' | 'destructive' | undefined;
+  /** Shown while the promise from onClick is pending (e.g. "Trying again…"). */
+  busyLabel?: string | undefined;
 }
 
-export function ErrorActionButton({ label, onClick, kind = 'primary' }: ErrorAction) {
+export function ErrorActionButton({ label, onClick, kind = 'primary', busyLabel }: ErrorAction) {
+  const [busy, setBusy] = useState(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const handleClick = () => {
+    if (busy) return;
+    const result = onClick();
+    if (!busyLabel || !result || typeof (result as Promise<unknown>).then !== 'function') return;
+    setBusy(true);
+    void (result as Promise<unknown>)
+      .catch(() => undefined)
+      .finally(() => {
+        if (mounted.current) setBusy(false);
+      });
+  };
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={handleClick}
+      disabled={busy}
+      aria-busy={busy || undefined}
       className={cn(
+        'gap-2 disabled:cursor-progress disabled:opacity-80',
         'inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-bold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         kind === 'primary' && 'bg-[#2f7d5b] text-white hover:bg-[#276b4e]',
         kind === 'destructive' && 'bg-[#a3261a] text-white hover:bg-[#8a2016]',
         kind === 'secondary' && 'border border-border bg-background text-foreground hover:bg-muted',
       )}
     >
-      {label}
+      {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+      {busy ? busyLabel : label}
     </button>
   );
 }

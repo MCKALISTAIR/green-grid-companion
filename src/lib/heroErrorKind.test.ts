@@ -3,6 +3,7 @@ import {
   getCurrentIntensity,
   getRegionalIntensity,
   isNesoRequestFailure,
+  NesoEmptyResponseError,
   RequestTimeoutError,
 } from '@/lib/carbonApi';
 import { heroErrorTitle } from '@/lib/voice/errorStatesCopy';
@@ -58,24 +59,24 @@ describe('hero title by failure kind', () => {
     expect(heroFor(err)).toBe(NESO);
   });
 
-  it('parse error (200 with a bad body): neutral', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response('<html>', { status: 200 })),
-    );
-    const err = await getCurrentIntensity().catch((e) => e);
-    expect(err).toBeInstanceOf(Error);
-    expect(heroFor(err)).toBe(NEUTRAL);
-  });
+  // NESO outage, Dec 2026: NESO answered 200 with `{}` or a body we can't read.
+  // That is NESO failing (the request reached it), so it gets the NESO title.
+  it.each([['<html>'], ['{}'], [JSON.stringify({ data: [] })]])(
+    'empty or unreadable 200 from NESO (%s): NESO',
+    async (body) => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => new Response(body, { status: 200 })),
+      );
+      const err = await getCurrentIntensity().catch((e) => e);
+      expect(err).toBeInstanceOf(NesoEmptyResponseError);
+      expect(err.message).toBe('NESO sent no usable data for national intensity');
+      expect(heroFor(err)).toBe(NESO);
+    },
+  );
 
-  it('parse error (200 with the wrong shape): neutral', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response(JSON.stringify({ data: [] }), { status: 200 })),
-    );
-    const err = await getCurrentIntensity().catch((e) => e);
-    expect(err.message).toBe('Bad data from national intensity');
-    expect(heroFor(err)).toBe(NEUTRAL);
+  it('a bad-data error that did not come from a NESO request: neutral', () => {
+    expect(heroFor(new Error('Bad data from national intensity'))).toBe(NEUTRAL);
   });
 
   it('postcode lookup error (HTTP 400): neutral', async () => {

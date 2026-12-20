@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Platform, Pressable, RefreshControl, ScrollView, Text as RNText, View } from "react-native";
 
 import { LoadFailed } from "@/components/grid/LoadFailed";
+import { SavedNotice } from "@/components/grid/SavedNotice";
+import { hasSlots } from "@/lib/gridStatus";
 import { Tape, TapeSkeleton } from "@/components/grid/Tape";
 import { NotificationPrimer } from "@/components/os/NotificationPrimer";
 import { Button } from "@/components/ui/Button";
@@ -29,7 +31,7 @@ export default function PlanScreen() {
   const permission = useNotificationPermission().state;
   const [asking, setAsking] = useState(false);
 
-  const forecast = useGridData(`forecast.${area.regionId}`, () => getGridForecast({ regionId: area.regionId }));
+  const forecast = useGridData(`forecast.${area.regionId}`, () => getGridForecast({ regionId: area.regionId }), hasSlots);
   const slots = forecast.data ? upcoming(forecast.data.slots, nowMs) : [];
   const chosen = APPLIANCES.find((a) => a.id === appliance) ?? APPLIANCES[0];
   const best = bestWindow(slots, chosen.halfHours);
@@ -64,6 +66,10 @@ export default function PlanScreen() {
             <Text className="text-[15px] text-muted-foreground">{`Cleanest start for the ${chosen.name.toLowerCase()} in ${area.regionName}`}</Text>
           </View>
 
+          {forecast.stale && slots.length > 0 ? (
+            <SavedNotice kind={forecast.failure} savedAt={forecast.savedAt} nowMs={nowMs} onRetry={forecast.retry} retrying={forecast.retrying} />
+          ) : null}
+
           {best ? (
             <View className="px-margin pt-group" accessible accessibilityLabel={`Start ${startsNow ? "now" : `${dayWord(best.start, nowMs)} at ${clock(best.start)}`}. Finishes at ${clock(best.end)}.`}>
               <RNText style={{ fontFamily: fonts.semi, fontSize: 17, color: c.primary }}>{startsNow ? "Start now" : `Start ${dayWord(best.start, nowMs).toLowerCase()} at`}</RNText>
@@ -80,7 +86,7 @@ export default function PlanScreen() {
               </Text>
             </View>
           ) : forecast.failed && slots.length === 0 ? (
-            <LoadFailed what="the forecast" onRetry={forecast.retry} />
+            <LoadFailed what="the forecast" kind={forecast.failure} onRetry={forecast.retry} retrying={forecast.retrying} />
           ) : (
             <View className="gap-item px-margin pt-group">
               <View className="h-[22px] w-[140px] rounded-control bg-muted" />

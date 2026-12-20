@@ -59,7 +59,10 @@ export async function regionIdForPostcode(postcode: string): Promise<number> {
 
 export async function gridNow(regionId: number) {
   if (regionId === NATIONAL_REGION_ID) {
-    const [slot, mix] = await upstream(() => Promise.all([getCurrentIntensity(), getGenerationMix()]));
+    // The mix is a detail: if only /generation fails, still send the reading.
+    const [slot, mix] = await upstream(() =>
+      Promise.all([getCurrentIntensity(), getGenerationMix().catch(() => [] as GenerationMix[])]),
+    );
     const intensity = pickLiveIntensity(slot.intensity);
     if (intensity === null) throw apiError(502, 'No current grid reading is available');
     return {
@@ -94,7 +97,7 @@ export async function gridForecast(regionId: number) {
       ? getNationalHistoryAndForecast(nesoTime(now), nesoTime(now + 48 * 60 * 60 * 1000))
       : getRegionalForecastById(regionId),
   );
-  return raw
+  const slots = raw
     .filter((s) => Number.isFinite(s?.intensity?.forecast) && Date.parse(s.to) > now)
     .map((s) => ({
       from: iso(s.from),
@@ -103,12 +106,16 @@ export async function gridForecast(regionId: number) {
       band: band(s.intensity.index),
     }))
     .sort((a, b) => Date.parse(a.from) - Date.parse(b.from));
+  // NESO always publishes the next 48 hours; none means its feed is failing,
+  // and an empty 200 would replace the phone's saved forecast with nothing.
+  if (slots.length === 0) throw apiError(502, 'No forecast is available right now');
+  return slots;
 }
 
 /** The 14 GB distribution regions, cleanest first. */
 export async function gridRegions() {
   const regions = await upstream(() => getAllRegions());
-  return regions
+  const ranked = regions
     .filter((r) => r.regionid >= 1 && r.regionid <= 14 && Number.isFinite(r.intensity?.forecast))
     .map((r) => ({
       regionId: r.regionid,
@@ -117,4 +124,6 @@ export async function gridRegions() {
       band: band(r.intensity.index),
     }))
     .sort((a, b) => a.intensity - b.intensity || a.regionId - b.regionId);
+  if (ranked.length === 0) throw apiError(502, 'No regional readings are available right now');
+  return ranked;
 }

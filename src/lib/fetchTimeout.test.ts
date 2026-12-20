@@ -50,21 +50,17 @@ describe('carbon fetchers reject bad responses with readable errors', () => {
     expect(getErrorInfo(err).title).toBe(title);
   });
 
-  it('empty data', async () => {
+  // NESO outage, Dec 2026: 200s with nothing usable in them are NESO failing.
+  it.each([['{"data":[]}'], ['{}'], ['{"data":']])('empty or malformed 200 (%s)', async (body) => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response('{"data":[]}', { status: 200 })),
+      vi.fn(async () => new Response(body, { status: 200 })),
     );
     const err = await getCurrentIntensity().catch((e) => e);
-    expect(getErrorInfo(err).title).toBe('The data looks wrong');
+    expect(getErrorInfo(err).title).toBe("The data service isn't answering");
   });
 
-  it('malformed JSON', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response('{"data":', { status: 200 })),
-    );
-    const err = await getCurrentIntensity().catch((e) => e);
-    expect(getErrorInfo(err).title).toBe('The data looks wrong');
+  it('a bad-data error from elsewhere still reads as wrong data', () => {
+    expect(getErrorInfo(new Error('Bad data from somewhere')).title).toBe('The data looks wrong');
   });
 });

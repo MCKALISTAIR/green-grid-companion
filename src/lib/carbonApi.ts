@@ -71,7 +71,8 @@ export function actualSeriesLabel(items: Pick<ForecastData, 'intensity'>[]): 'Ac
  */
 /** True when pickLiveIntensity would return NESO's published actual, not the forecast. */
 export function isActualIntensity(
-  intensity: { forecast?: number | null | undefined; actual?: number | null | undefined } | null | undefined,
+  intensity:
+    { forecast?: number | null | undefined; actual?: number | null | undefined } | null | undefined,
 ): boolean {
   const a = intensity?.actual;
   return typeof a === 'number' && Number.isFinite(a) && a >= 0;
@@ -157,7 +158,21 @@ export class RequestTimeoutError extends Error {
  */
 const nesoRequestFailures = new WeakSet<object>();
 
-/** True for a timeout, network error or 5xx from the Carbon Intensity API. */
+/**
+ * NESO answered 200 but the body was empty (`{}`), not JSON, or missing the
+ * fields we read. Seen in the Dec 2026 outage: /regional and /generation sent
+ * `{}` while /intensity sent 500. Thrown so the query fails and keeps its last
+ * good data, rather than resolving with nothing and replacing it.
+ */
+export class NesoEmptyResponseError extends Error {
+  constructor(what: string) {
+    super(`NESO sent no usable data for ${what}`);
+    this.name = 'NesoEmptyResponseError';
+    nesoRequestFailures.add(this);
+  }
+}
+
+/** True for a timeout, network error, 5xx or empty 200 from the Carbon Intensity API. */
 export function isNesoRequestFailure(error: unknown): boolean {
   return (
     error instanceof RequestTimeoutError ||
@@ -249,6 +264,36 @@ export function pickOpenSlot<T extends { from: string; to: string }>(
   return open ?? slots[0];
 }
 
+/* eslint-disable @typescript-eslint/no-explicit-any -- NESO bodies are checked field by field. */
+/**
+ * A half-hour row: times plus an intensity object. Its figures may still be
+ * null (no reading yet); callers already handle that, so only shape is checked.
+ */
+function isSlot(value: any): value is IntensityData {
+  return (
+    !!value &&
+    typeof value.from === 'string' &&
+    typeof value.to === 'string' &&
+    !!value.intensity &&
+    typeof value.intensity === 'object'
+  );
+}
+
+/** A region object as /regional and /regional/postcode send it. */
+function isRegion(value: any): value is RegionalData {
+  return !!value && typeof value === 'object' && Number.isFinite(value.regionid);
+}
+
+/**
+ * A list of half-hour rows. A missing list (`{}`) is an upstream failure; an
+ * empty list is kept as NESO's answer for that window.
+ */
+function slotList(value: any, what: string): ForecastData[] {
+  if (!Array.isArray(value)) throw new NesoEmptyResponseError(what);
+  return value.filter(isSlot) as ForecastData[];
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
 // Get current national intensity
 export async function getCurrentIntensity(signal?: AbortSignal): Promise<IntensityData> {
   const now = Date.now();
@@ -263,9 +308,9 @@ export async function getCurrentIntensity(signal?: AbortSignal): Promise<Intensi
 async function getLastFinishedIntensity(signal?: AbortSignal): Promise<IntensityData> {
   const response = await fetchWithNoCache(`${BASE_URL}/intensity`, signal);
   assertOk(response, 'national intensity');
-  const data = await response.json();
-  const first = data?.data?.[0];
-  if (!first?.intensity) throw new Error('Bad data from national intensity');
+  const data = await readJson(response);
+  const first = Array.isArray(data?.data) ? data.data[0] : undefined;
+  if (!isSlot(first)) throw new NesoEmptyResponseError('national intensity');
   return first;
 }
 
@@ -277,8 +322,11 @@ export async function getRegionalIntensity(
   const cleanPostcode = toOutwardCode(postcode).toUpperCase();
   const response = await fetchWithNoCache(`${BASE_URL}/regional/postcode/${cleanPostcode}`, signal);
   assertOk(response, 'regional data');
-  const data = await response.json();
+  const data = await readJson(response);
   // The API returns data in format: { data: [{ regionid, shortname, data: [...] }] }
+  // `{}` is an upstream failure. A real list with no match (an unknown postcode)
+  // still comes back as before, so callers can say "postcode not found".
+  if (!Array.isArray(data?.data)) throw new NesoEmptyResponseError('regional data');
   return data.data[0];
 }
 
@@ -294,9 +342,9 @@ export async function getRegionalForecast(
     signal,
   );
   assertOk(response, 'forecast');
-  const json = await response.json();
+  const json = await readJson(response);
   // The API response structure is: { data: { regionid, shortname, data: [...] } }
-  return json.data?.data || [];
+  return slotList(json?.data?.data, 'forecast');
 }
 
 // Get 48hr forecast for a region ID
@@ -311,9 +359,9 @@ export async function getRegionalForecastById(
     signal,
   );
   assertOk(response, 'forecast');
-  const json = await response.json();
+  const json = await readJson(response);
   // Response: { data: { regionid, ... data: [] } }
-  return json.data?.data || [];
+  return slotList(json?.data?.data, 'forecast');
 }
 
 // Get 48hr forecast + history for a region ID
@@ -329,8 +377,8 @@ export async function getRegionalHistoryAndForecast(
     signal,
   );
   assertOk(response, 'history/forecast');
-  const json = await response.json();
-  const data: ForecastData[] = json.data?.data || [];
+  const json = await readJson(response);
+  const data = slotList(json?.data?.data, 'history/forecast');
 
   // Backfill 'actual' if missing, using generation mix, for half-hours that have
   // already happened. Future rows keep NESO's forecast only: backfilling them made
@@ -367,9 +415,8 @@ export async function getNationalHistoryAndForecast(
   // Endpoint: /intensity/{from}/{to}
   const response = await fetchWithNoCache(`${BASE_URL}/intensity/${from}/${to}`, signal);
   assertOk(response, 'national history');
-  const json = await response.json();
-  const data: ForecastData[] = json.data || [];
-  return data;
+  const json = await readJson(response);
+  return slotList(json?.data, 'national history');
 }
 
 // Get intensity for a specific region ID
@@ -390,8 +437,12 @@ export async function getRegionalIntensityById(
 
   const response = await fetchWithNoCache(`${BASE_URL}/regional/regionid/${regionId}`, signal);
   assertOk(response, 'regional data');
-  const data = await response.json();
-  return data.data[0];
+  const data = await readJson(response);
+  const fallback = Array.isArray(data?.data) ? data.data[0] : undefined;
+  if (!isRegion(fallback) || !Array.isArray(fallback.data) || !isSlot(fallback.data[0])) {
+    throw new NesoEmptyResponseError('regional data');
+  }
+  return fallback;
 }
 
 // Get national generation mix
@@ -399,17 +450,18 @@ export async function getGenerationMix(signal?: AbortSignal): Promise<Generation
   const now = Date.now();
   const timed = await fetchWithNoCache(`${BASE_URL}/generation/${openSlotRange(now)}`, signal);
   const timedJson = timed.ok ? await readJson(timed) : null;
-  const open = pickOpenSlot<{ from: string; to: string; generationmix?: GenerationMix[] | undefined }>(
-    timedJson?.data,
-    now,
-  );
+  const open = pickOpenSlot<{
+    from: string;
+    to: string;
+    generationmix?: GenerationMix[] | undefined;
+  }>(timedJson?.data, now);
   if (Array.isArray(open?.generationmix)) return open.generationmix;
 
   const response = await fetchWithNoCache(`${BASE_URL}/generation`, signal);
   assertOk(response, 'generation mix');
-  const data = await response.json();
+  const data = await readJson(response);
   const mix = data?.data?.generationmix;
-  if (!Array.isArray(mix)) throw new Error('Bad data from generation mix');
+  if (!Array.isArray(mix)) throw new NesoEmptyResponseError('generation mix');
   return mix;
 }
 
@@ -442,8 +494,11 @@ export async function getAllRegions(signal?: AbortSignal): Promise<RegionListIte
 
   const response = await fetchWithNoCache(`${BASE_URL}/regional`, signal);
   assertOk(response, 'regions');
-  const data = await response.json();
-  return data?.data?.[0]?.regions || [];
+  const data = await readJson(response);
+  const regions = Array.isArray(data?.data) ? data.data[0]?.regions : undefined;
+  // GB always has regions; an empty list is NESO failing, never "no regions".
+  if (!Array.isArray(regions) || regions.length === 0) throw new NesoEmptyResponseError('regions');
+  return regions;
 }
 
 // Helper to get intensity color class

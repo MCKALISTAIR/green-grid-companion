@@ -4,7 +4,7 @@
  * postcode, session and splash are always Plain, whatever the setting.
  */
 import type { CommentaryTone } from '@/lib/tone';
-import { formatLondonTime } from '@/lib/londonTime';
+import { formatLondonTime, formatLondonTimeWithDay } from '@/lib/londonTime';
 
 interface ToneCopy {
   plain: string;
@@ -59,8 +59,15 @@ export const STALE_COPY = {
   title: 'This might be out of date',
   body: (at: Date) =>
     `We couldn't refresh, so this is the figure from ${formatLondonTime(at)}. Bear that in mind when planning.`,
+  /** NESO's feed is down (5xx, timeout or an empty reply) and a saved reading is on screen. */
+  outageTitle: 'Showing saved figures',
+  outageBody: (at: Date, now: Date = new Date()) =>
+    `NESO's live feed isn't responding, so this is the GB grid figure from ${formatLondonTimeWithDay(at, now)}. We'll update it when the feed is back.`,
   action: 'Retry',
 } as const;
+
+/** Button label while a Retry is in flight. */
+export const RETRYING_LABEL = 'Trying again…';
 
 /** State 6: Planner forecast error; the picker and selection stay. */
 export const PLANNER_ERROR_COPY = {
@@ -81,7 +88,7 @@ export const OUTAGE_COPY = {
   heroTitle: "NESO isn't answering",
   /** Hero title for any other failure with no reading: parsing, postcode lookup, our bugs (BH-80). */
   heroUnavailable: 'No reading right now',
-  title: 'Grid data unavailable',
+  title: 'GB grid data temporarily unavailable',
   body: {
     plain:
       "The National Energy System Operator (NESO) data feed isn't responding. It's on their side, not your phone.",

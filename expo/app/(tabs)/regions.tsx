@@ -3,6 +3,9 @@ import { SymbolView } from "expo-symbols";
 import { FlatList, Pressable, RefreshControl, View } from "react-native";
 
 import { LoadFailed } from "@/components/grid/LoadFailed";
+import { SavedNotice } from "@/components/grid/SavedNotice";
+import { useNow } from "@/components/native";
+import { hasRegions } from "@/lib/gridStatus";
 import { Text } from "@/components/ui/Text";
 import { listGridRegions, type ListGridRegionsOutput } from "@/lib/api.gen";
 import { bandLabel, toBand } from "@/lib/grid";
@@ -19,7 +22,8 @@ export default function RegionsScreen() {
   const c = useThemeColors();
   const insets = useScreenInsets();
   const { area } = useSaved();
-  const ranking = useGridData("regions", () => listGridRegions());
+  const ranking = useGridData("regions", () => listGridRegions(), hasRegions);
+  const nowMs = useNow("minute").getTime();
   const regions = ranking.data?.regions ?? [];
   const worst = Math.max(150, ...regions.map((r) => r.intensity));
 
@@ -35,11 +39,16 @@ export default function RegionsScreen() {
         <View className="px-margin pb-inset">
           <Text className="font-display text-[34px] leading-[41px]">Regions</Text>
           <Text className="text-[15px] text-muted-foreground">Great Britain right now, cleanest first</Text>
+          {ranking.stale ? (
+            <View className="-mx-margin">
+              <SavedNotice kind={ranking.failure} savedAt={ranking.savedAt} nowMs={nowMs} onRetry={ranking.retry} retrying={ranking.retrying} />
+            </View>
+          ) : null}
         </View>
       }
       ListEmptyComponent={
         ranking.failed ? (
-          <LoadFailed what="the regions" onRetry={ranking.retry} />
+          <LoadFailed what="the regions" kind={ranking.failure} onRetry={ranking.retry} retrying={ranking.retrying} />
         ) : (
           <View className="gap-item px-margin">
             {Array.from({ length: 8 }, (_, i) => (

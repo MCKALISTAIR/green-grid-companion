@@ -5,11 +5,13 @@ import { Pressable, RefreshControl, ScrollView, Text as RNText, View } from "rea
 
 import { LoadFailed } from "@/components/grid/LoadFailed";
 import { Mix, MixSkeleton } from "@/components/grid/Mix";
+import { SavedNotice } from "@/components/grid/SavedNotice";
 import { Tape, TapeSkeleton } from "@/components/grid/Tape";
 import { Text } from "@/components/ui/Text";
 import { useNow } from "@/components/native";
 import { getGridForecast, getGridNow } from "@/lib/api.gen";
 import { APPLIANCES, bandAdvice, bandLabel, bestWindow, clock, dayWord, durationLabel, toBand, upcoming } from "@/lib/grid";
+import { hasReading, hasSlots, SAVED_COPY } from "@/lib/gridStatus";
 import { readable } from "@/lib/layout";
 import { useSaved } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
@@ -24,8 +26,8 @@ export default function NowScreen() {
   const { area, appliance } = useSaved();
   const nowMs = useNow("minute").getTime();
 
-  const now = useGridData(`now.${area.regionId}`, () => getGridNow({ regionId: area.regionId }));
-  const forecast = useGridData(`forecast.${area.regionId}`, () => getGridForecast({ regionId: area.regionId }));
+  const now = useGridData(`now.${area.regionId}`, () => getGridNow({ regionId: area.regionId }), hasReading);
+  const forecast = useGridData(`forecast.${area.regionId}`, () => getGridForecast({ regionId: area.regionId }), hasSlots);
 
   const reading = now.data;
   const band = reading ? toBand(reading.band) : null;
@@ -34,6 +36,12 @@ export default function NowScreen() {
   const day = slots.slice(0, 48);
   const chosen = APPLIANCES.find((a) => a.id === appliance) ?? APPLIANCES[0];
   const cleanest = bestWindow(slots, chosen.halfHours);
+  // Nothing saved and the reading failed: one calm card, not a card per section.
+  const unavailable = !reading && now.failed;
+  const retryAll = () => {
+    void now.retry();
+    if (forecast.failed) void forecast.retry();
+  };
 
   return (
     <View className="flex-1 bg-background">
@@ -80,8 +88,7 @@ export default function NowScreen() {
                   {bandAdvice(band)}
                 </RNText>
                 <RNText style={{ fontFamily: fonts.medium, fontSize: 13, color: onBand.soft, marginTop: space.item }}>
-                  {now.failed ? "Couldn't refresh. Showing the last reading, " : "Reading for "}
-                  {clock(reading.from)} to {clock(reading.to)}
+                  {now.stale ? SAVED_COPY.hero(reading.from, reading.to) : `Reading for ${clock(reading.from)} to ${clock(reading.to)}`}
                 </RNText>
               </View>
             ) : now.failed ? null : (
@@ -95,9 +102,20 @@ export default function NowScreen() {
         </View>
 
         <View style={readable}>
-          {!reading && now.failed ? <LoadFailed what="the grid reading" onRetry={now.retry} /> : null}
+          {reading && now.stale ? (
+            <SavedNotice
+              kind={now.failure}
+              savedAt={now.savedAt ?? Date.parse(reading.from)}
+              nowMs={nowMs}
+              onRetry={retryAll}
+              retrying={now.retrying}
+            />
+          ) : null}
+          {unavailable ? <LoadFailed what="the grid reading" kind={now.failure} onRetry={retryAll} retrying={now.retrying} /> : null}
 
-          <Text className="px-margin pb-item pt-group font-bold text-[22px]">Next 24 hours</Text>
+          {unavailable && day.length === 0 ? null : (
+            <Text className="px-margin pb-item pt-group font-bold text-[22px]">Next 24 hours</Text>
+          )}
           {day.length > 0 ? (
             <Tape
               slots={day}
@@ -105,8 +123,8 @@ export default function NowScreen() {
                 cleanest ? `Forecast for the next 24 hours. Cleanest from ${clock(cleanest.start)}.` : "Forecast for the next 24 hours."
               }
             />
-          ) : forecast.failed ? (
-            <LoadFailed what="the forecast" onRetry={forecast.retry} />
+          ) : unavailable ? null : forecast.failed ? (
+            <LoadFailed what="the forecast" kind={forecast.failure} onRetry={forecast.retry} retrying={forecast.retrying} />
           ) : (
             <TapeSkeleton />
           )}
@@ -129,8 +147,12 @@ export default function NowScreen() {
             </Pressable>
           ) : null}
 
-          <Text className="px-margin pb-stack pt-group font-bold text-[22px]">Where the power comes from</Text>
-          {reading ? <Mix mix={reading.mix} /> : now.failed ? null : <MixSkeleton />}
+          {unavailable ? null : (
+            <>
+              <Text className="px-margin pb-stack pt-group font-bold text-[22px]">Where the power comes from</Text>
+              {reading ? <Mix mix={reading.mix} /> : <MixSkeleton />}
+            </>
+          )}
         </View>
       </ScrollView>
     </View>

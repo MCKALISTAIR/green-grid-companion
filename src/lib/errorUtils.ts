@@ -214,8 +214,12 @@ export function getErrorInfo(error: unknown): ErrorInfo {
     };
   }
 
-  // API/server errors
-  if (/\b5\d\d\b/.test(lowerMessage) || lowerMessage.includes('server error')) {
+  // API/server errors, and NESO answering 200 with nothing in it (`{}`)
+  if (
+    /\b5\d\d\b/.test(lowerMessage) ||
+    lowerMessage.includes('server error') ||
+    (error instanceof Error && error.name === 'NesoEmptyResponseError')
+  ) {
     return {
       title: "The data service isn't answering",
       description: "NESO's carbon intensity service is having a problem. It's not you.",

@@ -3,6 +3,8 @@ import { Platform, RefreshControl, ScrollView, Text as RNText, View } from "reac
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LoadFailed } from "@/components/grid/LoadFailed";
+import { SavedNotice } from "@/components/grid/SavedNotice";
+import { hasReading, hasSlots } from "@/lib/gridStatus";
 import { Mix, MixSkeleton } from "@/components/grid/Mix";
 import { Tape, TapeSkeleton } from "@/components/grid/Tape";
 import { Button } from "@/components/ui/Button";
@@ -27,13 +29,18 @@ export default function RegionScreen() {
   const { area } = useSaved();
   const nowMs = useNow("minute").getTime();
 
-  const now = useGridData(`now.${regionId}`, () => getGridNow({ regionId }));
-  const forecast = useGridData(`forecast.${regionId}`, () => getGridForecast({ regionId }));
+  const now = useGridData(`now.${regionId}`, () => getGridNow({ regionId }), hasReading);
+  const forecast = useGridData(`forecast.${regionId}`, () => getGridForecast({ regionId }), hasSlots);
   const reading = now.data;
   const band = reading ? toBand(reading.band) : null;
   const day = forecast.data ? upcoming(forecast.data.slots, nowMs).slice(0, 48) : [];
   const name = reading?.regionName ?? params.name ?? "Region";
   const mine = area.regionId === regionId;
+  const unavailable = !reading && now.failed;
+  const retryAll = () => {
+    void now.retry();
+    if (forecast.failed) void forecast.retry();
+  };
 
   return (
     <>
@@ -76,8 +83,8 @@ export default function RegionScreen() {
                 <Text className="font-bold text-[22px]">{bandLabel(band)}</Text>
               </View>
             </View>
-          ) : now.failed ? (
-            <LoadFailed what="this region's reading" onRetry={now.retry} />
+          ) : unavailable ? (
+            <LoadFailed what="this region's reading" kind={now.failure} onRetry={retryAll} retrying={now.retrying} />
           ) : (
             <View className="gap-item px-margin">
               <View className="h-[96px] w-[170px] rounded-card bg-muted" />
@@ -85,17 +92,35 @@ export default function RegionScreen() {
             </View>
           )}
 
-          <Text className="px-margin pb-item pt-group font-bold text-[22px]">Next 24 hours</Text>
-          {day.length > 0 ? (
-            <Tape slots={day} accessibilityLabel={`Forecast for ${name} over the next 24 hours.`} />
-          ) : forecast.failed ? (
-            <LoadFailed what="the forecast" onRetry={forecast.retry} />
-          ) : (
-            <TapeSkeleton />
+          {reading && now.stale ? (
+            <SavedNotice
+              kind={now.failure}
+              savedAt={now.savedAt ?? Date.parse(reading.from)}
+              nowMs={nowMs}
+              onRetry={retryAll}
+              retrying={now.retrying}
+            />
+          ) : null}
+
+          {unavailable && day.length === 0 ? null : (
+            <>
+              <Text className="px-margin pb-item pt-group font-bold text-[22px]">Next 24 hours</Text>
+              {day.length > 0 ? (
+                <Tape slots={day} accessibilityLabel={`Forecast for ${name} over the next 24 hours.`} />
+              ) : forecast.failed ? (
+                <LoadFailed what="the forecast" kind={forecast.failure} onRetry={forecast.retry} retrying={forecast.retrying} />
+              ) : (
+                <TapeSkeleton />
+              )}
+            </>
           )}
 
-          <Text className="px-margin pb-stack pt-group font-bold text-[22px]">Where the power comes from</Text>
-          {reading ? <Mix mix={reading.mix} /> : now.failed ? null : <MixSkeleton />}
+          {unavailable ? null : (
+            <>
+              <Text className="px-margin pb-stack pt-group font-bold text-[22px]">Where the power comes from</Text>
+              {reading ? <Mix mix={reading.mix} /> : <MixSkeleton />}
+            </>
+          )}
 
           <View className="px-margin pt-group">
             {mine ? (
