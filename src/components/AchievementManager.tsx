@@ -6,7 +6,7 @@ import { isSameDay, subDays } from 'date-fns';
 
 export function AchievementManager() {
   const { unlock, progress } = useAchievements();
-  const { intensity, isLoading, isError } = useCarbonData(''); // National data
+  const { intensity, isLoading, isError, gbEstimate } = useCarbonData(''); // National data
 
   useEffect(() => {
     const checkAchievements = () => {
@@ -28,8 +28,8 @@ export function AchievementManager() {
         appStorage.setItem(lastVisitKey, now.toISOString());
       }
 
-      // 3. Clean Streak
-      if (!isLoading && !isError && intensity !== undefined && intensity < 50) {
+      // 3. Clean Streak. NESO readings only: a GB estimate from Elexon never counts.
+      if (!isLoading && !isError && !gbEstimate && intensity !== undefined && intensity < 50) {
         const streakKey = 'gridgreen-clean-streak-last';
         const lastStreakDate = appStorage.getItem(streakKey);
 
@@ -65,7 +65,7 @@ export function AchievementManager() {
 
     const timeout = setTimeout(checkAchievements, 2000); // Wait for data load
     return () => clearTimeout(timeout);
-  }, [unlock, progress, intensity, isLoading, isError]);
+  }, [unlock, progress, intensity, isLoading, isError, gbEstimate]);
 
   return null; // Invisible component
 }

@@ -1,4 +1,10 @@
-import { REGIONAL_FALLBACK_LABEL } from '@/lib/regionalFallback';
+import { GB_ESTIMATE_LABEL, REGIONAL_FALLBACK_LABEL } from '@/lib/regionalFallback';
+import {
+  fetchGbEstimate,
+  GB_ESTIMATE_QUERY_KEY,
+  isFreshGbEstimate,
+  type GbEstimate,
+} from '@/lib/elexonFallback';
 import { bandFor } from '@/lib/nesoBand';
 import { useQuery, useIsRestoring } from '@tanstack/react-query';
 import { useEffect, useRef, useCallback, useState } from 'react';
@@ -12,6 +18,7 @@ import {
   getAllRegions,
   pickLiveIntensity,
   isActualIntensity,
+  isNesoRequestFailure,
   RegionalData,
   RegionListItem,
   ForecastData,
@@ -255,6 +262,29 @@ export function useCarbonData(postcode: string) {
     // No refetchInterval - we use smart setTimeout instead
   });
 
+  // NESO down (5xx, timeout, network error or empty {}) and nothing on screen
+  // covers this half hour: work out a GB-wide estimate from Elexon grid data.
+  // It is shown to everyone, labelled, and never saved as a "last known" figure.
+  const nowMs = Date.now();
+  const coversNow = (slot: { to?: string; intensity?: IntensityData['intensity'] } | undefined) =>
+    !!slot && pickLiveIntensity(slot.intensity) !== null && Date.parse(slot.to ?? '') > nowMs;
+  const nesoDown = [nationalQuery, regionalListQuery, regionalDataQuery].some(
+    (q) => q.isError && isNesoRequestFailure(q.error),
+  );
+  const wantEstimate =
+    nesoDown && !coversNow(regionalDataQuery.data?.data?.[0]) && !coversNow(nationalQuery.data);
+  const estimateQuery = useQuery<GbEstimate>({
+    queryKey: GB_ESTIMATE_QUERY_KEY,
+    queryFn: ({ signal }) => fetchGbEstimate(signal),
+    enabled: wantEstimate,
+    staleTime: 1000 * 60 * 5,
+    gcTime: 1000 * 60 * 30,
+    refetchInterval: wantEstimate ? 1000 * 60 * 5 : false,
+    retry: 1,
+  });
+  const gbEstimate =
+    wantEstimate && isFreshGbEstimate(estimateQuery.data, nowMs) ? estimateQuery.data : undefined;
+
   // Stable refetch — use refs to avoid re-creating this on every render
   const nationalRefetch = nationalQuery.refetch;
   const regionalListRefetch = regionalListQuery.refetch;
@@ -292,13 +322,16 @@ export function useCarbonData(postcode: string) {
   const nationalLive = pickLiveIntensity(nationalQuery.data?.intensity);
   // BH-29: when the region loaded but has no figure, we fall back to the GB
   // number. Then the label, index and mix must be GB too, never the region's.
-  const usingNationalFallback = !!regionalData && regionalLive === null && nationalLive !== null;
-  const liveIntensity = regionalLive ?? nationalLive;
+  const usingNationalFallback =
+    !gbEstimate && !!regionalData && regionalLive === null && nationalLive !== null;
+  const liveIntensity = gbEstimate ? gbEstimate.intensity : (regionalLive ?? nationalLive);
   const hasReading = liveIntensity !== null;
   // Whether the figure on screen is NESO's published actual (else the forecast).
-  const isActualReading = isActualIntensity(
-    regionalLive !== null ? regionalData?.intensity : nationalQuery.data?.intensity,
-  );
+  const isActualReading =
+    !gbEstimate &&
+    isActualIntensity(
+      regionalLive !== null ? regionalData?.intensity : nationalQuery.data?.intensity,
+    );
   const intensity = hasReading ? liveIntensity : 0;
   // The label band comes from the grams on screen (NESO 2026 bands), so it
   // always matches the number and the scene. NESO's own index is only used
@@ -318,16 +351,21 @@ export function useCarbonData(postcode: string) {
 
   // Use the name from the found region metadata (from list) or fallback
   // If regional data failed to load, explicit fallback to "National"
-  const region = usingNationalFallback
-    ? REGIONAL_FALLBACK_LABEL
-    : (regionalDataQuery.data?.shortname ??
-      postcodeQuery.data?.shortname ??
-      foundRegion?.shortname ??
-      (nationalQuery.data ? 'National' : ''));
+  const region = gbEstimate
+    ? GB_ESTIMATE_LABEL
+    : usingNationalFallback
+      ? REGIONAL_FALLBACK_LABEL
+      : (regionalDataQuery.data?.shortname ??
+        postcodeQuery.data?.shortname ??
+        foundRegion?.shortname ??
+        (nationalQuery.data ? 'National' : ''));
 
   // Generation mix from regional or national
-  const generationMix =
-    (usingNationalFallback ? undefined : regionalData?.generationmix) ?? generationQuery.data ?? [];
+  const generationMix = gbEstimate
+    ? gbEstimate.generationmix
+    : ((usingNationalFallback ? undefined : regionalData?.generationmix) ??
+      generationQuery.data ??
+      []);
 
   // Determine if this is an initial load (no data yet) vs background refetch
   const isInitialLoad = postcode
@@ -352,6 +390,7 @@ export function useCarbonData(postcode: string) {
       postcodeQuery.isFetching ||
       regionalDataQuery.isLoading ||
       regionalDataQuery.isFetching ||
+      (wantEstimate && estimateQuery.isFetching) ||
       (!!regionId && !regionalDataQuery.data && !regionalDataQuery.isError));
   const isLoading = isRestoring || isInitialLoad || awaitingReading;
 
@@ -385,7 +424,19 @@ export function useCarbonData(postcode: string) {
     fallbackRegionName: usingNationalFallback ? regionalDataQuery.data?.shortname : undefined,
     regionId, // Export regionId for use in other hooks/pages
     // Half-hour period start from the API reading (for staleness / next update).
-    lastUpdated: regionalData?.from || nationalQuery.data?.from,
+    lastUpdated: gbEstimate ? gbEstimate.asOf : regionalData?.from || nationalQuery.data?.from,
+
+    /**
+     * Set while NESO is down and the figure is GridSense's GB-wide estimate from
+     * Elexon grid data (never a regional or NESO figure). `regional`: the user
+     * picked a region, so the UI must say this is not their region's figure.
+     */
+    gbEstimate: gbEstimate
+      ? {
+          asOf: gbEstimate.asOf,
+          regional: !!postcode && postcode !== 'GB' && !offGrid,
+        }
+      : null,
 
     // When the client last successfully fetched grid data (updates on Force Refresh
     // even if the half-hour reading itself has not changed yet).
@@ -432,7 +483,8 @@ export function useCarbonData(postcode: string) {
         : nationalQuery.error,
 
     // Next expected update from API data (valid until)
-    nextUpdate: regionalData?.to || nationalQuery.data?.to,
+    // A GB estimate: NESO is tried again at the next half hour.
+    nextUpdate: gbEstimate ? gbEstimate.to : regionalData?.to || nationalQuery.data?.to,
 
     // Refetch
     refetch,

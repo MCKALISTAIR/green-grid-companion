@@ -3,6 +3,8 @@ import { expect, test } from "bun:test";
 import {
   CONNECTION_COPY,
   decodeSaved,
+  ESTIMATE_COPY,
+  isGbEstimate,
   encodeSaved,
   failureKind,
   hasReading,
@@ -75,4 +77,26 @@ test("an empty forecast, region list or reading is never usable, so it never rep
   expect(hasRegions({ regions: [1] })).toBe(true);
   expect(hasReading({} as { intensity: unknown; from: unknown })).toBe(false);
   expect(hasReading({ intensity: 120, from: "2026-12-20T14:00:00Z" })).toBe(true);
+});
+
+// NESO down: the server may send a GB-wide Elexon estimate. It is labelled and never saved.
+test("isGbEstimate spots the estimate flag and nothing else", () => {
+  expect(isGbEstimate({ intensity: 196, from: "2026-12-20T19:30:00Z", estimate: { source: "elexon", asOf: "2026-12-20T19:35:00Z" } })).toBe(true);
+  expect(isGbEstimate({ intensity: 120, from: "2026-12-20T19:30:00Z" })).toBe(false);
+  expect(isGbEstimate(undefined)).toBe(false);
+  expect(isGbEstimate({ estimate: {} })).toBe(false);
+});
+
+test("estimate copy: GB-wide, timed, regional disclaimer, BMRS credit, no UK and no em dashes", () => {
+  const asOf = new Date(2026, 11, 20, 19, 35).toISOString();
+  expect(ESTIMATE_COPY.badge).toBe("GB estimate");
+  expect(ESTIMATE_COPY.body(asOf, false)).toBe("This is a GB-wide estimate from Elexon grid data as of 19:35.");
+  expect(ESTIMATE_COPY.body(asOf, true)).toBe("This is a GB-wide estimate from Elexon grid data as of 19:35, not your region's figure.");
+  expect(ESTIMATE_COPY.hero(asOf)).toBe("GB estimate as of 19:35");
+  expect(ESTIMATE_COPY.attribution(2026)).toBe(
+    "Contains BMRS data © Elexon Limited copyright and database right 2026. Supported by National Energy SO Open Data.",
+  );
+  const all = [ESTIMATE_COPY.title, ESTIMATE_COPY.action, ESTIMATE_COPY.body(asOf, true), ESTIMATE_COPY.attribution(2026)].join(" ");
+  expect(all).not.toMatch(/\bUK\b/);
+  expect(all).not.toContain("\u2014");
 });

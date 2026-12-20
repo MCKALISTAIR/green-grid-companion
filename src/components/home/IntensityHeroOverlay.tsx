@@ -31,7 +31,7 @@ import { CompactDataAttribution } from '@/components/attribution/DataAttribution
 import { getHeroTextTone, isReadingFresh, shouldCelebrateZeroCarbon } from '@/lib/sceneUtils';
 import { useWeatherData } from '@/hooks/useWeatherData';
 import { ZeroCarbonBadge } from '@/components/scene/NetZeroCelebration';
-import { heroErrorTitle } from '@/lib/voice/errorStatesCopy';
+import { GB_ESTIMATE_COPY, heroErrorTitle } from '@/lib/voice/errorStatesCopy';
 
 interface IntensityHeroOverlayProps {
   postcode: string;
@@ -40,6 +40,8 @@ interface IntensityHeroOverlayProps {
   /** BH-29: GB figure standing in for a missing regional one. */
   usingNationalFallback?: boolean | undefined;
   fallbackRegionName?: string | undefined;
+  /** NESO is down and the figure is the GB-wide Elexon estimate: info dot text. */
+  gbEstimateMessage?: string | undefined;
   intensity: number;
   previousIntensity: number | null | undefined;
   index: string;
@@ -76,6 +78,7 @@ export function IntensityHeroOverlay({
   region,
   usingNationalFallback = false,
   fallbackRegionName,
+  gbEstimateMessage,
   intensity,
   previousIntensity,
   index,
@@ -108,7 +111,16 @@ export function IntensityHeroOverlay({
     pillSlotRef,
     measureRef,
     compact: compactBadge,
-  } = useHeroTopRowFit(showTrophyChip, [region, isLoading, usingNationalFallback]);
+  } = useHeroTopRowFit(showTrophyChip, [
+    region,
+    isLoading,
+    usingNationalFallback,
+    gbEstimateMessage,
+  ]);
+  // BH-29 GB average or the GB estimate: keep the pill whole and explain it with an info dot.
+  const infoDotMessage =
+    gbEstimateMessage ??
+    (usingNationalFallback ? regionalFallbackMessage(fallbackRegionName) : undefined);
   const { sceneRef, textRef, cloudTopPx, birdBand } = useHeroCloudTop();
   const { timeOfDay } = useTimeOfDay();
   const { weather, weatherKnown } = useWeatherData();
@@ -262,7 +274,7 @@ export function IntensityHeroOverlay({
                 title={region || undefined}
               >
                 <MapPin className="w-3.5 h-3.5 shrink-0" />
-                <span className={usingNationalFallback ? 'whitespace-nowrap' : 'truncate'}>
+                <span className={infoDotMessage ? 'whitespace-nowrap' : 'truncate'}>
                   {showLoading ? 'Loading...' : region || 'Select location'}
                 </span>
                 {showFetchSpinner ? (
@@ -273,9 +285,7 @@ export function IntensityHeroOverlay({
               </button>
             }
           />
-          {usingNationalFallback && !isLoading && (
-            <FallbackInfoDot message={regionalFallbackMessage(fallbackRegionName)} />
-          )}
+          {infoDotMessage && !isLoading && <FallbackInfoDot message={infoDotMessage} />}
         </div>
 
         {showTrophyChip && (
@@ -395,7 +405,7 @@ export function IntensityHeroOverlay({
                     <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span
                       className={
-                        usingNationalFallback && !showTrophyChip ? 'whitespace-nowrap' : 'truncate'
+                        infoDotMessage && !showTrophyChip ? 'whitespace-nowrap' : 'truncate'
                       }
                     >
                       {showLoading ? 'Loading…' : region || 'Select location'}
@@ -408,9 +418,7 @@ export function IntensityHeroOverlay({
                   </Button>
                 }
               />
-              {usingNationalFallback && !isLoading && (
-                <FallbackInfoDot message={regionalFallbackMessage(fallbackRegionName)} />
-              )}
+              {infoDotMessage && !isLoading && <FallbackInfoDot message={infoDotMessage} />}
             </div>
 
             {/* Offline / back-online pill portals in here (OfflineIndicator). */}
@@ -535,13 +543,18 @@ export function IntensityHeroOverlay({
                           </p>
                         )}
                         <p className="text-muted-foreground">
-                          {isRegionalReading
-                            ? "This is NESO's forecast for your region for this half hour."
-                            : isActualReading
-                              ? "This is NESO's figure for Great Britain for this half hour."
-                              : "This is NESO's forecast for Great Britain for this half hour."}{' '}
+                          {gbEstimateMessage
+                            ? GB_ESTIMATE_COPY.popover
+                            : isRegionalReading
+                              ? "This is NESO's forecast for your region for this half hour."
+                              : isActualReading
+                                ? "This is NESO's figure for Great Britain for this half hour."
+                                : "This is NESO's forecast for Great Britain for this half hour."}{' '}
                           It updates every{' '}
-                          <span className="font-semibold text-foreground">30 minutes</span>.
+                          <span className="font-semibold text-foreground">
+                            {gbEstimateMessage ? '5 minutes' : '30 minutes'}
+                          </span>
+                          .
                         </p>
                         <CompactDataAttribution />
                       </PopoverContent>

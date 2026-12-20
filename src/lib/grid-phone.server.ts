@@ -11,7 +11,10 @@ import {
   pickLiveIntensity,
   type GenerationMix,
 } from '@/lib/carbonApi';
+import type { z } from 'zod/v4';
 import { apiError } from '@/lib/api-route';
+import type { GridNow } from '@/lib/api-schemas/grid';
+import { fetchGbEstimate, type GbEstimate } from '@/lib/elexonFallback';
 import { isNorthernIrelandPostcode, isValidPostcode } from '@/lib/postcode';
 
 export const NATIONAL_REGION_ID = 0;
@@ -57,7 +60,43 @@ export async function regionIdForPostcode(postcode: string): Promise<number> {
   return region.regionid;
 }
 
-export async function gridNow(regionId: number) {
+/**
+ * The reading for a region. With `allowEstimate` (builds that can label it),
+ * a NESO failure falls back to GridSense's GB-wide estimate from Elexon grid
+ * data: always named Great Britain and flagged `estimate`, never presented as
+ * the region's own figure. If Elexon fails too, NESO's error stands.
+ */
+export async function gridNow(
+  regionId: number,
+  { allowEstimate = false } = {},
+): Promise<z.infer<typeof GridNow>> {
+  try {
+    return await nesoGridNow(regionId);
+  } catch (nesoError) {
+    if (!allowEstimate) throw nesoError;
+    try {
+      return gbEstimateReading(await fetchGbEstimate());
+    } catch (error) {
+      console.error('Elexon GB estimate failed', error);
+      throw nesoError;
+    }
+  }
+}
+
+function gbEstimateReading(estimate: GbEstimate) {
+  return {
+    regionId: NATIONAL_REGION_ID,
+    regionName: NATIONAL_NAME,
+    from: iso(estimate.from),
+    to: iso(estimate.to),
+    intensity: estimate.intensity,
+    band: band(estimate.index),
+    mix: mixOf(estimate.generationmix),
+    estimate: { source: estimate.source, asOf: iso(estimate.asOf) },
+  };
+}
+
+async function nesoGridNow(regionId: number) {
   if (regionId === NATIONAL_REGION_ID) {
     // The mix is a detail: if only /generation fails, still send the reading.
     const [slot, mix] = await upstream(() =>

@@ -1,5 +1,6 @@
 // Readings open at once from the last known value, then refresh: on mount, on pull, and on return after two minutes.
 // A failed or empty refresh never replaces saved figures; the screen says they're saved and from when.
+// Figures `keep` rejects (the GB estimate while NESO is down) are shown but never saved over good ones.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -7,6 +8,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { decodeSaved, encodeSaved, failureKind, type FailureKind } from "./gridStatus";
 
 const memory = new Map<string, { data: unknown; at: number | undefined; checked: number }>();
+/** When a not-kept answer (an estimate) last arrived, for the return-refresh check. */
+const shownChecked = new Map<string, number>();
 const STALE_MS = 2 * 60 * 1000;
 
 interface State<T> {
@@ -19,6 +22,8 @@ interface State<T> {
   refreshing: boolean;
   /** A Retry tap is in flight. */
   retrying: boolean;
+  /** `data` is on screen only: `keep` rejected it, so it was not saved. */
+  unsaved: boolean;
 }
 
 class EmptyGridData extends Error {
@@ -26,18 +31,27 @@ class EmptyGridData extends Error {
   readonly status = 502;
 }
 
-export function useGridData<T>(key: string, load: () => Promise<T>, usable?: (data: T) => boolean) {
+export function useGridData<T>(
+  key: string,
+  load: () => Promise<T>,
+  usable?: (data: T) => boolean,
+  keep?: (data: T) => boolean,
+) {
   const initial = (k: string): State<T> => {
     const m = memory.get(k);
-    return { data: m?.data as T | undefined, savedAt: m?.at, failed: false, failure: null, refreshing: false, retrying: false };
+    return { data: m?.data as T | undefined, savedAt: m?.at, failed: false, failure: null, refreshing: false, retrying: false, unsaved: false };
   };
   const [state, setState] = useState<State<T>>(() => initial(key));
   const loadRef = useRef(load);
   const usableRef = useRef(usable);
+  const keepRef = useRef(keep);
   const keyRef = useRef(key);
+  /** The last saved figures read from the phone, to put back if an unsaved answer's refresh fails. */
+  const storedRef = useRef<{ key: string; data: T; at: number | undefined } | undefined>(undefined);
   useEffect(() => {
     loadRef.current = load;
     usableRef.current = usable;
+    keepRef.current = keep;
     keyRef.current = key;
   });
 
@@ -49,14 +63,28 @@ export function useGridData<T>(key: string, load: () => Promise<T>, usable?: (da
         const data = await loadRef.current();
         if (usableRef.current && !usableRef.current(data)) throw new EmptyGridData("No usable grid data");
         const at = Date.now();
+        if (keepRef.current && !keepRef.current(data)) {
+          shownChecked.set(key, at);
+          if (keyRef.current === key) {
+            setState({ data, savedAt: at, failed: false, failure: null, refreshing: false, retrying: false, unsaved: true });
+          }
+          return;
+        }
         memory.set(key, { data, at, checked: at });
         AsyncStorage.setItem(`gridsense.cache.${key}`, encodeSaved(data, at)).catch(() => {});
-        if (keyRef.current === key) setState({ data, savedAt: at, failed: false, failure: null, refreshing: false, retrying: false });
+        if (keyRef.current === key) {
+          setState({ data, savedAt: at, failed: false, failure: null, refreshing: false, retrying: false, unsaved: false });
+        }
       } catch (error) {
         const last = memory.get(key);
         if (last) last.checked = Date.now();
         if (keyRef.current === key) {
-          setState((s) => ({ ...s, failed: true, failure: failureKind(error), refreshing: false, retrying: false }));
+          const failed = { failed: true, failure: failureKind(error), refreshing: false, retrying: false };
+          // An unsaved estimate is not "saved figures": put the real saved ones back (or none).
+          const stored = last ?? (storedRef.current?.key === key ? storedRef.current : undefined);
+          setState((s) =>
+            s.unsaved ? { ...failed, data: stored?.data as T | undefined, savedAt: stored?.at, unsaved: false } : { ...s, ...failed },
+          );
         }
       }
     },
@@ -72,6 +100,7 @@ export function useGridData<T>(key: string, load: () => Promise<T>, usable?: (da
           const saved = decodeSaved<T>(raw);
           if (!live || !saved) return;
           if (usableRef.current && !usableRef.current(saved.data)) return;
+          storedRef.current = { key, data: saved.data, at: saved.at };
           setState((s) => (s.data === undefined ? { ...s, data: saved.data, savedAt: saved.at } : s));
         })
         .catch(() => {});
@@ -86,8 +115,8 @@ export function useGridData<T>(key: string, load: () => Promise<T>, usable?: (da
 
   useFocusEffect(
     useCallback(() => {
-      const last = memory.get(key);
-      if (last && Date.now() - last.checked > STALE_MS) void run("auto");
+      const checked = Math.max(memory.get(key)?.checked ?? -Infinity, shownChecked.get(key) ?? -Infinity);
+      if (Number.isFinite(checked) && Date.now() - checked > STALE_MS) void run("auto");
     }, [key, run]),
   );
 

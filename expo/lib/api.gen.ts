@@ -62,6 +62,7 @@ export function getGridForecast(input: GetGridForecastInput): Promise<GetGridFor
 export interface GetGridNowInput {
   regionId?: number;
   postcode?: string;
+  estimate?: boolean;
 }
 export interface GetGridNowOutput {
   regionId: number;
@@ -74,6 +75,10 @@ export interface GetGridNowOutput {
     fuel: string;
     percent: number;
   }[];
+  estimate?: {
+    source: string;
+    asOf: string;
+  };
 }
 export function getGridNow(input: GetGridNowInput = {}): Promise<GetGridNowOutput> {
   return api.get<GetGridNowOutput>(`/api/public/grid-now` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"band":{"enum":["very low","low","moderate","high","very high"]}}}) as GetGridNowOutput);

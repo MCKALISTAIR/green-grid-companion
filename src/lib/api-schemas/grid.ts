@@ -13,6 +13,17 @@ export const GridNow = z.object({
   intensity: z.number(),
   band: IntensityBand,
   mix: z.array(FuelShare),
+  /**
+   * Only when the request asked for it and NESO is down: the reading is
+   * GridSense's GB-wide estimate from Elexon grid data, never a regional figure.
+   */
+  estimate: z
+    .object({
+      source: z.string(),
+      /** Start of the 5-minute Elexon interval the estimate describes. */
+      asOf: z.iso.datetime({ offset: true }),
+    })
+    .optional(),
 });
 
 export const ForecastSlot = z.object({

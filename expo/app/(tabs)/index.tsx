@@ -3,6 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import { SymbolView } from "expo-symbols";
 import { Pressable, RefreshControl, ScrollView, Text as RNText, View } from "react-native";
 
+import { GbEstimateNotice } from "@/components/grid/GbEstimateNotice";
 import { LoadFailed } from "@/components/grid/LoadFailed";
 import { Mix, MixSkeleton } from "@/components/grid/Mix";
 import { SavedNotice } from "@/components/grid/SavedNotice";
@@ -11,7 +12,7 @@ import { Text } from "@/components/ui/Text";
 import { useNow } from "@/components/native";
 import { getGridForecast, getGridNow } from "@/lib/api.gen";
 import { APPLIANCES, bandAdvice, bandLabel, bestWindow, clock, dayWord, durationLabel, toBand, upcoming } from "@/lib/grid";
-import { hasReading, hasSlots, SAVED_COPY } from "@/lib/gridStatus";
+import { ESTIMATE_COPY, hasReading, hasSlots, isGbEstimate, SAVED_COPY } from "@/lib/gridStatus";
 import { readable } from "@/lib/layout";
 import { useSaved } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
@@ -26,10 +27,17 @@ export default function NowScreen() {
   const { area, appliance } = useSaved();
   const nowMs = useNow("minute").getTime();
 
-  const now = useGridData(`now.${area.regionId}`, () => getGridNow({ regionId: area.regionId }), hasReading);
+  // While NESO is down the server may answer with a GB-wide Elexon estimate: shown, labelled, never saved.
+  const now = useGridData(
+    `now.${area.regionId}`,
+    () => getGridNow({ regionId: area.regionId, estimate: true }),
+    hasReading,
+    (r) => !isGbEstimate(r),
+  );
   const forecast = useGridData(`forecast.${area.regionId}`, () => getGridForecast({ regionId: area.regionId }), hasSlots);
 
   const reading = now.data;
+  const estimate = reading && isGbEstimate(reading) ? reading.estimate : null;
   const band = reading ? toBand(reading.band) : null;
   const ground = band ? bandColors[band].deep : c.muted;
   const slots = forecast.data ? upcoming(forecast.data.slots, nowMs) : [];
@@ -88,7 +96,11 @@ export default function NowScreen() {
                   {bandAdvice(band)}
                 </RNText>
                 <RNText style={{ fontFamily: fonts.medium, fontSize: 13, color: onBand.soft, marginTop: space.item }}>
-                  {now.stale ? SAVED_COPY.hero(reading.from, reading.to) : `Reading for ${clock(reading.from)} to ${clock(reading.to)}`}
+                  {estimate
+                    ? ESTIMATE_COPY.hero(estimate.asOf)
+                    : now.stale
+                      ? SAVED_COPY.hero(reading.from, reading.to)
+                      : `Reading for ${clock(reading.from)} to ${clock(reading.to)}`}
                 </RNText>
               </View>
             ) : now.failed ? null : (
@@ -102,6 +114,9 @@ export default function NowScreen() {
         </View>
 
         <View style={readable}>
+          {estimate ? (
+            <GbEstimateNotice asOf={estimate.asOf} regional={area.regionId !== 0} onRetry={retryAll} retrying={now.retrying} />
+          ) : null}
           {reading && now.stale ? (
             <SavedNotice
               kind={now.failure}

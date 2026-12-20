@@ -35,6 +35,7 @@ import { LocationProvider } from '@/contexts/LocationContext';
 import { RouteMetadata } from '@/components/RouteMetadata';
 import { RESUME_REFETCH_KEYS } from '@/lib/resumeRefetch';
 import { QUERY_CACHE_BUSTER } from '@/lib/version';
+import { shouldPersistQuery } from '@/lib/elexonFallback';
 import { markCarbonDataRefreshed } from '@/hooks/usePeriodicRefresh';
 import { reportLovableError } from '@/lib/lovable-error-reporting';
 // ported from main.tsx: browser start-up (monitoring, sign-in return, storage hydration).
@@ -47,7 +48,8 @@ const SHARE_IMAGE = 'https://getgridsense.com/og-image.png';
 const SHARE_IMAGE_ALT = 'GridSense: know when your electricity is cleanest, and plan around it.';
 
 // Prevent stale Service Worker caches from breaking the dev preview (ported from index.html).
-const DEV_PREVIEW_SW_CLEANUP = "// Prevent stale Service Worker caches from breaking the dev preview.\n// Some browsers can keep an old SW controlling the page, serving outdated\n// JS chunks which leads to React hook crashes and even \"HTTP ERROR 412\".\n// NOTE: Skip this in Capacitor native apps (they run on capacitor:// or ionic:// schemes)\n(function () {\n  try {\n    var protocol = window.location.protocol || '';\n    // Skip for native Capacitor apps (capacitor://, ionic://, file://)\n    if (protocol === 'capacitor:' || protocol === 'ionic:' || protocol === 'file:') return;\n\n    // Also check for Capacitor in userAgent (fallback detection)\n    if (window.navigator && /Capacitor/i.test(window.navigator.userAgent)) return;\n\n    var host = window.location.hostname || '';\n    var isDevPreview = host.endsWith('.lovableproject.com');\n    // Don't trigger on localhost for Capacitor compatibility\n    if (!isDevPreview) return;\n    if (!('serviceWorker' in navigator)) return;\n\n    var key = 'gridsense_sw_cleared_v1';\n    if (sessionStorage.getItem(key)) return;\n\n    var hadSW = false;\n    var hadCache = false;\n    Promise.all([\n      navigator.serviceWorker.getRegistrations().then(function (regs) {\n        hadSW = regs.length > 0;\n        return Promise.all(\n          regs.map(function (r) {\n            return r.unregister();\n          }),\n        );\n      }),\n      'caches' in window\n        ? caches.keys().then(function (names) {\n            hadCache = names.length > 0;\n            return Promise.all(\n              names.map(function (n) {\n                return caches.delete(n);\n              }),\n            );\n          })\n        : Promise.resolve(),\n    ]).finally(function () {\n      sessionStorage.setItem(key, '1');\n      if (hadSW || hadCache) window.location.reload();\n    });\n  } catch (e) {\n    // no-op\n  }\n})();\n";
+const DEV_PREVIEW_SW_CLEANUP =
+  "// Prevent stale Service Worker caches from breaking the dev preview.\n// Some browsers can keep an old SW controlling the page, serving outdated\n// JS chunks which leads to React hook crashes and even \"HTTP ERROR 412\".\n// NOTE: Skip this in Capacitor native apps (they run on capacitor:// or ionic:// schemes)\n(function () {\n  try {\n    var protocol = window.location.protocol || '';\n    // Skip for native Capacitor apps (capacitor://, ionic://, file://)\n    if (protocol === 'capacitor:' || protocol === 'ionic:' || protocol === 'file:') return;\n\n    // Also check for Capacitor in userAgent (fallback detection)\n    if (window.navigator && /Capacitor/i.test(window.navigator.userAgent)) return;\n\n    var host = window.location.hostname || '';\n    var isDevPreview = host.endsWith('.lovableproject.com');\n    // Don't trigger on localhost for Capacitor compatibility\n    if (!isDevPreview) return;\n    if (!('serviceWorker' in navigator)) return;\n\n    var key = 'gridsense_sw_cleared_v1';\n    if (sessionStorage.getItem(key)) return;\n\n    var hadSW = false;\n    var hadCache = false;\n    Promise.all([\n      navigator.serviceWorker.getRegistrations().then(function (regs) {\n        hadSW = regs.length > 0;\n        return Promise.all(\n          regs.map(function (r) {\n            return r.unregister();\n          }),\n        );\n      }),\n      'caches' in window\n        ? caches.keys().then(function (names) {\n            hadCache = names.length > 0;\n            return Promise.all(\n              names.map(function (n) {\n                return caches.delete(n);\n              }),\n            );\n          })\n        : Promise.resolve(),\n    ]).finally(function () {\n      sessionStorage.setItem(key, '1');\n      if (hadSW || hadCache) window.location.reload();\n    });\n  } catch (e) {\n    // no-op\n  }\n})();\n";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -260,7 +262,13 @@ function AppProviders() {
     <HelmetProvider>
       <PersistQueryClientProvider
         client={queryClient}
-        persistOptions={{ persister, maxAge: 1000 * 60 * 60 * 24, buster: QUERY_CACHE_BUSTER }}
+        persistOptions={{
+          persister,
+          maxAge: 1000 * 60 * 60 * 24,
+          buster: QUERY_CACHE_BUSTER,
+          // The GB estimate from Elexon is live-only: never saved as a "last known" reading.
+          dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
+        }}
       >
         <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
           <TooltipProvider>
