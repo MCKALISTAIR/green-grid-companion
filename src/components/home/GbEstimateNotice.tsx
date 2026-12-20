@@ -29,7 +29,7 @@ export function GbEstimateNotice({ asOf, regional, onRetry }: GbEstimateNoticePr
     >
       <span
         data-testid="gb-estimate-badge"
-        className="mt-2 inline-flex items-center rounded-full bg-[#e2ecfb] px-2.5 py-0.5 text-xs font-bold text-[#24508f]"
+        className="mt-2 inline-flex items-center rounded-full bg-[#e2ecfb] px-2.5 py-0.5 text-xs font-bold text-[#24508f] dark:bg-[#24508f]/35 dark:text-[#93c5fd]"
       >
         {GB_ESTIMATE_COPY.badge}
       </span>

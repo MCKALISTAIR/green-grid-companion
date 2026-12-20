@@ -9,7 +9,7 @@ export type ErrorTint = 'amber' | 'red' | 'blue';
 const TINT: Record<ErrorTint, string> = {
   amber: 'bg-[#fff1d6] text-[#9a5b00]',
   red: 'bg-[#fde4e1] text-[#a3261a]',
-  blue: 'bg-[#e2ecfb] text-[#24508f]',
+  blue: 'bg-[#e2ecfb] text-[#24508f] dark:bg-[#24508f]/35 dark:text-[#93c5fd]',
 };
 
 export interface ErrorAction {
