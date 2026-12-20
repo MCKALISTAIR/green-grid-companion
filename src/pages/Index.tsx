@@ -329,20 +329,17 @@ const Index = () => {
                 <OffGridNotice area={offGrid} postcode={postcode} onChangePostcode={setPostcode} />
               )}
 
+              {/* NESO down with a saved reading on screen: keep it, say it's saved
+                  and from when, and offer Retry (never the empty outage card). */}
               {isOffline ? null : isError && hasReading ? (
-                failureKind === 'outage' ? (
-                  <OutageCard onRetry={() => void refetch()} />
-                ) : (
-                  <StaleReadingNotice
-                    force
-                    readingFrom={lastUpdated}
-                    onRetry={() => void refetch()}
-                  />
-                )
+                <StaleReadingNotice
+                  force
+                  outage={failureKind === 'outage'}
+                  readingFrom={lastUpdated}
+                  onRetry={refetch}
+                />
               ) : (
-                !isLoading && (
-                  <StaleReadingNotice readingFrom={lastUpdated} onRetry={() => void refetch()} />
-                )
+                !isLoading && <StaleReadingNotice readingFrom={lastUpdated} onRetry={refetch} />
               )}
 
               {postcodeNotFound && !offGrid && (
@@ -386,7 +383,7 @@ const Index = () => {
                     <DashboardSkeleton />
                   </div>
                 ) : isError && !hasReading && failureKind === 'outage' ? (
-                  <OutageCard onRetry={() => void refetch()} />
+                  <OutageCard onRetry={refetch} />
                 ) : isError && !hasReading ? (
                   <div className="py-8 bg-card rounded-2xl border border-border shadow-lg">
                     <ErrorState
