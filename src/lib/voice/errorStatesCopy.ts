@@ -66,6 +66,27 @@ export const STALE_COPY = {
   action: 'Retry',
 } as const;
 
+/**
+ * NESO's feed is down and the hero shows GridSense's GB-wide estimate from
+ * Elexon grid data. Always Plain. Never presented as a regional figure.
+ */
+export const GB_ESTIMATE_COPY = {
+  badge: 'GB estimate',
+  title: "NESO's live feed is down",
+  body: (asOf: Date, regional: boolean) =>
+    regional
+      ? `This is a GB-wide estimate from Elexon grid data as of ${formatLondonTime(asOf)}, not your region's figure.`
+      : `This is a GB-wide estimate from Elexon grid data as of ${formatLondonTime(asOf)}.`,
+  /** Hero info dot and its aria-label. */
+  info: (regional: boolean) =>
+    regional
+      ? "NESO's live feed is down, so this is a GB-wide estimate from Elexon grid data, not your region's figure."
+      : "NESO's live feed is down, so this is a GB-wide estimate from Elexon grid data.",
+  /** Hero (i) popover line. */
+  popover: 'This is a GridSense estimate for Great Britain, worked out from Elexon grid data.',
+  action: 'Check NESO again',
+} as const;
+
 /** Button label while a Retry is in flight. */
 export const RETRYING_LABEL = 'Trying again…';
 

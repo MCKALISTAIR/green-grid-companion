@@ -34,6 +34,8 @@ import { SlowLoadingNotice } from '@/components/SlowLoadingNotice';
 import { OffGridNotice } from '@/components/home/OffGridNotice';
 import { StaleReadingNotice } from '@/components/home/StaleReadingNotice';
 import { OutageCard } from '@/components/home/OutageCard';
+import { GbEstimateNotice } from '@/components/home/GbEstimateNotice';
+import { GB_ESTIMATE_COPY } from '@/lib/voice/errorStatesCopy';
 import { OfflineEmptyState } from '@/components/errors/OfflineEmptyState';
 import { useGridFailureKind } from '@/hooks/useGridFailureKind';
 import { useOffline } from '@/hooks/useOffline';
@@ -119,6 +121,7 @@ const Index = () => {
     isError,
     hasReading,
     isActualReading,
+    gbEstimate,
     error,
     refetch,
     getNextUpdate,
@@ -132,8 +135,12 @@ const Index = () => {
   // no Last-known chip and no stale card as well (the pill carries Retry).
   // Back online but still stale: chip and card return. Nothing cached at
   // all: full offline state.
+  // A GB estimate is live, not cached: it gets its own notice, never the Last known chip.
   const showLastKnown =
-    hasReading && !isOffline && (isError || isReadingStale(lastUpdated ?? undefined));
+    hasReading &&
+    !isOffline &&
+    !gbEstimate &&
+    (isError || isReadingStale(lastUpdated ?? undefined));
   const showOfflineEmpty = isOffline && !hasReading;
   // BH-88: the offline pill shows this reading's own time, not when it was saved.
   useEffect(() => {
@@ -283,6 +290,9 @@ const Index = () => {
               region={region}
               usingNationalFallback={usingNationalFallback}
               fallbackRegionName={fallbackRegionName}
+              gbEstimateMessage={
+                gbEstimate ? GB_ESTIMATE_COPY.info(gbEstimate.regional) : undefined
+              }
               intensity={intensity}
               previousIntensity={previousIntensity}
               index={index}
@@ -331,7 +341,13 @@ const Index = () => {
 
               {/* NESO down with a saved reading on screen: keep it, say it's saved
                   and from when, and offer Retry (never the empty outage card). */}
-              {isOffline ? null : isError && hasReading ? (
+              {isOffline ? null : gbEstimate ? (
+                <GbEstimateNotice
+                  asOf={gbEstimate.asOf}
+                  regional={gbEstimate.regional}
+                  onRetry={refetch}
+                />
+              ) : isError && hasReading ? (
                 <StaleReadingNotice
                   force
                   outage={failureKind === 'outage'}

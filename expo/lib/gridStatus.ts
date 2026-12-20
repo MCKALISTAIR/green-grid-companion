@@ -55,6 +55,30 @@ export function savedNoticeBody(kind: FailureKind | null, atMs: number | undefin
   return atMs === undefined || !Number.isFinite(atMs) ? lead : `${lead} ${SAVED_COPY.updated(savedWhen(atMs, nowMs))}`;
 }
 
+/**
+ * While NESO is down the server may send GridSense's GB-wide estimate from
+ * Elexon grid data. Says GB, never UK, and never presents it as a region's figure.
+ */
+export const ESTIMATE_COPY = {
+  badge: "GB estimate",
+  title: "NESO's live feed is down",
+  body: (asOf: string, regional: boolean) =>
+    regional
+      ? `This is a GB-wide estimate from Elexon grid data as of ${clock(asOf)}, not your region's figure.`
+      : `This is a GB-wide estimate from Elexon grid data as of ${clock(asOf)}.`,
+  attribution: (year: number) =>
+    `Contains BMRS data © Elexon Limited copyright and database right ${year}. Supported by National Energy SO Open Data.`,
+  /** Hero line under the estimate. */
+  hero: (asOf: string) => `GB estimate as of ${clock(asOf)}`,
+  action: "Check NESO again",
+} as const;
+
+/** True when a reading is the GB-wide Elexon estimate rather than a NESO figure. */
+export function isGbEstimate(value: unknown): value is { estimate: { source: string; asOf: string } } {
+  const estimate = (value as { estimate?: { asOf?: unknown } } | null | undefined)?.estimate;
+  return !!estimate && typeof estimate.asOf === "string";
+}
+
 /** What useGridData keeps on the phone: the data and when it arrived. */
 export interface SavedEntry<T> {
   data: T;

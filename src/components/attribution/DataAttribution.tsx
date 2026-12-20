@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 
 const linkClass = 'underline hover:text-foreground transition-colors';
 
-function ExternalLink({
+export function ExternalLink({
   href,
   children,
   className,

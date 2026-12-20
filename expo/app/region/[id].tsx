@@ -2,9 +2,10 @@ import { Stack, useLocalSearchParams } from "expo-router";
 import { Platform, RefreshControl, ScrollView, Text as RNText, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { GbEstimateNotice } from "@/components/grid/GbEstimateNotice";
 import { LoadFailed } from "@/components/grid/LoadFailed";
 import { SavedNotice } from "@/components/grid/SavedNotice";
-import { hasReading, hasSlots } from "@/lib/gridStatus";
+import { hasReading, hasSlots, isGbEstimate } from "@/lib/gridStatus";
 import { Mix, MixSkeleton } from "@/components/grid/Mix";
 import { Tape, TapeSkeleton } from "@/components/grid/Tape";
 import { Button } from "@/components/ui/Button";
@@ -29,12 +30,14 @@ export default function RegionScreen() {
   const { area } = useSaved();
   const nowMs = useNow("minute").getTime();
 
-  const now = useGridData(`now.${regionId}`, () => getGridNow({ regionId }), hasReading);
+  const now = useGridData(`now.${regionId}`, () => getGridNow({ regionId, estimate: true }), hasReading, (r) => !isGbEstimate(r));
   const forecast = useGridData(`forecast.${regionId}`, () => getGridForecast({ regionId }), hasSlots);
   const reading = now.data;
+  // NESO down: a GB-wide Elexon estimate, never this region's figure or name.
+  const estimate = reading && isGbEstimate(reading) ? reading.estimate : null;
   const band = reading ? toBand(reading.band) : null;
   const day = forecast.data ? upcoming(forecast.data.slots, nowMs).slice(0, 48) : [];
-  const name = reading?.regionName ?? params.name ?? "Region";
+  const name = (estimate ? undefined : reading?.regionName) ?? params.name ?? "Region";
   const mine = area.regionId === regionId;
   const unavailable = !reading && now.failed;
   const retryAll = () => {
@@ -92,6 +95,9 @@ export default function RegionScreen() {
             </View>
           )}
 
+          {estimate ? (
+            <GbEstimateNotice asOf={estimate.asOf} regional onRetry={retryAll} retrying={now.retrying} />
+          ) : null}
           {reading && now.stale ? (
             <SavedNotice
               kind={now.failure}
