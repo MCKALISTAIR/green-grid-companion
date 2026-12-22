@@ -29,7 +29,15 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "GridSense uses your location once, when you tap Use my location, to find your grid region and show its carbon reading.",
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false
+        }
+      ]
     ],
     "android": {
       "package": "com.getgridsense.app"

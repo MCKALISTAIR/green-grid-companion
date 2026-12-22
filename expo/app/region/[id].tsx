@@ -16,7 +16,7 @@ import { getGridForecast, getGridNow } from "@/lib/api.gen";
 import { bandLabel, toBand, upcoming } from "@/lib/grid";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { setArea, useSaved } from "@/lib/store";
+import { chooseArea, useSaved } from "@/lib/store";
 import { bandColors, fonts, space, useThemeColors } from "@/lib/theme";
 import { useGridData } from "@/lib/useGridData";
 
@@ -135,10 +135,9 @@ export default function RegionScreen() {
               <Button
                 className="min-h-[52px]"
                 onPress={() => {
-                  const previous = area;
-                  setArea({ regionId, regionName: name, postcode: null });
+                  const undo = chooseArea({ regionId, regionName: name, postcode: null });
                   success();
-                  toast.show({ message: `Area set to ${name}`, action: { label: "Undo", onPress: () => setArea(previous) } });
+                  toast.show({ message: `Area set to ${name}`, action: { label: "Undo", onPress: undo } });
                 }}
               >
                 Use as my area

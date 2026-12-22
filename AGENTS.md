@@ -21,3 +21,5 @@
 - Planner normalizes custom durations to its half-hour engine before optimization and savings so one duration drives both.
 - The phone app lives in expo/ and reads data only through zod-declared operations under src/routes/api/public/, called via the generated expo/lib/api.gen.ts, because installed builds keep the contract they shipped with.
 - Phone grid operations reuse src/lib/carbonApi through src/lib/grid-phone.server.ts so the website and the phone app agree on readings.
+- Phone reminders and clean-power alerts are local notifications planned on the phone from the forecast by pure helpers in expo/lib/grid.ts, because the phone app has no accounts or push delivery.
+- Phone location goes only through expo/lib/location.ts (guards the native module, rounds the position) and the findGridArea operation; the server never logs or stores a position.

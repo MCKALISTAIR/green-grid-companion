@@ -34,3 +34,13 @@ export function lookupProblem(error: unknown, outward: string): string {
   if (kind === "connection") return "Couldn't look that postcode up. Check your connection and try again.";
   return "Couldn't look that postcode up. Try again in a moment.";
 }
+
+/** Why "Use my location" could not find an area, once the phone gave a position. */
+export function positionProblem(error: unknown): string {
+  const status = typeof error === "object" && error !== null && "status" in error ? (error as { status: unknown }).status : undefined;
+  if (status === 400) return "Your location isn't on the Great Britain grid, so there's no reading for it.";
+  if (status === 404) return "Your location looks to be outside Great Britain, so there's no reading for it. Enter a GB postcode instead.";
+  const kind = failureKind(error);
+  if (kind === "connection") return "Couldn't find your area. Check your connection and try again.";
+  return "Couldn't find your area just now. Try again in a moment, or enter a postcode instead.";
+}

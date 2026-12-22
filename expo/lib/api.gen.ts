@@ -35,6 +35,19 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface FindGridAreaInput {
+  latitude: number;
+  longitude: number;
+}
+export interface FindGridAreaOutput {
+  regionId: number;
+  regionName: string;
+  postcode: string;
+}
+export function findGridArea(input: FindGridAreaInput): Promise<FindGridAreaOutput> {
+  return api.get<FindGridAreaOutput>(`/api/public/grid-area` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetAppLinksOutput {
   privacy: string;
   terms: string;

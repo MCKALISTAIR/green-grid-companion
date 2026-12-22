@@ -14,7 +14,9 @@ import {
 import type { z } from 'zod/v4';
 import { apiError } from '@/lib/api-route';
 import type { GridNow } from '@/lib/api-schemas/grid';
+import { postcodesIoReverseUrl } from '@/lib/coords';
 import { fetchGbEstimate, type GbEstimate } from '@/lib/elexonFallback';
+import { isRoughlyInGreatBritain } from '@/lib/gbBounds';
 import { isNorthernIrelandPostcode, isValidPostcode, offGridArea } from '@/lib/postcode';
 
 export const NATIONAL_REGION_ID = 0;
@@ -47,8 +49,8 @@ async function upstream<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 
-/** Region id for a GB postcode or outward code. */
-export async function regionIdForPostcode(postcode: string): Promise<number> {
+/** The grid region for a GB postcode or outward code. */
+export async function regionForPostcode(postcode: string): Promise<{ regionId: number; regionName: string }> {
   if (isNorthernIrelandPostcode(postcode)) {
     throw apiError(400, 'GridSense covers Great Britain only');
   }
@@ -65,7 +67,34 @@ export async function regionIdForPostcode(postcode: string): Promise<number> {
   if (!region || typeof region.regionid !== 'number') {
     throw apiError(404, 'No grid region was found for that postcode');
   }
-  return region.regionid;
+  return { regionId: region.regionid, regionName: region.shortname };
+}
+
+/** Region id for a GB postcode or outward code. */
+export async function regionIdForPostcode(postcode: string): Promise<number> {
+  return (await regionForPostcode(postcode)).regionId;
+}
+
+/**
+ * The grid region around a position. Coordinates are rounded to about a kilometre
+ * before they leave this server, and are never logged or stored.
+ */
+export async function areaForPosition(latitude: number, longitude: number) {
+  if (!isRoughlyInGreatBritain(latitude, longitude)) {
+    throw apiError(404, 'That position is outside Great Britain');
+  }
+  let outcode: unknown;
+  try {
+    const response = await fetch(postcodesIoReverseUrl(latitude, longitude));
+    if (!response.ok) throw new Error(`postcodes.io answered ${response.status}`);
+    const body = (await response.json()) as { result?: { outcode?: unknown }[] | null };
+    outcode = body.result?.[0]?.outcode;
+  } catch (error) {
+    console.error('Position lookup failed', error instanceof Error ? error.message : 'unknown error');
+    throw apiError(502, 'The postcode lookup service is not answering');
+  }
+  if (typeof outcode !== 'string') throw apiError(404, 'No postcode was found near that position');
+  return { ...(await regionForPostcode(outcode)), postcode: outcode.toUpperCase() };
 }
 
 /**

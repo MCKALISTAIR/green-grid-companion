@@ -9,14 +9,30 @@ import { Mix, MixSkeleton } from "@/components/grid/Mix";
 import { SavedNotice } from "@/components/grid/SavedNotice";
 import { Tape, TapeSkeleton } from "@/components/grid/Tape";
 import { Text } from "@/components/ui/Text";
+import { useToast } from "@/components/ui/Toast";
 import { useNow } from "@/components/native";
 import { getGridForecast, getGridNow } from "@/lib/api.gen";
-import { APPLIANCES, bandAdvice, bandLabel, bestWindow, clock, dayWord, durationLabel, toBand, upcoming } from "@/lib/grid";
+import {
+  bandAdvice,
+  bandLabel,
+  bestWindow,
+  cleanestHourAhead,
+  cleanestLabel,
+  clock,
+  dayWord,
+  deadlineAfter,
+  planChoice,
+  shareReadingText,
+  toBand,
+  upcoming,
+} from "@/lib/grid";
 import { ESTIMATE_COPY, hasReading, hasSlots, isGbEstimate, SAVED_COPY } from "@/lib/gridStatus";
 import { readable } from "@/lib/layout";
+import { shareText } from "@/lib/share";
 import { useSaved } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { bandColors, fonts, onBand, space, useThemeColors } from "@/lib/theme";
+import { useCleanAlertPlan } from "@/lib/useCleanAlertPlan";
 import { useGridData } from "@/lib/useGridData";
 import { useScreenInsets } from "@/lib/useScreenInsets";
 
@@ -24,7 +40,8 @@ export default function NowScreen() {
   const c = useThemeColors();
   const insets = useScreenInsets(true);
   const focused = useIsFocused();
-  const { area, appliance } = useSaved();
+  const toast = useToast();
+  const { area, appliance, customHalfHours, finishBy } = useSaved();
   const nowMs = useNow("minute").getTime();
 
   // While NESO is down the server may answer with a GB-wide Elexon estimate: shown, labelled, never saved.
@@ -42,8 +59,10 @@ export default function NowScreen() {
   const ground = band ? bandColors[band].deep : c.muted;
   const slots = forecast.data ? upcoming(forecast.data.slots, nowMs) : [];
   const day = slots.slice(0, 48);
-  const chosen = APPLIANCES.find((a) => a.id === appliance) ?? APPLIANCES[0];
-  const cleanest = bestWindow(slots, chosen.halfHours);
+  const chosen = planChoice(appliance, customHalfHours);
+  const cleanest = bestWindow(slots, chosen.halfHours, finishBy ? deadlineAfter(nowMs, finishBy, chosen.halfHours) : undefined);
+  const ahead = cleanestHourAhead(slots);
+  useCleanAlertPlan(slots, area, forecast.savedAt);
   // Nothing saved and the reading failed: one calm card, not a card per section.
   const unavailable = !reading && now.failed;
   const retryAll = () => {
@@ -71,15 +90,32 @@ export default function NowScreen() {
         <View style={{ backgroundColor: ground }}>
           <View style={{ position: "absolute", left: 0, right: 0, top: -800, height: 800, backgroundColor: ground }} />
           <View style={[readable, { paddingTop: insets.top + space.item, paddingHorizontal: space.margin, paddingBottom: space.group }]}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Area: ${area.regionName}. Change area`}
-              onPress={() => router.navigate("/settings")}
-              className="min-h-[44px] flex-row items-center gap-inline self-start active:opacity-70"
-            >
-              <RNText style={{ fontFamily: fonts.semi, fontSize: 17, color: band ? onBand.ink : c.foreground }}>{area.regionName}</RNText>
-              <SymbolView {...symbolProps("chevron.right")} size={14} tintColor={band ? onBand.soft : c.mutedForeground} />
-            </Pressable>
+            <View className="flex-row items-center">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Area: ${area.regionName}. Change place`}
+                onPress={() => router.push("/places")}
+                className="min-h-[44px] flex-row items-center gap-inline active:opacity-70"
+              >
+                <RNText style={{ fontFamily: fonts.semi, fontSize: 17, color: band ? onBand.ink : c.foreground }}>{area.regionName}</RNText>
+                <SymbolView {...symbolProps("chevron.down")} size={14} tintColor={band ? onBand.soft : c.mutedForeground} />
+              </Pressable>
+              <View className="flex-1" />
+              {reading && band && !estimate ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Share this reading"
+                  onPress={() => {
+                    void shareText(shareReadingText(reading.regionName, reading.intensity, band, ahead, nowMs)).then((shared) => {
+                      if (!shared) toast.show({ message: "Sharing isn't available on this device" });
+                    });
+                  }}
+                  className="min-h-[44px] min-w-[44px] items-end justify-center active:opacity-70"
+                >
+                  <SymbolView {...symbolProps("square.and.arrow.up")} size={20} tintColor={onBand.ink} />
+                </Pressable>
+              ) : null}
+            </View>
 
             {reading && band ? (
               <View accessible accessibilityLabel={`${Math.round(reading.intensity)} grams of carbon dioxide per kilowatt hour. ${bandLabel(band)}.`}>
@@ -95,6 +131,13 @@ export default function NowScreen() {
                 <RNText style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 24, color: onBand.soft, marginTop: space.stack }}>
                   {bandAdvice(band)}
                 </RNText>
+                {ahead && !estimate && !now.stale ? (
+                  <RNText style={{ fontFamily: fonts.semi, fontSize: 17, lineHeight: 24, color: onBand.ink, marginTop: space.stack }}>
+                    {ahead.startIndex === 0
+                      ? "This is the cleanest hour of the next 24."
+                      : `Cleanest hour ahead: ${dayWord(ahead.start, nowMs).toLowerCase()} ${clock(ahead.start)} to ${clock(ahead.end)}`}
+                  </RNText>
+                ) : null}
                 <RNText style={{ fontFamily: fonts.medium, fontSize: 13, color: onBand.soft, marginTop: space.item }}>
                   {estimate
                     ? ESTIMATE_COPY.hero(estimate.asOf)
@@ -147,13 +190,13 @@ export default function NowScreen() {
           {cleanest ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Cleanest ${durationLabel(cleanest.halfHours)} for the ${chosen.name.toLowerCase()}: ${dayWord(cleanest.start, nowMs)} ${clock(cleanest.start)} to ${clock(cleanest.end)}. Open the plan`}
+              accessibilityLabel={`${cleanestLabel(chosen)}: ${dayWord(cleanest.start, nowMs)} ${clock(cleanest.start)} to ${clock(cleanest.end)}. Open the plan`}
               onPress={() => router.navigate("/plan")}
               className="mx-margin mt-inset min-h-[64px] flex-row items-center gap-item rounded-card bg-card px-inset py-item active:opacity-80"
               style={{ borderWidth: 1, borderColor: c.border }}
             >
               <View className="flex-1">
-                <Text className="text-[13px] text-muted-foreground">{`Cleanest ${durationLabel(cleanest.halfHours)} for the ${chosen.name.toLowerCase()}`}</Text>
+                <Text className="text-[13px] text-muted-foreground">{`${cleanestLabel(chosen)}${finishBy ? `, done by ${finishBy}` : ""}`}</Text>
                 <Text className="font-semi text-[17px]" style={{ fontVariant: ["tabular-nums"] }}>
                   {cleanest.startIndex === 0 ? `Now until ${clock(cleanest.end)}` : `${dayWord(cleanest.start, nowMs)} ${clock(cleanest.start)} to ${clock(cleanest.end)}`}
                 </Text>

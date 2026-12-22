@@ -38,3 +38,18 @@
 - [ ] Phone app follow-ups: sign-in, alert thresholds, linked meter status, update-screen colours; each awaits the user's go-ahead.
 - [ ] TestFlight: new App Store listing (no app is shipped today). App identifier set to com.getgridsense.app. Awaits the web publish decision and Apple developer account access.
 - [ ] Publish the upgraded web app: awaits the user's preview review and publish decision.
+
+# Phone app usability round (22 Dec 2026)
+
+- [x] 1. First-launch area prompt
+- [x] 2. Use my location (needs a new app build for the permission)
+- [x] 3. Several saved places with a quick switch on Now
+- [x] 4. More than one reminder
+- [x] 5. Custom run length and finish-by time on Plan
+- [x] 6. Cleanest hour ahead on the Now reading
+- [x] 7. Clean power alerts (planned on the phone from the forecast)
+- [x] 8. Share a reading or a planned time
+- [x] 9. Home Screen shortcuts
+- [x] 10. Your area pinned on Regions
+- [ ] Check on an iPhone: the location prompt, clean power alerts, reminders, sharing, Home Screen shortcuts and the places sheet. Waits for a new app build (location support is new native code).
+- [ ] Publish the website again so the installed app can reach the location lookup and the corrected postcode answers: the user's decision.

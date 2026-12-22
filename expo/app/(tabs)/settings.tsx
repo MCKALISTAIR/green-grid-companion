@@ -1,18 +1,20 @@
 import * as WebBrowser from "expo-web-browser";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 
+import { AreaEntry } from "@/components/grid/AreaEntry";
+import { PlaceRows } from "@/components/grid/PlaceRows";
+import { Toggle, useNow } from "@/components/native";
+import { PermissionPrimer } from "@/components/os/PermissionPrimer";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { useToast } from "@/components/ui/Toast";
-import { getAppLinks, getGridNow } from "@/lib/api.gen";
-import { success } from "@/lib/haptics";
+import { getAppLinks } from "@/lib/api.gen";
+import { clock, dayWord } from "@/lib/grid";
 import { readable } from "@/lib/layout";
 import { appVersion } from "@/lib/lovable-api";
-import { checkPostcode, lookupProblem } from "@/lib/postcode";
-import { GB_AREA, setArea, useSaved } from "@/lib/store";
+import { useNotificationPermission } from "@/lib/os/notifications";
+import { setCleanAlerts, useSaved } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { useGridData } from "@/lib/useGridData";
@@ -21,34 +23,14 @@ import { useScreenInsets } from "@/lib/useScreenInsets";
 export default function SettingsScreen() {
   const c = useThemeColors();
   const insets = useScreenInsets();
-  const toast = useToast();
-  const { area } = useSaved();
-  const [postcode, setPostcode] = useState("");
-  const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { area, cleanAlerts, alertPlan } = useSaved();
+  const notifications = useNotificationPermission();
+  const nowMs = useNow("minute").getTime();
+  const [priming, setPriming] = useState(false);
   const links = useGridData("links", () => getAppLinks());
 
-  const submit = async () => {
-    if (busy) return;
-    const checked = checkPostcode(postcode);
-    if (!checked.ok) return setProblem(checked.problem);
-    const { outward } = checked;
-    setProblem(null);
-    setBusy(true);
-    try {
-      const reading = await getGridNow({ postcode: outward });
-      const previous = area;
-      setArea({ regionId: reading.regionId, regionName: reading.regionName, postcode: outward });
-      setPostcode("");
-      Keyboard.dismiss();
-      success();
-      toast.show({ message: `Area set to ${reading.regionName}`, action: { label: "Undo", onPress: () => setArea(previous) } });
-    } catch (error) {
-      setProblem(lookupProblem(error, outward));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const alertsOn = cleanAlerts && notifications.allowed;
+  const nextAlert = alertPlan.find((a) => a.regionId === area.regionId && Date.parse(a.at) > nowMs);
 
   const rows = [
     { label: "Help", url: links.data?.help },
@@ -67,58 +49,49 @@ export default function SettingsScreen() {
         <View style={readable}>
           <Text className="px-margin font-display text-[34px] leading-[41px]">Settings</Text>
 
-          <Text className="px-margin pb-stack pt-group font-bold text-[22px]">Your area</Text>
-          <View className="gap-item px-margin">
-            <View>
-              <Text className="font-semi text-[17px]">{area.regionName}</Text>
-              <Text className="text-[15px] text-muted-foreground">
-                {area.postcode ? `From postcode ${area.postcode}` : area.regionId === 0 ? "The average for the whole of Great Britain" : "Chosen from the regions list"}
-              </Text>
-            </View>
-            <Input
-              value={postcode}
-              onChangeText={(t) => {
-                setPostcode(t);
-                setProblem(null);
+          <Text className="px-margin pb-stack pt-group font-bold text-[22px]">Your places</Text>
+          <View className="px-margin">
+            <PlaceRows editable />
+          </View>
+
+          <Text className="px-margin pb-item pt-group font-bold text-[22px]">Add a place</Text>
+          <View className="px-margin">
+            <AreaEntry />
+          </View>
+
+          <Text className="px-margin pb-stack pt-group font-bold text-[22px]">Alerts</Text>
+          <View className="gap-stack px-margin">
+            <Toggle
+              label="Clean power alerts"
+              detail={`A notification when a low-carbon spell starts in ${area.regionName}`}
+              value={alertsOn}
+              disabled={notifications.state === "denied"}
+              onChange={(on) => {
+                if (!on) return setCleanAlerts(false);
+                if (notifications.allowed) setCleanAlerts(true);
+                else setPriming(true);
               }}
-              placeholder="Postcode"
-              accessibilityLabel="Postcode"
-              autoCapitalize="characters"
-              autoCorrect={false}
-              textContentType="postalCode"
-              autoComplete="postal-code"
-              returnKeyType="done"
-              maxLength={12}
-              editable={!busy}
-              onSubmitEditing={() => void submit()}
-              className="min-h-[52px] text-[17px]"
             />
-            {problem ? (
-              <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-[15px] text-destructive">
-                {problem}
+            {notifications.state === "denied" ? (
+              Platform.OS === "web" ? (
+                <Text className="text-[15px] text-muted-foreground">Alerts are available once GridSense is installed on your phone.</Text>
+              ) : (
+                <>
+                  <Text className="text-[15px] text-muted-foreground">
+                    Notifications are off for GridSense. Turn them on in your phone's settings to get alerts.
+                  </Text>
+                  <Button variant="tinted" onPress={() => void notifications.openSettings()}>
+                    Open settings
+                  </Button>
+                </>
+              )
+            ) : alertsOn ? (
+              <Text className="text-[15px] text-muted-foreground">
+                {nextAlert
+                  ? `Next alert: ${dayWord(nextAlert.at, nowMs).toLowerCase()} at ${clock(nextAlert.at)}. `
+                  : "No low-carbon spell is in the two-day forecast yet. "}
+                At most one a day, never between 22:00 and 07:00, from the forecast as it was when you last opened GridSense.
               </Text>
-            ) : null}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: busy || postcode.trim().length === 0, busy }}
-              disabled={busy || postcode.trim().length === 0}
-              onPress={() => void submit()}
-              className={`min-h-[52px] flex-row items-center justify-center gap-stack rounded-control bg-primary px-4 active:opacity-80 ${postcode.trim().length === 0 ? "opacity-50" : ""}`}
-            >
-              {busy ? <ActivityIndicator color={c.primaryForeground} /> : null}
-              <Text className="font-semi text-[17px] text-primary-foreground">{busy ? "Finding your area" : "Use this postcode"}</Text>
-            </Pressable>
-            {area.regionId !== 0 ? (
-              <Button
-                variant="tinted"
-                onPress={() => {
-                  const previous = area;
-                  setArea(GB_AREA);
-                  toast.show({ message: "Showing the Great Britain average", action: { label: "Undo", onPress: () => setArea(previous) } });
-                }}
-              >
-                Use the Great Britain average
-              </Button>
             ) : null}
           </View>
 
@@ -153,6 +126,19 @@ export default function SettingsScreen() {
           </View>
         </View>
       </ScrollView>
+
+      <PermissionPrimer
+        open={priming}
+        symbol="bell.badge"
+        title="A nudge when the power turns clean"
+        body="GridSense will tell you when a low-carbon spell starts in your area. At most once a day, and never at night."
+        onClose={() => setPriming(false)}
+        onContinue={() => {
+          void notifications.ask().then((allowed) => {
+            if (allowed) setCleanAlerts(true);
+          });
+        }}
+      />
     </KeyboardAvoidingView>
   );
 }

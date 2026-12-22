@@ -60,8 +60,8 @@ export interface Window {
   average: number;
 }
 
-/** The lowest-carbon run of `halfHours` back-to-back slots; the earliest one wins a tie. */
-export function bestWindow(slots: readonly Slot[], halfHours: number): Window | null {
+/** The lowest-carbon run of `halfHours` back-to-back slots; the earliest one wins a tie. With `endByMs`, only runs that finish by then. */
+export function bestWindow(slots: readonly Slot[], halfHours: number, endByMs?: number): Window | null {
   const count = Math.max(1, Math.round(halfHours));
   let best: Window | null = null;
   for (let i = 0; i + count <= slots.length; i++) {
@@ -69,6 +69,7 @@ export function bestWindow(slots: readonly Slot[], halfHours: number): Window | 
     const first = slots[i];
     const last = slots[i + count - 1];
     if (average === null || !first || !last) continue;
+    if (endByMs !== undefined && Date.parse(last.to) > endByMs) continue;
     if (!best || average < best.average) best = { startIndex: i, halfHours: count, start: first.from, end: last.to, average };
   }
   return best;
@@ -130,3 +131,119 @@ export const APPLIANCES = [
 ] as const;
 
 export type ApplianceId = (typeof APPLIANCES)[number]["id"];
+
+/** A run length the person set themselves, in half hours: 30 minutes to 12 hours. */
+export const CUSTOM_ID = "custom";
+export const CUSTOM_MIN = 1;
+export const CUSTOM_MAX = 24;
+
+export interface PlanChoice {
+  id: string;
+  name: string;
+  halfHours: number;
+}
+
+/** What the plan is for: a preset appliance, or the person's own run length. */
+export function planChoice(appliance: string, customHalfHours: number): PlanChoice {
+  if (appliance === CUSTOM_ID) {
+    const halfHours = Math.min(CUSTOM_MAX, Math.max(CUSTOM_MIN, Math.round(customHalfHours) || CUSTOM_MIN));
+    return { id: CUSTOM_ID, name: "Custom run", halfHours };
+  }
+  return APPLIANCES.find((a) => a.id === appliance) ?? APPLIANCES[0];
+}
+
+/** "the dishwasher", or "a 2½ hour run" for a custom length. */
+export function choicePhrase(choice: PlanChoice): string {
+  if (choice.id !== CUSTOM_ID) return `the ${choice.name.toLowerCase()}`;
+  return `a ${durationLabel(choice.halfHours).replace(/s$/, "")} run`;
+}
+
+/** The next time the clock reads `hhmm` ("07:00") that leaves room for a run of `halfHours` started now. */
+export function deadlineAfter(nowMs: number, hhmm: string, halfHours: number): number {
+  const [hour = 0, minute = 0] = hhmm.split(":").map(Number);
+  const d = new Date(nowMs);
+  d.setHours(hour, minute, 0, 0);
+  while (d.getTime() < nowMs + halfHours * HALF_HOUR) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+
+/** The cleanest single hour in the next 24. */
+export function cleanestHourAhead(slots: readonly Slot[]): Window | null {
+  return bestWindow(slots.slice(0, 48), 2);
+}
+
+const isClean = (slot: Slot | undefined) => !!slot && (toBand(slot.band) === "low" || toBand(slot.band) === "very low");
+const QUIET_FROM = 22;
+const QUIET_UNTIL = 7;
+
+export interface CleanSpell {
+  /** When to tell the person. */
+  at: string;
+  /** When the low-carbon spell ends. */
+  until: string;
+}
+
+/**
+ * When to say "the power is clean now", from the forecast: at the start of each low-carbon spell that has not begun,
+ * never between 22:00 and 07:00 (a night spell still running at 07:00 is announced then), only when at least an hour
+ * of it is left, and at most once a day.
+ */
+export function cleanAlerts(slots: readonly Slot[], nowMs: number): CleanSpell[] {
+  const out: CleanSpell[] = [];
+  const days = new Set<string>();
+  let i = 0;
+  while (i < slots.length) {
+    const first = slots[i];
+    if (!first || !isClean(first)) {
+      i++;
+      continue;
+    }
+    let j = i;
+    while (isClean(slots[j + 1]) && Date.parse(slots[j + 1]?.from ?? "") === Date.parse(slots[j]?.to ?? "")) j++;
+    const end = Date.parse(slots[j]?.to ?? "");
+    const d = new Date(first.from);
+    if (d.getHours() >= QUIET_FROM) {
+      d.setDate(d.getDate() + 1);
+      d.setHours(QUIET_UNTIL, 0, 0, 0);
+    } else if (d.getHours() < QUIET_UNTIL) {
+      d.setHours(QUIET_UNTIL, 0, 0, 0);
+    }
+    const at = d.getTime();
+    const day = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    if (at > nowMs && end - at >= 2 * HALF_HOUR && !days.has(day)) {
+      days.add(day);
+      out.push({ at: new Date(at).toISOString(), until: new Date(end).toISOString() });
+    }
+    i = j + 1;
+  }
+  return out.slice(0, 3);
+}
+
+/** What the share sheet sends for the reading on screen. */
+export function shareReadingText(regionName: string, intensity: number, band: Band, ahead: Window | null, nowMs: number): string {
+  const lines = [`${regionName}'s electricity is at ${Math.round(intensity)} gCO₂/kWh right now (${bandLabel(band).toLowerCase()}).`];
+  if (ahead && ahead.startIndex > 0) {
+    lines.push(`Cleanest hour ahead: ${dayWord(ahead.start, nowMs).toLowerCase()} ${clock(ahead.start)} to ${clock(ahead.end)}.`);
+  }
+  return `${lines.join(" ")}\n\nFrom GridSense`;
+}
+
+/** What the share sheet sends for a planned run. */
+export function sharePlanText(choice: PlanChoice, regionName: string, window: Window, nowMs: number): string {
+  const when = window.startIndex === 0 ? `now until ${clock(window.end)}` : `${dayWord(window.start, nowMs).toLowerCase()} ${clock(window.start)} to ${clock(window.end)}`;
+  return `Cleanest time to run ${choicePhrase(choice)} in ${regionName}: ${when}, averaging ${Math.round(window.average)} gCO₂/kWh.\n\nFrom GridSense`;
+}
+
+
+/** "1st", "2nd", "3rd", "11th". */
+export function ordinal(n: number): string {
+  const tens = n % 100;
+  if (tens >= 11 && tens <= 13) return `${n}th`;
+  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+}
+
+/** "Cleanest 2 hours for the dishwasher", "Cleanest 2½ hours" for a custom run. */
+export function cleanestLabel(choice: PlanChoice): string {
+  const length = `Cleanest ${durationLabel(choice.halfHours)}`;
+  return choice.id === CUSTOM_ID ? length : `${length} for the ${choice.name.toLowerCase()}`;
+}

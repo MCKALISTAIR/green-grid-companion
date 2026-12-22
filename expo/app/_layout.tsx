@@ -13,7 +13,7 @@ import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -25,6 +25,7 @@ import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
+import { publishOS } from "../lib/os";
 import { ReminderSync } from "../lib/reminders";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
@@ -75,6 +76,16 @@ export default function RootLayout() {
     PlusJakartaSans_800ExtraBold,
   });
 
+  useEffect(() => {
+    // Press and hold the app icon: straight to the plan or the regions ranking.
+    void publishOS({
+      quickActions: [
+        { id: "plan", title: "Plan a run", subtitle: "Find the cleanest time", symbol: "clock", route: "/plan" },
+        { id: "regions", title: "Compare regions", subtitle: "Cleanest first", symbol: "map", route: "/regions" },
+      ],
+    });
+  }, []);
+
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
     if (Platform.OS !== "web") return;
@@ -111,7 +122,10 @@ export default function RootLayout() {
                         headerShown: false,
                         ...platformStackOptions,
                       }}
-                    />
+                    >
+                      <Stack.Screen name="welcome" options={{ animation: "none", gestureEnabled: false }} />
+                      <Stack.Screen name="places" options={{ presentation: "modal" }} />
+                    </Stack>
                   </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />

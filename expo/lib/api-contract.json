@@ -3,6 +3,56 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "findGridArea",
+      "method": "GET",
+      "path": "/api/public/grid-area",
+      "file": "src/routes/api/public/grid-area.ts",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "regionId": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "regionName": {
+            "type": "string"
+          },
+          "postcode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "regionId",
+          "regionName",
+          "postcode"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getAppLinks",
       "method": "GET",
       "path": "/api/public/app-links",
@@ -274,14 +324,17 @@
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/grid.ts": "sha256:1d3844128d808c67eee108d9686fe2d9aaeffc943cfdb09afb54aac15fb074dc",
     "src/lib/carbonApi.ts": "sha256:4e78840f01cc78fed49f872e6808545c08ca36f7f068dc6ef0c3118ae1b0cbd0",
+    "src/lib/coords.ts": "sha256:1cbf86c3bd02731517d6ed4adbb84a27395b2778d9c3474bd8ebdfdfcb07c0cf",
     "src/lib/elexonFallback.ts": "sha256:70322d4562900fa3a0b3a8a2c9aebd2827d35415915d7556c5f42f580346c58f",
     "src/lib/elexonGridData.ts": "sha256:67d98066b431821185bcac572f3a9402b102199d923b96ff11ec5104e6ef23eb",
-    "src/lib/grid-phone.server.ts": "sha256:22db6fb6c590dc486d4183c83f712c5020a426596682028d3ee6ddab8e9c5518",
+    "src/lib/gbBounds.ts": "sha256:1d4cb569f603ab175c4c785260fadb9a6c4b2bd7115f82eb48d4d601a4b0314b",
+    "src/lib/grid-phone.server.ts": "sha256:3bcc8a1def7232bb54d888687195834fcfb34f1f05eed8204d3e8d947018ed95",
     "src/lib/londonTime.ts": "sha256:8f675148ea442f150d0bd92e6b27f6d6814bb7772f9e63427f57a3f25183fd06",
     "src/lib/nesoBand.ts": "sha256:352ec6acc6e984434d12a14bf3045dcd73c7c4d7d38a470176d32a60bf1cab8f",
     "src/lib/postcode.ts": "sha256:dba4c701e6abf2cfc2b198d2c5a5fc0c3791458f3a08abdf650587669be2f637",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/app-links.ts": "sha256:f9cba714fd581ed141ee70e282c1e27df5deee789ed3e3d09d1e25ba1d2a5dd8",
+    "src/routes/api/public/grid-area.ts": "sha256:f46a0f20afa198718a55dc2564695982d3c91a7930366aa8d1ffc1a5f1011492",
     "src/routes/api/public/grid-forecast.ts": "sha256:a0ec37fdbe8e078d6369e38c6ec629a5527aa00ab9a443e7743aba1e25fd98cc",
     "src/routes/api/public/grid-now.ts": "sha256:a0640ff98a98cc7098718c59fe99300f873b9ba8de80339a92cfe04e1744a697",
     "src/routes/api/public/grid-regions.ts": "sha256:7887e85304b876c174cdab46ea560681db1514a95c3ced95641f6172baafbacd",

@@ -8,7 +8,7 @@ import { useNow } from "@/components/native";
 import { hasRegions } from "@/lib/gridStatus";
 import { Text } from "@/components/ui/Text";
 import { listGridRegions, type ListGridRegionsOutput } from "@/lib/api.gen";
-import { bandLabel, toBand } from "@/lib/grid";
+import { bandLabel, ordinal, toBand } from "@/lib/grid";
 import { readable } from "@/lib/layout";
 import { useSaved } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
@@ -26,6 +26,8 @@ export default function RegionsScreen() {
   const nowMs = useNow("minute").getTime();
   const regions = ranking.data?.regions ?? [];
   const worst = Math.max(150, ...regions.map((r) => r.intensity));
+  const mineIndex = regions.findIndex((r) => r.regionId === area.regionId);
+  const mine = regions[mineIndex];
 
   return (
     <FlatList<Region>
@@ -39,6 +41,27 @@ export default function RegionsScreen() {
         <View className="px-margin pb-inset">
           <Text className="font-display text-[34px] leading-[41px]">Regions</Text>
           <Text className="text-[15px] text-muted-foreground">Great Britain right now, cleanest first</Text>
+          {mine ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Your area, ${mine.regionName}: ${ordinal(mineIndex + 1)} cleanest of ${regions.length}, ${Math.round(mine.intensity)} grams, ${bandLabel(toBand(mine.band))}`}
+              onPress={() => router.push({ pathname: "/region/[id]", params: { id: String(mine.regionId), name: mine.regionName } })}
+              className="mt-inset min-h-[64px] flex-row items-center gap-item rounded-card bg-card px-inset py-item active:opacity-80"
+              style={{ borderWidth: 1, borderColor: c.border }}
+            >
+              <View className="h-[40px] w-[8px] justify-end">
+                <View style={{ width: 8, height: 6 + (mine.intensity / worst) * 34, borderRadius: 4, backgroundColor: bandColors[toBand(mine.band)].fill }} />
+              </View>
+              <View className="flex-1">
+                <Text className="font-semi text-[17px]">{mine.regionName}</Text>
+                <Text className="text-[13px] text-muted-foreground">{`Your area, ${ordinal(mineIndex + 1)} cleanest of ${regions.length}`}</Text>
+              </View>
+              <Text className="font-bold text-[17px]" style={{ fontVariant: ["tabular-nums"] }}>
+                {Math.round(mine.intensity)} g
+              </Text>
+              <SymbolView {...symbolProps("chevron.right")} size={14} tintColor={c.mutedForeground} />
+            </Pressable>
+          ) : null}
           {ranking.stale ? (
             <View className="-mx-margin">
               <SavedNotice kind={ranking.failure} savedAt={ranking.savedAt} nowMs={nowMs} onRetry={ranking.retry} retrying={ranking.retrying} />
