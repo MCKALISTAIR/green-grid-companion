@@ -15,7 +15,7 @@ import type { z } from 'zod/v4';
 import { apiError } from '@/lib/api-route';
 import type { GridNow } from '@/lib/api-schemas/grid';
 import { fetchGbEstimate, type GbEstimate } from '@/lib/elexonFallback';
-import { isNorthernIrelandPostcode, isValidPostcode } from '@/lib/postcode';
+import { isNorthernIrelandPostcode, isValidPostcode, offGridArea } from '@/lib/postcode';
 
 export const NATIONAL_REGION_ID = 0;
 const NATIONAL_NAME = 'Great Britain';
@@ -52,8 +52,16 @@ export async function regionIdForPostcode(postcode: string): Promise<number> {
   if (isNorthernIrelandPostcode(postcode)) {
     throw apiError(400, 'GridSense covers Great Britain only');
   }
+  // NESO has matched Isle of Man and Channel Islands codes to GB regions; they are not on the GB grid.
+  if (offGridArea(postcode)) throw apiError(400, 'GridSense covers Great Britain only');
   if (!isValidPostcode(postcode)) throw apiError(400, 'That does not look like a GB postcode');
-  const region = await upstream(() => getRegionalIntensity(postcode));
+  const region = await upstream(() =>
+    getRegionalIntensity(postcode).catch((error: unknown) => {
+      // NESO answers 400 "No postcode match can be found": the postcode is unknown, the feed is fine.
+      if ((error as { status?: unknown } | null)?.status === 400) return undefined;
+      throw error;
+    }),
+  );
   if (!region || typeof region.regionid !== 'number') {
     throw apiError(404, 'No grid region was found for that postcode');
   }

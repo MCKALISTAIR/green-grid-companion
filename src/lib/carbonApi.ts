@@ -219,7 +219,10 @@ const fetchWithNoCache = (url: string, signal?: AbortSignal) => fetchWithTimeout
 function assertOk(response: Response, what: string): void {
   if (response.ok) return;
   if (response.status === 429) throw new Error(`Too many requests (${what}: 429)`);
-  const error = new Error(`Failed to fetch ${what}: ${response.status}`);
+  // `status` lets callers tell NESO's "no postcode match" (400) from an outage.
+  const error = Object.assign(new Error(`Failed to fetch ${what}: ${response.status}`), {
+    status: response.status,
+  });
   if (response.status >= 500) nesoRequestFailures.add(error);
   throw error;
 }

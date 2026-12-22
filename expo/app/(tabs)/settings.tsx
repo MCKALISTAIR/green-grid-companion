@@ -1,23 +1,22 @@
 import * as WebBrowser from "expo-web-browser";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { ApiError, getAppLinks, getGridNow } from "@/lib/api.gen";
+import { getAppLinks, getGridNow } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { appVersion } from "@/lib/lovable-api";
+import { checkPostcode, lookupProblem } from "@/lib/postcode";
 import { GB_AREA, setArea, useSaved } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { useGridData } from "@/lib/useGridData";
 import { useScreenInsets } from "@/lib/useScreenInsets";
-
-const OUTWARD = /^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})?$/;
 
 export default function SettingsScreen() {
   const c = useThemeColors();
@@ -30,26 +29,22 @@ export default function SettingsScreen() {
   const links = useGridData("links", () => getAppLinks());
 
   const submit = async () => {
-    // Taken as typed: any case, with or without the space.
-    const clean = postcode.toUpperCase().replace(/\s+/g, "");
-    const match = OUTWARD.exec(clean);
-    if (/^BT\d/.test(clean)) return setProblem("GridSense covers Great Britain only, so Northern Ireland postcodes can't be used.");
-    if (!match?.[1]) return setProblem("Enter a GB postcode, such as EH1 or SW1A 1AA.");
+    if (busy) return;
+    const checked = checkPostcode(postcode);
+    if (!checked.ok) return setProblem(checked.problem);
+    const { outward } = checked;
     setProblem(null);
     setBusy(true);
     try {
-      const reading = await getGridNow({ postcode: match[1] });
+      const reading = await getGridNow({ postcode: outward });
       const previous = area;
-      setArea({ regionId: reading.regionId, regionName: reading.regionName, postcode: match[1] });
+      setArea({ regionId: reading.regionId, regionName: reading.regionName, postcode: outward });
       setPostcode("");
+      Keyboard.dismiss();
       success();
       toast.show({ message: `Area set to ${reading.regionName}`, action: { label: "Undo", onPress: () => setArea(previous) } });
     } catch (error) {
-      setProblem(
-        error instanceof ApiError && (error.status === 400 || error.status === 404)
-          ? "No grid region was found for that postcode. Check it and try again."
-          : "Couldn't look that postcode up. Check your connection and try again.",
-      );
+      setProblem(lookupProblem(error, outward));
     } finally {
       setBusy(false);
     }
@@ -93,10 +88,16 @@ export default function SettingsScreen() {
               textContentType="postalCode"
               autoComplete="postal-code"
               returnKeyType="done"
+              maxLength={12}
+              editable={!busy}
               onSubmitEditing={() => void submit()}
               className="min-h-[52px] text-[17px]"
             />
-            {problem ? <Text className="text-[15px] text-destructive">{problem}</Text> : null}
+            {problem ? (
+              <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-[15px] text-destructive">
+                {problem}
+              </Text>
+            ) : null}
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ disabled: busy || postcode.trim().length === 0, busy }}
