@@ -21,6 +21,7 @@ import {
   CUSTOM_ID,
   CUSTOM_MAX,
   CUSTOM_MIN,
+  dayInSentence,
   dayWord,
   deadlineAfter,
   durationLabel,
@@ -95,8 +96,8 @@ export default function PlanScreen() {
           ) : null}
 
           {best ? (
-            <View className="px-margin pt-group" accessible accessibilityLabel={`Start ${startsNow ? "now" : `${dayWord(best.start, nowMs)} at ${clock(best.start)}`}. Finishes at ${clock(best.end)}.`}>
-              <RNText style={{ fontFamily: fonts.semi, fontSize: 17, color: c.primary }}>{startsNow ? "Start now" : `Start ${dayWord(best.start, nowMs).toLowerCase()} at`}</RNText>
+            <View className="px-margin pt-group" accessible accessibilityLabel={`Start ${startsNow ? "now" : `${dayInSentence(best.start, nowMs)} at ${clock(best.start)}`}. Finishes at ${clock(best.end)}.`}>
+              <RNText style={{ fontFamily: fonts.semi, fontSize: 17, color: c.primary }}>{startsNow ? "Start now" : `Start ${dayInSentence(best.start, nowMs)} at`}</RNText>
               <RNText style={{ fontFamily: fonts.display, fontSize: 96, lineHeight: 112, letterSpacing: -4, color: c.foreground, fontVariant: ["tabular-nums"] }}>
                 {clock(best.start)}
               </RNText>
@@ -143,7 +144,7 @@ export default function PlanScreen() {
                 <>
                   <View className="min-h-[44px] flex-row items-center gap-stack">
                     <SymbolView {...symbolProps("bell.fill", { android: "notifications" })} size={20} tintColor={c.primary} />
-                    <Text className="flex-1 font-semi">{`Reminder set for ${dayWord(best.start, nowMs).toLowerCase()} at ${clock(best.start)}`}</Text>
+                    <Text className="flex-1 font-semi">{`Reminder set for ${dayInSentence(best.start, nowMs)} at ${clock(best.start)}`}</Text>
                   </View>
                   <Button
                     variant="tinted"

@@ -2,6 +2,7 @@ import { BottomSheet, Button, Host, Image, Text, VStack } from "@expo/ui/swift-u
 import {
   buttonStyle,
   controlSize,
+  fixedSize,
   font,
   foregroundStyle,
   frame,
@@ -28,12 +29,14 @@ export function NotificationPrimer({ when, symbol, title, body, onAnswer }: Noti
       <BottomSheet isPresented={primer.open} onIsPresentedChange={primer.setOpen} onDismiss={primer.onDismissed} fitToContents>
         <VStack spacing={14} modifiers={[padding({ horizontal: 28, top: 40, bottom: 12 }), presentationDragIndicator("visible")]}>
           <Image systemName={symbol} size={46} color={c.primary} />
-          <Text modifiers={[font({ textStyle: "title2", weight: "bold" }), multilineTextAlignment("center")]}>{title}</Text>
+          <Text modifiers={[font({ textStyle: "title2", weight: "bold" }), multilineTextAlignment("center"), fixedSize({ horizontal: false, vertical: true })]}>{title}</Text>
           <Text
             modifiers={[
               font({ textStyle: "body" }),
               foregroundStyle({ type: "hierarchical", style: "secondary" }),
               multilineTextAlignment("center"),
+              // Without this a sheet sized to its contents measures the text at one line and cuts it off.
+              fixedSize({ horizontal: false, vertical: true }),
               padding({ bottom: 14 }),
             ]}
           >

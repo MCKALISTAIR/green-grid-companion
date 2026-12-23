@@ -19,6 +19,7 @@ import {
   cleanestHourAhead,
   cleanestLabel,
   clock,
+  dayInSentence,
   dayWord,
   deadlineAfter,
   planChoice,
@@ -135,7 +136,7 @@ export default function NowScreen() {
                   <RNText style={{ fontFamily: fonts.semi, fontSize: 17, lineHeight: 24, color: onBand.ink, marginTop: space.stack }}>
                     {ahead.startIndex === 0
                       ? "This is the cleanest hour of the next 24."
-                      : `Cleanest hour ahead: ${dayWord(ahead.start, nowMs).toLowerCase()} ${clock(ahead.start)} to ${clock(ahead.end)}`}
+                      : `Cleanest hour ahead: ${dayInSentence(ahead.start, nowMs)} ${clock(ahead.start)} to ${clock(ahead.end)}`}
                   </RNText>
                 ) : null}
                 <RNText style={{ fontFamily: fonts.medium, fontSize: 13, color: onBand.soft, marginTop: space.item }}>
@@ -178,7 +179,7 @@ export default function NowScreen() {
             <Tape
               slots={day}
               accessibilityLabel={
-                cleanest ? `Forecast for the next 24 hours. Cleanest from ${clock(cleanest.start)}.` : "Forecast for the next 24 hours."
+                cleanest ? `Forecast for the next 24 hours. Cleanest from ${dayInSentence(cleanest.start, nowMs)} ${clock(cleanest.start)}.` : "Forecast for the next 24 hours."
               }
             />
           ) : unavailable ? null : forecast.failed ? (
@@ -190,7 +191,7 @@ export default function NowScreen() {
           {cleanest ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${cleanestLabel(chosen)}: ${dayWord(cleanest.start, nowMs)} ${clock(cleanest.start)} to ${clock(cleanest.end)}. Open the plan`}
+              accessibilityLabel={`${cleanestLabel(chosen)}: ${dayInSentence(cleanest.start, nowMs)} ${clock(cleanest.start)} to ${clock(cleanest.end)}. Open the plan`}
               onPress={() => router.navigate("/plan")}
               className="mx-margin mt-inset min-h-[64px] flex-row items-center gap-item rounded-card bg-card px-inset py-item active:opacity-80"
               style={{ borderWidth: 1, borderColor: c.border }}

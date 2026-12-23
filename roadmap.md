@@ -51,5 +51,6 @@
 - [x] 8. Share a reading or a planned time
 - [x] 9. Home Screen shortcuts
 - [x] 10. Your area pinned on Regions
-- [ ] Check on an iPhone: the location prompt, clean power alerts, reminders, sharing, Home Screen shortcuts and the places sheet. Waits for a new app build (location support is new native code).
+- [x] Checked on the iPhone simulator (23 Dec): first-launch prompt, location, places sheet, setting several reminders, clean power alerts switch, share sheet, Regions pin. Fixed lowercase weekdays and the cut-off reminder explainer.
+- [ ] Still unseen on a device: a reminder or clean power alert actually arriving, the press-and-hold shortcuts menu, and the app's own location prompt wording (the simulator shell shows a generic one). Needs the user's TestFlight build.
 - [ ] Publish the website again so the installed app can reach the location lookup and the corrected postcode answers: the user's decision.

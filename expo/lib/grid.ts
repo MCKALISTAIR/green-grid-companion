@@ -102,6 +102,12 @@ export function dayWord(iso: string, nowMs: number): string {
   return WEEKDAYS[d.getDay()] ?? "";
 }
 
+/** The day as it reads mid-sentence: "today", "tomorrow", or the weekday with its capital ("Friday"). */
+export function dayInSentence(iso: string, nowMs: number): string {
+  const word = dayWord(iso, nowMs);
+  return word === "Today" || word === "Tomorrow" ? word.toLowerCase() : word;
+}
+
 export function durationLabel(halfHours: number): string {
   const hours = Math.floor(halfHours / 2);
   const half = halfHours % 2 === 1;
@@ -223,14 +229,14 @@ export function cleanAlerts(slots: readonly Slot[], nowMs: number): CleanSpell[]
 export function shareReadingText(regionName: string, intensity: number, band: Band, ahead: Window | null, nowMs: number): string {
   const lines = [`${regionName}'s electricity is at ${Math.round(intensity)} gCO₂/kWh right now (${bandLabel(band).toLowerCase()}).`];
   if (ahead && ahead.startIndex > 0) {
-    lines.push(`Cleanest hour ahead: ${dayWord(ahead.start, nowMs).toLowerCase()} ${clock(ahead.start)} to ${clock(ahead.end)}.`);
+    lines.push(`Cleanest hour ahead: ${dayInSentence(ahead.start, nowMs)} ${clock(ahead.start)} to ${clock(ahead.end)}.`);
   }
   return `${lines.join(" ")}\n\nFrom GridSense`;
 }
 
 /** What the share sheet sends for a planned run. */
 export function sharePlanText(choice: PlanChoice, regionName: string, window: Window, nowMs: number): string {
-  const when = window.startIndex === 0 ? `now until ${clock(window.end)}` : `${dayWord(window.start, nowMs).toLowerCase()} ${clock(window.start)} to ${clock(window.end)}`;
+  const when = window.startIndex === 0 ? `now until ${clock(window.end)}` : `${dayInSentence(window.start, nowMs)} ${clock(window.start)} to ${clock(window.end)}`;
   return `Cleanest time to run ${choicePhrase(choice)} in ${regionName}: ${when}, averaging ${Math.round(window.average)} gCO₂/kWh.\n\nFrom GridSense`;
 }
 

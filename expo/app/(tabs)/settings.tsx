@@ -10,7 +10,7 @@ import { PermissionPrimer } from "@/components/os/PermissionPrimer";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { getAppLinks } from "@/lib/api.gen";
-import { clock, dayWord } from "@/lib/grid";
+import { clock, dayInSentence } from "@/lib/grid";
 import { readable } from "@/lib/layout";
 import { appVersion } from "@/lib/lovable-api";
 import { useNotificationPermission } from "@/lib/os/notifications";
@@ -88,7 +88,7 @@ export default function SettingsScreen() {
             ) : alertsOn ? (
               <Text className="text-[15px] text-muted-foreground">
                 {nextAlert
-                  ? `Next alert: ${dayWord(nextAlert.at, nowMs).toLowerCase()} at ${clock(nextAlert.at)}. `
+                  ? `Next alert: ${dayInSentence(nextAlert.at, nowMs)} at ${clock(nextAlert.at)}. `
                   : "No low-carbon spell is in the two-day forecast yet. "}
                 At most one a day, never between 22:00 and 07:00, from the forecast as it was when you last opened GridSense.
               </Text>

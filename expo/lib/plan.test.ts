@@ -86,3 +86,11 @@ test("a position outside Great Britain is said plainly", () => {
   expect(positionProblem({ status: 404 })).toContain("outside Great Britain");
   expect(positionProblem(new TypeError("Network request failed"))).toContain("Check your connection");
 });
+
+test("a weekday keeps its capital mid-sentence; today and tomorrow do not", async () => {
+  const { dayInSentence } = await import("./grid");
+  const now = new Date(2026, 11, 23, 21, 0).getTime(); // a Wednesday
+  expect(dayInSentence(new Date(2026, 11, 23, 23, 0).toISOString(), now)).toBe("today");
+  expect(dayInSentence(new Date(2026, 11, 24, 7, 0).toISOString(), now)).toBe("tomorrow");
+  expect(dayInSentence(new Date(2026, 11, 25, 20, 0).toISOString(), now)).toBe("Friday");
+});
