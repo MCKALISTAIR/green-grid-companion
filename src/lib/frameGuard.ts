@@ -1,8 +1,8 @@
 /**
  * BH-151: stop getgridsense.com being framed (clickjacking of Settings and
- * Delete account). The real fix is the `frame-ancestors 'none'` and
- * `X-Frame-Options: DENY` headers in public/_headers, but the host may ignore
- * that file and a <meta> CSP cannot set frame-ancestors, so the app also
+ * Delete account). Production HTML gets `frame-ancestors 'none'` and
+ * `X-Frame-Options: DENY` from src/server.ts, because Lovable ignores
+ * public/_headers. A <meta> CSP cannot set frame-ancestors, so the app also
  * refuses to render inside a frame on the production hosts.
  *
  * Lovable previews and local dev run the app in an iframe on purpose, so the
