@@ -35,7 +35,13 @@ export default function RegionsScreen() {
       contentInsetAdjustmentBehavior="automatic"
       data={regions}
       keyExtractor={(r) => String(r.regionId)}
-      contentContainerStyle={{ paddingTop: insets.top + space.inset, paddingBottom: insets.bottom + space.group, ...readable }}
+      contentContainerStyle={{
+        paddingTop: insets.top + space.inset,
+        paddingBottom: insets.bottom + space.group,
+        paddingLeft: insets.left,
+        paddingRight: insets.right,
+        ...readable,
+      }}
       refreshControl={<RefreshControl refreshing={ranking.refreshing} onRefresh={() => void ranking.refresh()} tintColor={c.mutedForeground} />}
       ListHeaderComponent={
         <View className="px-margin pb-inset">

@@ -75,7 +75,7 @@ export default function NowScreen() {
     <View className="flex-1 bg-background">
       {focused && band ? <StatusBar style="light" /> : null}
       <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + space.group }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + space.group, paddingLeft: insets.left, paddingRight: insets.right }}
         refreshControl={
           <RefreshControl
             refreshing={now.refreshing || forecast.refreshing}

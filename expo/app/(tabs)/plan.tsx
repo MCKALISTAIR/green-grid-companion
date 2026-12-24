@@ -82,7 +82,12 @@ export default function PlanScreen() {
     <View className="flex-1 bg-background">
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingTop: insets.top + space.inset, paddingBottom: insets.bottom + space.group }}
+        contentContainerStyle={{
+          paddingTop: insets.top + space.inset,
+          paddingBottom: insets.bottom + space.group,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        }}
         refreshControl={<RefreshControl refreshing={forecast.refreshing} onRefresh={() => void forecast.refresh()} tintColor={c.mutedForeground} />}
       >
         <View style={readable}>

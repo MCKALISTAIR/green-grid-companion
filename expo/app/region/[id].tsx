@@ -60,7 +60,12 @@ export default function RegionScreen() {
       <ScrollView
         className="flex-1 bg-background"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingTop: space.inset, paddingBottom: insets.bottom + space.group }}
+        contentContainerStyle={{
+          paddingTop: space.inset,
+          paddingBottom: insets.bottom + space.group,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        }}
         refreshControl={
           <RefreshControl
             refreshing={now.refreshing || forecast.refreshing}

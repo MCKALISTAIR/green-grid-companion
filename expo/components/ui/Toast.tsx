@@ -286,7 +286,7 @@ function ToastView({ item, superseded, leaving, bottomOffset, onGone }: ToastVie
 
   const countdown = item.action && !readerOn;
   return (
-    <View pointerEvents="box-none" style={styles.stage}>
+    <View pointerEvents="box-none" style={[styles.stage, { paddingLeft: space.margin + insets.left, paddingRight: space.margin + insets.right }]}>
       <GestureDetector gesture={pan}>
         <Animated.View
           onLayout={(e) => {
