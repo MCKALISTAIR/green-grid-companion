@@ -17,10 +17,25 @@ describe('/terms', () => {
     expect(termsSource).not.toMatch(/\[CONFIRM/);
     expect(termsSource).not.toMatch(/\bDRAFT\b/);
     expect(container.querySelector('[data-testid="confirm-marker"]')).toBeNull();
-    expect(container.textContent).toContain('12 October 2026');
+    expect(container.textContent).toContain('24 December 2026');
     expect(container.textContent).toContain('law of Scotland');
     expect(container.textContent).toContain('not liable');
     expect(container.textContent).not.toContain('Tesla');
+    expect(container.textContent).toContain('the GridSense iPhone app and the GridSense website');
+    expect(container.textContent).not.toContain('macOS');
+    expect(container.textContent).not.toContain('iPad');
+    expect(container.textContent).toContain('The iPhone app has no accounts');
+    expect(container.textContent).toContain(
+      'no sign-in, no Octopus Energy linking, and no account deletion',
+    );
+    expect(container.textContent).toContain(
+      'website still offers optional Google or Apple sign-in',
+    );
+    expect(container.textContent).toContain('Delete Account');
+    expect(container.textContent).toContain(
+      'Clean power alerts are scheduled on the phone from the forecast',
+    );
+    expect(container.textContent).not.toMatch(/planned on the phone/);
     expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute(
       'href',
       '/privacy',

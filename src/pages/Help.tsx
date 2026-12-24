@@ -49,6 +49,10 @@ export default function Help() {
         <motion.div variants={itemVariants}>
           <h1 className="text-2xl font-bold">Help & Tips</h1>
           <p className="text-muted-foreground">Quick answers to common questions</p>
+          <p className="text-sm text-muted-foreground pt-2">
+            These answers cover the GridSense iPhone app and the GridSense website. The iPhone app
+            has no accounts, no sign-in, and no Octopus Energy linking.
+          </p>
         </motion.div>
 
         <Accordion type="single" collapsible className="w-full space-y-3">
@@ -72,8 +76,13 @@ export default function Help() {
                     <strong>How do I change my region?</strong>
                   </p>
                   <p>
-                    Tap the region name at the top of the intensity card on Home. You can search by
-                    postcode, town name, or use your current location.
+                    On the iPhone app, open Settings. Enter a postcode, or tap Use my location. Use
+                    my location is optional. GridSense looks at roughly where you are, once, to pick
+                    your grid region. Your position isn&apos;t kept.
+                  </p>
+                  <p>
+                    On the website, tap the region name at the top of the intensity card on Home.
+                    You can search by postcode or town name, or use your current location.
                   </p>
 
                   <p className="pt-2">
@@ -124,7 +133,7 @@ export default function Help() {
                   <p className="pt-2">
                     <strong>How often does data update?</strong>
                   </p>
-                  <p>NESO updates the data every 30 minutes. Pull down on Home to refresh.</p>
+                  <p>NESO updates the data every 30 minutes. Pull down to refresh.</p>
 
                   <p className="pt-2">
                     <strong>Where does the data come from?</strong>
@@ -155,7 +164,8 @@ export default function Help() {
                     <strong>Navigation:</strong>
                   </p>
                   <p>
-                    Swipe or tap the tabs at the bottom to get to Plan, History, Rank and Settings.
+                    On the iPhone app, tap Now, Plan, Regions or Settings. On the website, swipe or
+                    tap Home, Plan, History, Rank and Settings.
                   </p>
                 </div>
               </AccordionContent>
@@ -174,25 +184,32 @@ export default function Help() {
                     <strong>How do I set up alerts?</strong>
                   </p>
                   <p>
-                    Go to Settings → Notifications. Turn on low intensity alerts for a nudge when
-                    the grid&apos;s clean, or high intensity alerts for a warning when it&apos;s
-                    dirty.
+                    On the iPhone app, open Settings and turn on Clean power alerts. You get a
+                    notification when a low-carbon spell starts in your area, at most once a day,
+                    and never between 22:00 and 07:00.
+                  </p>
+                  <p>
+                    On the website, go to Settings → Notifications. Turn on low intensity alerts for
+                    a nudge when the grid&apos;s clean, or high intensity alerts for a warning when
+                    it&apos;s dirty.
                   </p>
 
                   <p className="pt-2">
                     <strong>What are daily forecasts?</strong>
                   </p>
                   <p>
-                    A summary of the day&apos;s forecast, sent each morning at a time you choose.
+                    On the website, a summary of the day&apos;s forecast can be sent each morning at
+                    a time you choose. The iPhone app does not send a morning outlook.
                   </p>
 
                   <p className="pt-2">
                     <strong>Why aren't I receiving notifications?</strong>
                   </p>
                   <p>
-                    On iOS: Settings → GridSense → Notifications. On web: allow notifications in the
-                    browser for this site, then refresh. And check the alerts are switched on in the
-                    app.
+                    On the iPhone app: open the phone&apos;s Settings → GridSense → Notifications,
+                    and check Clean power alerts are on in GridSense. On the website: allow
+                    notifications in the browser for this site, then refresh, and check the alerts
+                    are switched on.
                   </p>
                 </div>
               </AccordionContent>
@@ -239,8 +256,9 @@ export default function Help() {
                     <strong>Footprint and Green Score</strong>
                   </p>
                   <p>
-                    Without a linked smart meter, your footprint is a rough benchmark from Ofgem
-                    typical usage for your home size. Your Green Score needs a linked Octopus meter,
+                    The iPhone app does not show a meter footprint or Green Score. On the website,
+                    without a linked smart meter, your footprint is a rough benchmark from Ofgem
+                    typical usage for your home size. Green Score needs a linked Octopus meter,
                     because it uses your real half-hourly usage. Both are guides only, not exact
                     measurements.
                   </p>
@@ -283,22 +301,28 @@ export default function Help() {
               value="saved-locations"
               className="border rounded-lg px-3 bg-card/40 hover:bg-card/70 transition-colors duration-200"
             >
-              <AccordionTrigger>Saved Locations</AccordionTrigger>
+              <AccordionTrigger>Saved places</AccordionTrigger>
               <AccordionContent>
                 <div className="space-y-3 text-sm">
                   <p>
-                    <strong>How do I save locations?</strong>
+                    <strong>How do I save a place?</strong>
                   </p>
                   <p>
-                    When changing your region, look for the "Save as..." option after selecting a
-                    region. Give it a name like "Home" or "Work" for quick access.
+                    On the iPhone app, open Settings and add a place with a postcode or Use my
+                    location. Saved places stay on that phone. They do not sync to an account.
+                  </p>
+                  <p>
+                    On the website, tap the region name on Home, then save the location. You can
+                    give it a name like Home or Work.
                   </p>
 
                   <p className="pt-2">
-                    <strong>Managing saved locations:</strong>
+                    <strong>Managing saved places:</strong>
                   </p>
                   <p>
-                    In Settings, open &quot;Manage Locations&quot; to rename or delete saved places.
+                    On the iPhone app, open Settings to switch or remove a saved place. On the
+                    website, open Manage Locations in Settings. If you sign in on the website, saved
+                    places can sync to your account.
                   </p>
                 </div>
               </AccordionContent>
@@ -322,14 +346,16 @@ export default function Help() {
                     <strong>Scene not loading:</strong>
                   </p>
                   <p>
-                    Try restarting the app. The animated scene is quite demanding, so it may be
-                    simplified on older devices.
+                    Try restarting GridSense. On the website, the animated scene is quite demanding,
+                    so it may be simplified on older devices.
                   </p>
 
                   <p className="pt-2">
-                    <strong>Integration issues:</strong>
+                    <strong>Octopus on the website:</strong>
                   </p>
-                  <p>{OCTOPUS_HELP_COPY.troubleshooting}</p>
+                  <p>
+                    The iPhone app does not link Octopus Energy. {OCTOPUS_HELP_COPY.troubleshooting}
+                  </p>
                 </div>
               </AccordionContent>
             </AccordionItem>
@@ -343,6 +369,10 @@ export default function Help() {
               <AccordionTrigger>{OCTOPUS_HELP_COPY.itemTitle}</AccordionTrigger>
               <AccordionContent>
                 <div className="space-y-3 text-sm">
+                  <p>
+                    Linking Octopus Energy is a website feature. The iPhone app does not link
+                    Octopus Energy.
+                  </p>
                   <p>{OCTOPUS_HELP_COPY.need}</p>
                   <p>
                     {OCTOPUS_HELP_COPY.apiKey}{' '}
@@ -375,26 +405,34 @@ export default function Help() {
                     <strong>What data do you collect?</strong>
                   </p>
                   <p>
-                    We use your location to find your grid region and local weather. We round it to
-                    about 1 km before it leaves your device, and only keep the first half of your
-                    postcode. Lookups go to postcodes.io and OpenStreetMap (region and place names),
-                    Open-Meteo through our server (weather) and NESO&apos;s Carbon Intensity API
-                    (postcode area only). If you sign in, your saved places sync to your account; if
-                    you turn on alerts, we store your postcode area to send them.
-                  </p>
-
-                  <p className="pt-2">
-                    <strong>Account data:</strong>
+                    On the iPhone app, Use my location is optional. GridSense looks at roughly where
+                    you are, once, to pick your grid region. Your position isn&apos;t kept. You can
+                    enter a postcode instead. Places, reminders and alerts stay on your phone.
                   </p>
                   <p>
-                    Octopus: you paste your account number and API key. The key is sent once over
-                    HTTPS and stored encrypted on our servers (never on your device). Only our
-                    server-side functions can decrypt it, and we use it only to fetch your meter
-                    data. You can remove it at any time by disconnecting.
+                    On the website, we use your location to find your grid region and local weather.
+                    We round it to about 1 km before it leaves your device, and only keep the first
+                    half of your postcode. Lookups go to postcodes.io and OpenStreetMap (region and
+                    place names), Open-Meteo through our server (weather) and NESO&apos;s Carbon
+                    Intensity API (postcode area only). If you sign in on the website, your saved
+                    places sync to your account. If you turn on website alerts, we store your
+                    postcode area to send them.
                   </p>
 
                   <p className="pt-2">
-                    For full details, see our Privacy Policy in Settings → Resources.
+                    <strong>Website account data:</strong>
+                  </p>
+                  <p>
+                    The iPhone app has no accounts. On the website, Octopus is optional: you paste
+                    your account number and API key. The key is sent once over HTTPS and stored
+                    encrypted on our servers (never on your device). Only our server-side functions
+                    can decrypt it, and we use it only to fetch your meter data. You can remove it
+                    at any time by disconnecting.
+                  </p>
+
+                  <p className="pt-2">
+                    For full details, see the Privacy Policy. On the iPhone app it is in Settings.
+                    On the website it is in Settings → Resources.
                   </p>
                 </div>
               </AccordionContent>
