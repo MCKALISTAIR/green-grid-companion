@@ -44,7 +44,12 @@ export default function SettingsScreen() {
         className="flex-1 bg-background"
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingTop: insets.top + space.inset, paddingBottom: insets.bottom + space.group }}
+        contentContainerStyle={{
+          paddingTop: insets.top + space.inset,
+          paddingBottom: insets.bottom + space.group,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        }}
       >
         <View style={readable}>
           <Text className="px-margin font-display text-[34px] leading-[41px]">Settings</Text>

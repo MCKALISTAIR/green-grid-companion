@@ -21,7 +21,12 @@ export default function WelcomeScreen() {
       <ScrollView
         className="flex-1 bg-background"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingTop: insets.top + space.pause, paddingBottom: insets.bottom + space.group }}
+        contentContainerStyle={{
+          paddingTop: insets.top + space.pause,
+          paddingBottom: insets.bottom + space.group,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        }}
       >
         <View style={readable} className="px-margin">
           <Text className="font-display text-[34px] leading-[41px]">Where do you use power?</Text>

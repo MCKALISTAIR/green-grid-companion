@@ -14,7 +14,15 @@ export default function PlacesScreen() {
   // An iPhone sheet starts below the status bar by itself; a full-screen modal elsewhere does not.
   const top = Platform.OS === "ios" ? space.group : insets.top + space.inset;
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingTop: top, paddingBottom: insets.bottom + space.group }}>
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerStyle={{
+        paddingTop: top,
+        paddingBottom: insets.bottom + space.group,
+        paddingLeft: insets.left,
+        paddingRight: insets.right,
+      }}
+    >
       <View style={readable} className="px-margin">
         <View className="flex-row items-center pb-item">
           <Text className="flex-1 font-display text-[28px] leading-[34px]">Your places</Text>
