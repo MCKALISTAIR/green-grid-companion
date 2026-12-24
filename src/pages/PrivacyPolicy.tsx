@@ -36,7 +36,7 @@ export default function PrivacyPolicy() {
 
       <div className="p-4 max-w-2xl mx-auto space-y-6 lg:pb-6 animate-page-enter">
         <div className="space-y-2">
-          <p className="text-muted-foreground">Last updated: 29 October 2026</p>
+          <p className="text-muted-foreground">Last updated: 24 December 2026</p>
           <p>
             Hello! I'm Alistair McKay. Apps should be honest and respectful of your data. As a
             hobbyist developer, I built GridSense to help you track energy intensity, not to track
@@ -125,8 +125,8 @@ export default function PrivacyPolicy() {
               coordinates are rounded to about 1 km on your device before they are sent anywhere.
               The rounded coordinates go to <code>postcodes.io</code> (or OpenStreetMap&apos;s
               Nominatim, if postcodes.io can&apos;t place you) to find your postcode outcode (e.g.,
-              "CF10"), and through our server to Open-Meteo for your local weather. Only the outcode
-              is sent to NESO&apos;s Carbon Intensity API.
+              "CF10"). They also go to Open-Meteo for your local weather, either from the app or
+              through our server. Only the outcode is sent to NESO&apos;s Carbon Intensity API.
             </p>
             <p>
               <span className="font-semibold text-foreground">Postcodes you enter:</span> When you
@@ -166,12 +166,35 @@ export default function PrivacyPolicy() {
                 data for your region.
               </li>
               <li>
+                <strong>Elexon BMRS:</strong> Live generation mix, grid demand and frequency, and a
+                backup intensity estimate if NESO is unavailable. This is public grid data, not your
+                personal data.
+              </li>
+              <li>
+                <strong>Open-Meteo:</strong> Local weather for the scene and weather widget, using
+                coordinates rounded to about 1 km.
+              </li>
+              <li>
                 <strong>Octopus Energy API:</strong> To securely fetch your smart meter consumption
                 data (only if you voluntarily link your account).
               </li>
               <li>
                 <strong>Postcodes.io:</strong> looks up your region from your location (if you use
                 &quot;Current Location&quot;) or from a postcode you enter.
+              </li>
+              <li>
+                <strong>OpenStreetMap Nominatim:</strong> Place search, and a fallback if
+                postcodes.io cannot place your rounded location.
+              </li>
+              <li>
+                <strong>Supabase:</strong> Hosts accounts, sign-in sessions, saved preferences,
+                optional alerts, and encrypted Octopus Energy keys and meter data.
+              </li>
+              <li>
+                <strong>Sentry:</strong> Crash reports from the website, so we can fix bugs. Reports
+                include what went wrong and the device type, not your name. Locations, postcodes and
+                sign-in tokens are removed first. Speed measurements and masked session replays run
+                only if you accept the privacy choice.
               </li>
               <li>
                 <strong>Google & Apple OAuth:</strong> For secure authentication. We receive only
@@ -188,11 +211,11 @@ export default function PrivacyPolicy() {
         <div className="space-y-1">
           <h2 className="text-lg font-semibold flex items-center gap-2">
             <UserCheck className="w-5 h-5 text-primary" />
-            Your Rights (GDPR)
+            Your Rights (UK GDPR)
           </h2>
           <p className="text-sm text-muted-foreground">
-            Under the General Data Protection Regulation (GDPR), you have the following rights
-            regarding your personal data:
+            Under the UK General Data Protection Regulation (UK GDPR) and the Data Protection Act
+            2018, you have the following rights regarding your personal data:
           </p>
         </div>
 
@@ -280,6 +303,19 @@ export default function PrivacyPolicy() {
               support@getgridsense.com
             </a>
             .
+          </p>
+          <p>
+            If you are unhappy with how we have handled your personal data, you can complain to the
+            UK Information Commissioner&apos;s Office (ICO) at{' '}
+            <a
+              href="https://ico.org.uk/make-a-complaint/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline"
+            >
+              ico.org.uk
+            </a>
+            . We would appreciate the chance to put things right first.
           </p>
         </div>
       </div>
