@@ -1,10 +1,12 @@
 # GridSense Terms of Use
 
-**Last updated:** 12 October 2026
+**Last updated:** 24 December 2026
 
 ## 1. About these terms
 
-These terms cover your use of the GridSense website (https://gridsense-app.lovable.app), the GridSense iPhone and iPad app and widget, and the GridSense macOS menu-bar app (together, "**GridSense**").
+These terms cover your use of the GridSense website, the GridSense iPhone app, and the GridSense macOS menu-bar app (together, "**GridSense**").
+
+The iPhone app has no accounts. It has no sign-in, no Octopus Energy linking, and no account deletion. The website still offers optional Google or Apple sign-in, optional Octopus Energy linking, and account deletion in Settings.
 
 GridSense is provided by **Alistair McKay**, a sole developer in the United Kingdom ("**I**", "**me**" or "**we**"). You can contact me at **support@getgridsense.com**.
 
@@ -31,7 +33,11 @@ GridSense **doesn't give financial, energy-tariff, electrical-safety, environmen
 
 You decide when to use your appliances. GridSense doesn't know your tariff (unless your supplier's data says otherwise), so it can't promise that using energy at a "greener" time will cost you less.
 
-## 3. Your account
+## 3. Accounts
+
+The GridSense iPhone app has no accounts. You do not sign in, you cannot link Octopus Energy, and there is no account to delete.
+
+On the website:
 
 - You can use most of GridSense without an account. Some features need a session or sign-in through **Google** or **Apple**. Your use of those sign-in services is also covered by their own terms.
 - You must be **13 or over** to sign in or link an energy account.
@@ -40,9 +46,11 @@ You decide when to use your appliances. GridSense doesn't know your tariff (unle
 
 ## 4. Linking third-party accounts
 
-GridSense lets you **optionally** link other accounts, currently **Octopus Energy**.
+The iPhone app does not link other accounts.
 
-If you link an account:
+On the website, GridSense lets you **optionally** link other accounts, currently **Octopus Energy**.
+
+If you link an account on the website:
 
 - You confirm that the account is **yours**, or that you have the account holder's permission.
 - You authorise GridSense to use the credentials you provide (for Octopus, your account number and API key) to **read** the data needed for the feature, such as meter details, half-hourly consumption and smart-charging times. GridSense doesn't change your supplier account, tariff or devices.
@@ -63,7 +71,7 @@ GridSense uses open data and third-party services. I'm grateful to:
 - **Place search:** © **OpenStreetMap contributors**, data available under the Open Database Licence (https://www.openstreetmap.org/copyright), via the Nominatim service.
 - **Postcode lookups:** postcodes.io, using the ONS Postcode Directory. Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026. Source: Office for National Statistics licensed under the Open Government Licence v.3.0.
 - **Live generation mix, grid demand and frequency** (where shown): _Contains BMRS data © Elexon Limited copyright and database right 2026_, used under the [BMRS Data Licence](https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/). Small-scale (embedded) solar and wind estimates: _Supported by National Energy SO Open Data_, used under the [NESO Open Data Licence v1.0](https://www.neso.energy/data-portal/neso-open-licence).
-- **Energy consumption:** Octopus Energy API, only if you link your account.
+- **Energy consumption:** Octopus Energy API, only if you link your account on the website.
 
 The same attribution appears in the app under **Settings**.
 
@@ -104,7 +112,7 @@ If GridSense digital content damages your device or other digital content becaus
 
 ## 11. Ending your use
 
-You can stop using GridSense at any time and delete your account in Settings. I may end or suspend your access if you seriously or repeatedly break these terms. Sections 2, 6, 8, 10 and 13 continue to apply after your use ends.
+You can stop using GridSense at any time. On the website you can delete your account in Settings. The iPhone app has no account to delete; deleting the app removes the settings stored on that phone. I may end or suspend your access if you seriously or repeatedly break these terms. Sections 2, 6, 8, 10 and 13 continue to apply after your use ends.
 
 ## 12. Apple App Store
 
