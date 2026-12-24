@@ -21,7 +21,6 @@ import {
 } from '@/components/settings/settingsMotion';
 import { SettingsBadgesSection } from '@/components/settings/SettingsBadgesSection';
 import { SettingsHouseholdSection } from '@/components/settings/SettingsHouseholdSection';
-import { SettingsDesktopCompanion } from '@/components/settings/SettingsDesktopCompanion';
 import { SettingsPreferencesSection } from '@/components/settings/SettingsPreferencesSection';
 import { SettingsResourcesSection } from '@/components/settings/SettingsResourcesSection';
 import { SettingsSupportSection } from '@/components/settings/SettingsSupportSection';
@@ -81,8 +80,6 @@ export default function Settings() {
     });
   };
 
-  const isMac = typeof navigator !== 'undefined' && navigator.userAgent.includes('Macintosh');
-
   return (
     <div className="page-shell page-shell--fit">
       <motion.div
@@ -121,8 +118,6 @@ export default function Settings() {
           customAnnualKwh={customAnnualKwh}
           setCustomAnnualKwh={setCustomAnnualKwh}
         />
-
-        {isMac && <SettingsDesktopCompanion />}
 
         <SettingsPreferencesSection
           tone={tone}

@@ -183,8 +183,8 @@ export default function PrivacyPolicy() {
               history of where you have been. Your selected region is stored locally on your device
               so you don't have to select it every time you open GridSense. If you sign in on the
               website, your saved and recent places also sync to your account. If you turn on
-              website alerts, we store your postcode outcode to send them. iPhone app alerts are
-              planned on the phone, so we do not store a postcode to send those.
+              website alerts, we store your postcode outcode to send them. The iPhone app schedules
+              Clean power alerts on the phone, so we do not store a postcode to send those.
             </p>
           </CardContent>
         </Card>

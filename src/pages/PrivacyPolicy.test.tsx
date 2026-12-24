@@ -45,5 +45,9 @@ describe('/privacy', () => {
     expect(screen.getByText(/looks at roughly where you are, once/)).toBeInTheDocument();
     expect(screen.getByText(/Your position isn't kept/)).toBeInTheDocument();
     expect(screen.getByText(/Delete Account/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/The iPhone app schedules Clean power alerts on the phone/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/planned on the phone/)).not.toBeInTheDocument();
   });
 });

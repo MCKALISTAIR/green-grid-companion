@@ -61,7 +61,7 @@ If you link an account on the website:
 
 ## 5. Notifications
 
-Notifications are optional, and you can turn them off at any time. On the iPhone app they are planned on the phone from the forecast. On the website they can also use the notification settings you choose there. They depend on Apple's and your device's notification services, and on third-party data. They may arrive late, arrive more than once, or not arrive at all. Don't rely on them for anything time-critical.
+Notifications are optional, and you can turn them off at any time. On the iPhone app, Clean power alerts are scheduled on the phone from the forecast. On the website they can also use the notification settings you choose there. They depend on Apple's and your device's notification services, and on third-party data. They may arrive late, arrive more than once, or not arrive at all. Don't rely on them for anything time-critical.
 
 ## 6. Data sources and attribution
 

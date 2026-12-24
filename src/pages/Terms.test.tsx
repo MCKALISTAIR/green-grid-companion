@@ -32,6 +32,10 @@ describe('/terms', () => {
       'website still offers optional Google or Apple sign-in',
     );
     expect(container.textContent).toContain('Delete Account');
+    expect(container.textContent).toContain(
+      'Clean power alerts are scheduled on the phone from the forecast',
+    );
+    expect(container.textContent).not.toMatch(/planned on the phone/);
     expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute(
       'href',
       '/privacy',
