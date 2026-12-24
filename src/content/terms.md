@@ -4,7 +4,7 @@
 
 ## 1. About these terms
 
-These terms cover your use of the GridSense website, the GridSense iPhone app, and the GridSense macOS menu-bar app (together, "**GridSense**").
+These terms cover your use of the GridSense iPhone app and the GridSense website (together, "**GridSense**").
 
 The iPhone app has no accounts. It has no sign-in, no Octopus Energy linking, and no account deletion. The website still offers optional Google or Apple sign-in, optional Octopus Energy linking, and account deletion in Settings.
 
@@ -22,8 +22,9 @@ GridSense shows **forecast and estimated** carbon intensity, generation mix and 
 
 - Carbon intensity figures are **forecasts and estimates** published by the National Energy System Operator (NESO). They can be revised, delayed or wrong.
 - Where NESO hasn't published an "actual" figure, GridSense may **estimate one from the generation mix**, using its own emission factors.
-- Your **carbon footprint**, savings, Green Score, "now or wait" answers, appliance and EV-charging comparisons, household-average figures and similar outputs are **GridSense's own calculations**. They use approximations and assumptions, so treat them as a guide only.
-- Weather is provided by Open-Meteo and may not match conditions where you are.
+- "Now or wait" answers, appliance comparisons and similar outputs are **GridSense's own calculations**. They use approximations and assumptions, so treat them as a guide only.
+- On the website, **carbon footprint**, savings, Green Score and household-average figures are also GridSense's own calculations.
+- On the website, weather is provided by Open-Meteo and may not match conditions where you are.
 
 GridSense **doesn't give financial, energy-tariff, electrical-safety, environmental-reporting or other professional advice**. It **doesn't control any of your devices**. Don't rely on it:
 
@@ -31,7 +32,7 @@ GridSense **doesn't give financial, energy-tariff, electrical-safety, environmen
 - to choose or switch an energy tariff or supplier;
 - for formal carbon or emissions reporting (for example, business or regulatory reporting).
 
-You decide when to use your appliances. GridSense doesn't know your tariff (unless your supplier's data says otherwise), so it can't promise that using energy at a "greener" time will cost you less.
+You decide when to use your appliances. GridSense doesn't know your tariff, unless you have linked Octopus Energy on the website and your supplier's data says otherwise, so it can't promise that using energy at a "greener" time will cost you less.
 
 ## 3. Accounts
 
@@ -60,20 +61,20 @@ If you link an account on the website:
 
 ## 5. Notifications
 
-Push and on-device notifications are optional, and you can turn them off at any time. They depend on Apple's and your device's notification services, and on third-party data. They may arrive late, arrive more than once, or not arrive at all. Don't rely on them for anything time-critical.
+Notifications are optional, and you can turn them off at any time. On the iPhone app they are planned on the phone from the forecast. On the website they can also use the notification settings you choose there. They depend on Apple's and your device's notification services, and on third-party data. They may arrive late, arrive more than once, or not arrive at all. Don't rely on them for anything time-critical.
 
 ## 6. Data sources and attribution
 
 GridSense uses open data and third-party services. I'm grateful to:
 
 - **Carbon intensity and generation-mix data:** _Carbon Intensity API, National Energy System Operator (NESO)_, https://carbonintensity.org.uk, licensed under **Creative Commons Attribution 4.0 (CC BY 4.0)**, https://creativecommons.org/licenses/by/4.0/. GridSense **adapts** this data. It combines regions, builds forecast windows, calculates footprints and, where no actual value is published, estimates intensity from the generation mix. NESO doesn't endorse GridSense or its calculations.
-- **Weather data:** _Weather data by Open-Meteo.com_ (https://open-meteo.com), licensed under **CC BY 4.0**. Open-Meteo's free API is for non-commercial use; GridSense is free and has no ads or subscriptions.
-- **Place search:** © **OpenStreetMap contributors**, data available under the Open Database Licence (https://www.openstreetmap.org/copyright), via the Nominatim service.
+- **Weather data on the website:** _Weather data by Open-Meteo.com_ (https://open-meteo.com), licensed under **CC BY 4.0**. Open-Meteo's free API is for non-commercial use; GridSense is free and has no ads or subscriptions.
+- **Place search on the website:** © **OpenStreetMap contributors**, data available under the Open Database Licence (https://www.openstreetmap.org/copyright), via the Nominatim service.
 - **Postcode lookups:** postcodes.io, using the ONS Postcode Directory. Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026. Source: Office for National Statistics licensed under the Open Government Licence v.3.0.
 - **Live generation mix, grid demand and frequency** (where shown): _Contains BMRS data © Elexon Limited copyright and database right 2026_, used under the [BMRS Data Licence](https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/). Small-scale (embedded) solar and wind estimates: _Supported by National Energy SO Open Data_, used under the [NESO Open Data Licence v1.0](https://www.neso.energy/data-portal/neso-open-licence).
 - **Energy consumption:** Octopus Energy API, only if you link your account on the website.
 
-The same attribution appears in the app under **Settings**.
+The iPhone app credits NESO in **Settings**. The website shows the fuller attribution in **Settings**.
 
 ## 7. Acceptable use
 
@@ -92,7 +93,7 @@ GridSense's design, code, artwork and text belong to me or my licensors. You may
 
 ## 9. Availability and changes
 
-GridSense is provided **"as is" and "as available"**. I'm a sole developer, so I can't promise it'll always be available, error-free or up to date. Third-party data sources can change, stop or be withdrawn. I may change, pause or stop GridSense or any feature. If I'm going to shut GridSense down, I'll try to give reasonable notice so you can download your data.
+GridSense is provided **"as is" and "as available"**. I'm a sole developer, so I can't promise it'll always be available, error-free or up to date. Third-party data sources can change, stop or be withdrawn. I may change, pause or stop GridSense or any feature. If I'm going to shut GridSense down, I'll try to give reasonable notice. On the website, that notice is so you can download your data.
 
 ## 10. Our responsibility to you
 

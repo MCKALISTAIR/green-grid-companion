@@ -20,6 +20,10 @@ export default function FeatureGuides() {
         <div>
           <h1 className="text-2xl font-bold">Feature Guides</h1>
           <p className="text-muted-foreground">In-depth guides for each major feature</p>
+          <p className="text-sm text-muted-foreground pt-2">
+            Some of these guides describe the GridSense website. The iPhone app has no accounts, no
+            sign-in, and no Octopus Energy linking.
+          </p>
         </div>
 
         <div className="grid gap-3">

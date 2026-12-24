@@ -21,6 +21,9 @@ describe('/terms', () => {
     expect(container.textContent).toContain('law of Scotland');
     expect(container.textContent).toContain('not liable');
     expect(container.textContent).not.toContain('Tesla');
+    expect(container.textContent).toContain('the GridSense iPhone app and the GridSense website');
+    expect(container.textContent).not.toContain('macOS');
+    expect(container.textContent).not.toContain('iPad');
     expect(container.textContent).toContain('The iPhone app has no accounts');
     expect(container.textContent).toContain(
       'no sign-in, no Octopus Energy linking, and no account deletion',
