@@ -13,6 +13,13 @@ describe('AnalogIntensityMeter', () => {
     expect(meter).toHaveAttribute('aria-valuetext', expect.stringContaining('15 grams'));
   });
 
+  it('draws the needle inside the clipped dial, not as a separate element below it', () => {
+    render(<AnalogIntensityMeter intensity={35} />);
+    const dial = screen.getByTestId('analog-meter-dial');
+    expect(screen.getByTestId('analog-meter-needle').closest('svg')).toBe(dial);
+    expect(dial).toHaveClass('overflow-hidden');
+  });
+
   it('renders for high carbon intensity', () => {
     render(<AnalogIntensityMeter intensity={250} isInk={true} />);
     const meter = screen.getByRole('meter');
