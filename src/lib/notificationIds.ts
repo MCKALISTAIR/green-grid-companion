@@ -48,6 +48,15 @@ export function plannerReminderId(startTimeMs: number): number {
   );
 }
 
+/**
+ * One ID per clean window, keyed on the window's start (not the notification time),
+ * so Home's Now-or-Wait card and Power Planner see each other's reminder, and
+ * scheduling the same window again replaces the reminder rather than duplicating it.
+ */
+export function cleanWindowReminderId(windowStart: Date): number {
+  return plannerReminderId(windowStart.getTime());
+}
+
 export function isGreenAlertId(id: number): boolean {
   return id >= NOTIFICATION_IDS.GREEN_ALERT_MIN && id <= NOTIFICATION_IDS.GREEN_ALERT_MAX;
 }

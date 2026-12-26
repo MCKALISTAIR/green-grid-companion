@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 import { useEnergyFacts } from '@/hooks/useEnergyFacts';
 import { voiceNowOrWait } from '@/lib/voice/nowOrWaitVoice';
 import { markUsefulMoment } from '@/lib/firstLaunch';
-import { plannerReminderId } from '@/lib/notificationIds';
+import { cleanWindowReminderId } from '@/lib/notificationIds';
 import { formatLondonTime } from '@/lib/londonTime';
 import { useHaptics } from '@/hooks/useHaptics';
 import { logger } from '@/lib/logger';
@@ -52,7 +52,7 @@ export function NowOrWaitDecision({ intensity, forecast, lastUpdated }: NowOrWai
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const reminderTargetTime = decision.windowStart;
-  const reminderId = reminderTargetTime ? plannerReminderId(reminderTargetTime.getTime()) : null;
+  const reminderId = reminderTargetTime ? cleanWindowReminderId(reminderTargetTime) : null;
 
   useEffect(() => {
     let cancelled = false;

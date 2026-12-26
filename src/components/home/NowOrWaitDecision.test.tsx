@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { TestRouter } from '@/test/TestRouter';
 import { NowOrWaitDecision } from './NowOrWaitDecision';
 import type { ForecastData } from '@/lib/carbonApi';
+import { cleanWindowReminderId } from '@/lib/notificationIds';
 
 const mockSchedule = vi.fn().mockResolvedValue(undefined);
 const mockCancel = vi.fn().mockResolvedValue(undefined);
@@ -29,6 +30,7 @@ vi.mock('@/hooks/useHaptics', () => ({
 describe('NowOrWaitDecision', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetPending.mockResolvedValue({ notifications: [] });
   });
 
   const HALF_HOUR_MS = 30 * 60_000;
@@ -51,6 +53,8 @@ describe('NowOrWaitDecision', () => {
 
   // 250 for the next 3 hours, then a much cleaner 4-hour stretch: the card says wait.
   const waitForecast = forecastFrom([...flat(6, 250), ...flat(8, 60), ...flat(34, 260)]);
+  /** The best 3-hour window starts with the cleaner stretch, 6 slots in. */
+  const windowStart = new Date(slotStartMs + 6 * HALF_HOUR_MS);
 
   function renderDecision() {
     render(
@@ -79,8 +83,19 @@ describe('NowOrWaitDecision', () => {
 
     await waitFor(() => {
       expect(mockRequestPermissions).toHaveBeenCalled();
-      expect(mockSchedule).toHaveBeenCalled();
+      expect(mockSchedule).toHaveBeenCalledWith({
+        notifications: [expect.objectContaining({ id: cleanWindowReminderId(windowStart) })],
+      });
     });
+  });
+
+  it('shows a reminder already set for this window (e.g. from Planner) as set', async () => {
+    mockGetPending.mockResolvedValue({
+      notifications: [{ id: cleanWindowReminderId(windowStart) }],
+    });
+    renderDecision();
+
+    expect(await screen.findByRole('button', { name: /Cancel reminder/i })).toBeInTheDocument();
   });
 
   it('cancels scheduled reminder on second click', async () => {

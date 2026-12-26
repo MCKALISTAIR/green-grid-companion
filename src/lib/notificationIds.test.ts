@@ -3,6 +3,7 @@ import {
   greenAlertId,
   highAlertId,
   plannerReminderId,
+  cleanWindowReminderId,
   isGreenAlertId,
   isHighAlertId,
   isPlannerReminderId,
@@ -28,6 +29,15 @@ describe('notificationIds', () => {
     expect(isPlannerReminderId(id)).toBe(true);
     expect(isGreenAlertId(id)).toBe(false);
     expect(isHighAlertId(id)).toBe(false);
+  });
+
+  it('keys clean-window reminders on the window start, in the planner range', () => {
+    const start = '2026-09-20T16:00:00Z';
+    const id = cleanWindowReminderId(new Date(start));
+    expect(id).toBe(plannerReminderId(Date.parse(start)));
+    expect(isPlannerReminderId(id)).toBe(true);
+    // Home and Planner build their own Date for the same window: still one ID.
+    expect(cleanWindowReminderId(new Date(Date.parse(start)))).toBe(id);
   });
 
   it('is deterministic for the same timestamp', () => {
