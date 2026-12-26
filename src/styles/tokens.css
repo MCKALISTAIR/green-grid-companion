@@ -1,0 +1,559 @@
+/*
+ * Theme mapping (@custom-variant, @theme), design tokens in :root / .dark, and the
+ * base layer. Tailwind v4 utilities read the HSL channel triplets defined here.
+ * Imported by src/styles.css; the import order there is the cascade order.
+ */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * GridSense design tokens stay HSL channel triplets in :root / .dark (below), read as
+ * hsl(var(--token)) across components and scene art. This block maps them to utilities.
+ */
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  /* Tailwind v3 defaults, kept so existing rounded-xl/2xl/3xl surfaces do not change. */
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-on-tint: hsl(var(--primary-on-tint));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-ring-offset-background: hsl(var(--background));
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --color-intensity-very-low: hsl(var(--intensity-very-low));
+  --color-intensity-low: hsl(var(--intensity-low));
+  --color-intensity-moderate: hsl(var(--intensity-moderate));
+  --color-intensity-high: hsl(var(--intensity-high));
+  --color-intensity-very-high: hsl(var(--intensity-very-high));
+  --color-intensity-very-low-text: hsl(var(--intensity-very-low-text));
+  --color-intensity-low-text: hsl(var(--intensity-low-text));
+  --color-intensity-moderate-text: hsl(var(--intensity-moderate-text));
+  --color-intensity-high-text: hsl(var(--intensity-high-text));
+  --color-intensity-very-high-text: hsl(var(--intensity-very-high-text));
+
+  --color-gen-wind: hsl(var(--gen-wind));
+  --color-gen-solar: hsl(var(--gen-solar));
+  --color-gen-nuclear: hsl(var(--gen-nuclear));
+  --color-gen-gas: hsl(var(--gen-gas));
+  --color-gen-coal: hsl(var(--gen-coal));
+  --color-gen-hydro: hsl(var(--gen-hydro));
+  --color-gen-biomass: hsl(var(--gen-biomass));
+  --color-gen-imports: hsl(var(--gen-imports));
+  --color-gen-other: hsl(var(--gen-other));
+}
+
+@theme {
+  --font-sans:
+    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif:
+    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    'Inconsolata', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+
+  /* Same values as the :root shadow tokens; the names keep their pre-upgrade sizes. */
+  --shadow-sm: 0 1px 2px 0 hsl(210 20% 20% / 0.04);
+  --shadow-md: 0 8px 20px -8px hsl(210 20% 20% / 0.12);
+  --shadow-lg: 0 16px 40px -12px hsl(210 20% 20% / 0.14);
+  --shadow-xl: 0 24px 56px -16px hsl(210 20% 20% / 0.18);
+
+  /* Tailwind v3 sizes for the names whose scale moved in v4. */
+  --blur-sm: 4px;
+  --drop-shadow-sm: 0 1px 1px rgb(0 0 0 / 0.05);
+}
+
+/* Tailwind v3 behaviour the app was designed against. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  ::placeholder {
+    color: #9ca3af;
+    opacity: 1;
+  }
+}
+
+/* Ported from index.html: safe areas and the static first screen. Kept in the base layer,
+   ahead of the app's base rules, so the app's body styles still win. */
+@layer base {
+  :root {
+    --sat: env(safe-area-inset-top);
+    --sar: env(safe-area-inset-right);
+    --sab: env(safe-area-inset-bottom);
+    --sal: env(safe-area-inset-left);
+  }
+
+  /* Prevent overscroll bounce on iOS */
+  html,
+  body {
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Ensure app takes full screen including safe areas */
+  html,
+  body {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    /* Extend background to cover safe areas */
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+  }
+
+  #root {
+    height: 100%;
+    width: 100%;
+    /* Ensure root extends into safe areas */
+    min-height: calc(100vh + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+    min-height: calc(
+      -webkit-fill-available + env(safe-area-inset-top) + env(safe-area-inset-bottom)
+    );
+  }
+
+  /* Static first screen: useful with or without JavaScript. React replaces it
+   with the live app, so no made-up live reading is ever shown here. */
+  body {
+    background: #f1f7f9;
+    color: #0f172a;
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .gs-first-screen {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: max(24px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom));
+    background:
+      radial-gradient(circle at 85% 10%, rgb(16 185 129 / 0.11), transparent 45%),
+      linear-gradient(160deg, #f1f7f9, #e7f4ee);
+  }
+  .gs-first-screen-card {
+    width: 100%;
+    max-width: 520px;
+    padding: 28px;
+    border: 1px solid rgb(15 23 42 / 0.09);
+    border-radius: 24px;
+    background: #ffffff;
+    box-shadow: 0 20px 60px -30px rgb(15 23 42 / 0.3);
+  }
+  .gs-first-screen-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .gs-first-screen-brand img {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+  }
+  .gs-first-screen-brand span {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .gs-first-screen-eyebrow {
+    margin: 0 0 10px;
+    color: #047857;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-transform: none;
+  }
+  .gs-first-screen h1 {
+    max-width: 430px;
+    margin: 0;
+    font-size: clamp(28px, 8vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+  .gs-first-screen-description {
+    margin: 18px 0 0;
+    color: #334155;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .gs-first-screen-preview {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 16px 0;
+    border: 1px solid rgb(15 23 42 / 0.1);
+    border-radius: 12px;
+  }
+  .gs-first-screen-cta {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: #047857;
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .gs-first-screen-source {
+    margin: 20px 0 0;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+  }
+  .gs-first-screen-links {
+    margin: 6px 0 0;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .gs-first-screen-source a,
+  .gs-first-screen-links a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+  }
+  @media (max-height: 650px) {
+    .gs-first-screen {
+      align-items: flex-start;
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    .gs-first-screen-card {
+      padding: 20px;
+    }
+    .gs-first-screen-brand {
+      margin-bottom: 16px;
+    }
+    .gs-first-screen-brand img {
+      width: 48px;
+      height: 48px;
+    }
+    .gs-first-screen-eyebrow {
+      margin-bottom: 8px;
+    }
+    .gs-first-screen h1 {
+      font-size: 28px;
+    }
+    .gs-first-screen-description {
+      margin-top: 12px;
+      line-height: 1.45;
+    }
+    .gs-first-screen-preview {
+      display: none;
+    }
+    .gs-first-screen-cta {
+      margin-top: 18px;
+    }
+    .gs-first-screen-source {
+      margin-top: 14px;
+    }
+    .gs-first-screen-links {
+      margin-top: 4px;
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    body,
+    .gs-first-screen {
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    .gs-first-screen-card {
+      border-color: rgb(226 232 240 / 0.12);
+      background: #172033;
+    }
+    .gs-first-screen-eyebrow {
+      color: #6ee7b7;
+    }
+    .gs-first-screen-description,
+    .gs-first-screen-source,
+    .gs-first-screen-links {
+      color: #cbd5e1;
+    }
+  }
+}
+
+@layer base {
+  /* Lock native form controls / scrollbars to the app theme so an OS-forced
+     appearance can't paint dark widgets on a light GridSense chrome (or vice versa). */
+  :root {
+    color-scheme: light;
+    /* Soft sky-paper surfaces — calm, not clinical */
+    --background: 198 42% 96%;
+    --foreground: 210 28% 14%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 210 28% 14%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 28% 14%;
+
+    /* Primary green for clean energy */
+    --primary: 157.2 66.7% 27.1%; /* #177350 — white on it 5.83:1 */
+    --primary-foreground: 0 0% 100%;
+    /* Primary text on primary/10 tints (active tab): #136546, 5.36:1 on #d6e3e2 */
+    --primary-on-tint: 157.3 68.3% 23.5%;
+
+    --secondary: 198 28% 90%;
+    --secondary-foreground: 210 28% 14%;
+
+    --muted: 198 22% 92%;
+    --muted-foreground: 204 9.5% 41.2%; /* #5f6b73 — 5.47:1 on white, 5.06:1 on background */
+
+    --accent: 38 92% 58%;
+    --accent-foreground: 32 70% 18%;
+
+    --destructive: 0 72% 45%; /* #c52020 — light text on it 5.29:1, 5.83:1 as text on white */
+    --destructive-foreground: 0 85% 97%;
+
+    --border: 200 18% 88%;
+    --input: 200 18% 88%;
+    --ring: 157.2 66.7% 27.1%;
+
+    --radius: 1.25rem;
+
+    /* Carbon intensity level colors */
+    --intensity-very-low: 150 70% 45%;
+    --intensity-low: 85 60% 50%;
+    --intensity-moderate: 45 90% 55%;
+    --intensity-high: 25 90% 55%;
+    --intensity-very-high: 0 70% 50%;
+    /* Band colours above are for fills, bars and art only — never text.
+       Text uses these (each ≥4.5:1 on white and on its own /20 tint). */
+    --intensity-very-low-text: 152.6 73% 27.6%; /* #137a4b */
+    --intensity-low-text: 86.2 69% 22.7%; /* #3f6212 */
+    --intensity-moderate-text: 31.8 81% 28.8%; /* #854d0e */
+    --intensity-high-text: 15 79.1% 33.7%; /* #9a3412 */
+    --intensity-very-high-text: 0 73.7% 41.8%; /* #b91c1c */
+    --map-light-ink: 210 28% 10%;
+    --scene-hud-ink: 0 0% 0%;
+    --scene-hud-text: 0 0% 100%;
+
+    /* Generation mix colors */
+    --gen-wind: 200 80% 55%;
+    --gen-solar: 45 100% 55%;
+    --gen-nuclear: 280 60% 60%;
+    --gen-gas: 25 80% 55%;
+    --gen-coal: 0 0% 30%;
+    --gen-hydro: 195 90% 45%;
+    --gen-biomass: 120 40% 45%;
+    --gen-imports: 320 60% 55%;
+    --gen-other: 0 0% 60%;
+
+    /* Sky gradients */
+    --sky-clean: linear-gradient(
+      180deg,
+      hsl(195 90% 55%) 0%,
+      hsl(195 80% 70%) 50%,
+      hsl(150 60% 75%) 100%
+    );
+    --sky-moderate: linear-gradient(
+      180deg,
+      hsl(200 50% 60%) 0%,
+      hsl(180 40% 65%) 50%,
+      hsl(150 30% 70%) 100%
+    );
+    --sky-dirty: linear-gradient(
+      180deg,
+      hsl(30 30% 50%) 0%,
+      hsl(25 35% 55%) 50%,
+      hsl(20 25% 60%) 100%
+    );
+
+    /* Chart colors */
+    --chart-1: 150 70% 45%;
+    --chart-2: 200 80% 55%;
+    --chart-3: 45 100% 55%;
+    --chart-4: 25 80% 55%;
+    --chart-5: 0 0% 40%;
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 210 28% 14%;
+    --sidebar-primary: 158 64% 36%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 198 28% 90%;
+    --sidebar-accent-foreground: 210 28% 14%;
+    --sidebar-border: 200 18% 88%;
+    --sidebar-ring: 158 64% 36%;
+    --sidebar: 0 0% 98%;
+
+    --font-sans:
+      'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    /* Display shares the UI face — hierarchy via weight, not a second family */
+    --font-display:
+      'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    /* Serif token kept for rare editorial; defaults to the UI face for one-product craft */
+    --font-serif:
+      'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Inconsolata', ui-monospace, monospace;
+
+    --shadow-sm: 0 1px 2px 0 hsl(210 20% 20% / 0.04);
+    --shadow-md: 0 8px 20px -8px hsl(210 20% 20% / 0.12);
+    /* Privacy choice sheet (GridSense Design owns the values). */
+    --consent-sheet-margin: 12px;
+    --consent-sheet-gap: 8px;
+    --consent-sheet-radius: var(--radius);
+    --consent-sheet-padding: 16px;
+    --consent-sheet-max-height: 56dvh;
+    --consent-sheet-enter: 240ms;
+    --consent-sheet-enter-reduced: 150ms;
+    --shadow-lg: 0 16px 40px -12px hsl(210 20% 20% / 0.14);
+    --shadow-xl: 0 24px 56px -16px hsl(210 20% 20% / 0.18);
+
+    --spacing: 0.25rem;
+    /* Dock geometry and scroll clearance share one source of truth. */
+    --bottom-nav-height: 3.85rem;
+    --bottom-nav-gap: 12px;
+    --bottom-safe-area: env(safe-area-inset-bottom, 0px);
+    --bottom-content-inset: calc(
+      var(--bottom-nav-height) + 2px + var(--bottom-nav-gap) + var(--bottom-safe-area) + 1rem
+    );
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: 220 25% 10%;
+    --foreground: 0 0% 95%;
+
+    --card: 220 25% 14%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 220 25% 14%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 158 55% 48%;
+    --primary-foreground: 220 25% 10%;
+    --primary-on-tint: 158 55% 48%;
+
+    --secondary: 220 18% 22%;
+    --secondary-foreground: 0 0% 95%;
+
+    --muted: 220 18% 18%;
+    --muted-foreground: 215 10% 62%;
+
+    --accent: 38 90% 55%;
+    --accent-foreground: 38 90% 10%;
+
+    --destructive: 0 90.6% 70.8%; /* #f87171 — text 5.9:1 on card */
+    --destructive-foreground: 208.6 41.2% 10%; /* #0f1a24 on #f87171 6.36:1 */
+
+    --border: 220 16% 22%;
+    --input: 220 16% 22%;
+    --ring: 158 55% 48%;
+
+    --intensity-very-low-text: 150 70% 45%;
+    --intensity-low-text: 85 60% 50%;
+    --intensity-moderate-text: 45 90% 55%;
+    --intensity-high-text: 25 90% 55%;
+    --intensity-very-high-text: 0 84% 71%;
+
+    --sidebar-background: 220 25% 12%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-primary: 158 55% 48%;
+    --sidebar-primary-foreground: 220 25% 10%;
+    --sidebar-accent: 220 18% 22%;
+    --sidebar-accent-foreground: 0 0% 95%;
+    --sidebar-border: 220 16% 22%;
+    --sidebar-ring: 158 55% 48%;
+    --sidebar: 220 25% 14%;
+
+    --chart-1: 158 55% 52%;
+    --chart-2: 200 70% 60%;
+    --chart-3: 38 90% 58%;
+    --chart-4: 25 70% 60%;
+    --chart-5: 0 0% 50%;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /*
+   * Dynamic Type (BH-55): on iOS WebKit, -apple-system-body follows the user's
+   * text size setting, and every rem in the app scales with it. Only iOS WebKit
+   * supports this keyword, so other browsers keep 16px. Note: the iOS default
+   * "Large" size is 17px, so the app is ~6% larger than today on iPhone.
+   */
+  @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+    html {
+      font: -apple-system-body;
+    }
+    body {
+      font-family: var(--font-sans);
+    }
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: var(--font-sans);
+    /* Native feel (BH-49): no text selection, long-press callout or link preview on app chrome. */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Text people type or may want to copy stays selectable. */
+  input,
+  textarea,
+  [contenteditable='true'],
+  .selectable {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}

@@ -1,0 +1,356 @@
+/*
+ * Scene keyframes, the .animate-* helpers and their reduced-motion overrides.
+ * Imported by src/styles.css; the import order there is the cascade order.
+ */
+/* Custom animations */
+/* Custom animations */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes drift {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100vw);
+  }
+}
+
+@keyframes smoke {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: translateY(-50px) scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 5px currentColor);
+  }
+
+  50% {
+    filter: drop-shadow(0 0 20px currentColor);
+  }
+}
+
+/* Flying bird animation */
+@keyframes bird-fly {
+  0% {
+    transform: translateX(0) translateY(0);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateX(calc(100vw + 50px)) translateY(-20px);
+    opacity: 0;
+  }
+}
+
+@keyframes bird-wings {
+  0%,
+  100% {
+    d: path('M2 12 C6 8, 10 10, 12 12 C14 10, 18 8, 22 12');
+  }
+
+  50% {
+    d: path('M2 12 C6 16, 10 14, 12 12 C14 14, 18 16, 22 12');
+  }
+}
+
+/* Cloud drift — travel relative to the scene container, NOT the viewport.
+   Using 100vw made clouds jump across the full browser width (and leaked
+   across /__scene-test preview cards under deep scrutiny). */
+@keyframes cloud-drift {
+  /* `left` is a % of the scene, `translate` a % of the cloud: start with the
+     cloud's right edge at the scene's left edge, end with its left edge past
+     the right edge, so it fully leaves and re-enters offscreen at any width.
+     (Was translateX(-40%..140%) of the cloud's own ~80px width, so clouds
+     moved ~150px then snapped back.) `translate` keeps clear of framer-motion's
+     `transform` on tappable clouds. */
+  0% {
+    left: 0;
+    translate: -100% 0;
+  }
+
+  100% {
+    left: 100%;
+    translate: 0 0;
+  }
+}
+
+/* Enhanced smoke rising */
+@keyframes smoke-rise {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.5);
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 0.5;
+  }
+
+  80% {
+    opacity: 0.3;
+  }
+
+  100% {
+    transform: translateY(-80px) translateX(15px) scale(2);
+    opacity: 0;
+  }
+}
+
+/* Rain falling */
+@keyframes rain {
+  0% {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 0.7;
+  }
+
+  90% {
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: translateY(320px);
+    opacity: 0;
+  }
+}
+
+/* Sun rays pulsing */
+@keyframes sun-ray {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: rotate(var(--tw-rotate, 0deg)) scaleY(0.8);
+  }
+
+  50% {
+    opacity: 0.5;
+    transform: rotate(var(--tw-rotate, 0deg)) scaleY(1);
+  }
+}
+
+/* Floating leaf with rotation */
+@keyframes leaf-float {
+  0% {
+    transform: translateY(0) translateX(0) rotate(0deg);
+  }
+
+  25% {
+    transform: translateY(-15px) translateX(10px) rotate(15deg);
+  }
+
+  50% {
+    transform: translateY(-5px) translateX(20px) rotate(-10deg);
+  }
+
+  75% {
+    transform: translateY(-20px) translateX(5px) rotate(20deg);
+  }
+
+  100% {
+    transform: translateY(0) translateX(0) rotate(0deg);
+  }
+}
+
+/* Flame flicker */
+@keyframes flame {
+  0%,
+  100% {
+    transform: scaleY(1) scaleX(1);
+    opacity: 1;
+  }
+
+  25% {
+    transform: scaleY(1.1) scaleX(0.95);
+    opacity: 0.9;
+  }
+
+  50% {
+    transform: scaleY(0.95) scaleX(1.05);
+    opacity: 1;
+  }
+
+  75% {
+    transform: scaleY(1.05) scaleX(0.9);
+    opacity: 0.85;
+  }
+}
+
+/* Shimmer effect for solar panels */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Water ripple */
+@keyframes water-ripple {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+
+  50% {
+    transform: scale(1.1);
+    opacity: 0.4;
+  }
+}
+
+.animate-float {
+  will-change: transform;
+  animation: float 3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.animate-drift {
+  will-change: transform;
+  animation: drift 20s linear infinite;
+}
+
+.animate-smoke {
+  will-change: transform, opacity;
+  animation: smoke 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-spin-slow {
+  will-change: transform;
+  animation: spin-slow 8s linear infinite;
+}
+
+.animate-pulse-glow {
+  will-change: filter;
+  animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate-bird-fly {
+  will-change: transform, opacity;
+  animation: bird-fly 12s linear infinite;
+}
+
+.animate-bird-wings {
+  will-change: d;
+  animation: bird-wings 0.3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.animate-cloud-drift {
+  will-change: transform;
+  animation: cloud-drift 40s linear infinite;
+}
+
+.animate-smoke-rise {
+  will-change: transform, opacity;
+  animation: smoke-rise 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-rain {
+  will-change: transform, opacity;
+  animation: rain 1s linear infinite;
+}
+
+.animate-sun-ray {
+  will-change: opacity, transform;
+  animation: sun-ray 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-leaf-float {
+  will-change: transform;
+  animation: leaf-float 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-flame {
+  will-change: transform, opacity;
+  animation: flame 0.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-shimmer {
+  will-change: transform;
+  animation: shimmer 3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-water-ripple {
+  will-change: transform, opacity;
+  animation: water-ripple 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-delay: -1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    background-attachment: initial !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+    transition-delay: -1ms !important;
+  }
+
+  .animate-float,
+  .animate-drift,
+  .animate-smoke,
+  .animate-spin-slow,
+  .animate-pulse-glow,
+  .animate-bird-fly,
+  .animate-bird-wings,
+  .animate-cloud-drift,
+  .animate-smoke-rise,
+  .animate-rain,
+  .animate-sun-ray,
+  .animate-leaf-float,
+  .animate-flame,
+  .animate-shimmer,
+  .animate-water-ripple,
+  .animate-spin,
+  .animate-ping,
+  .animate-pulse,
+  .animate-bounce,
+  .animate-in,
+  .animate-out {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

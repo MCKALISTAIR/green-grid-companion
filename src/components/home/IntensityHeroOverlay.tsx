@@ -10,6 +10,7 @@ import { LocationManager } from '@/components/LocationManager';
 import { setHeroStatusSlot } from '@/lib/heroStatusSlot';
 import { LastKnownChip } from '@/components/errors/LastKnownChip';
 import { AnimatedIntensity } from '@/components/AnimatedIntensity';
+import { AnalogIntensityMeter } from '@/components/home/AnalogIntensityMeter';
 import { TypewriterText } from '@/components/TypewriterText';
 import { RenewableSparkle } from '@/components/RenewableSparkle';
 import { ComponentErrorBoundary } from '@/components/ComponentErrorBoundary';
@@ -386,8 +387,11 @@ export function IntensityHeroOverlay({
                 // name; the pill collapses instead (useHeroTopRowFit).
                 // 5.25rem = 1rem side + 0.5rem gap + 44px compact pill + 1rem side: a
                 // last-resort cap for names too long even beside the compact pill.
+                // When textRef has max-w-[22rem] and is centred on viewports > 352px,
+                // self-start starts at (100vw - 22rem)/2 + 1rem, so calc(50vw + 5.75rem)
+                // ensures the right edge never exceeds 100vw - 4.25rem (the pill left edge - gap).
                 showTrophyChip
-                  ? 'self-start max-w-[calc(100vw-5.25rem)]'
+                  ? 'self-start max-w-[min(calc(100vw-5.25rem),calc(50vw+5.75rem))]'
                   : 'max-w-[calc(100vw-8.5rem)]',
               )}
               data-testid="hero-location"
@@ -480,6 +484,15 @@ export function IntensityHeroOverlay({
                 </>
               )}
             </div>
+
+            {/* Substation analog galvanometer sweep meter */}
+            {!isLoading && !isError && !offlineWithoutReading && !showLoading && (
+              <AnalogIntensityMeter
+                intensity={intensity}
+                isInk={isInk}
+                className="mt-0.5 mb-1 opacity-90"
+              />
+            )}
 
             {/* Band label + zero-carbon badge share a wrapping row: side by side where
                 there's room (tablet/desktop, where the hero is short), badge on its own
