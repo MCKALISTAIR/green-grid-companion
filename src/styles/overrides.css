@@ -1,0 +1,334 @@
+/*
+ * Later design passes that must win ties against everything above: privacy sheet,
+ * hero ink tone, art-pass motion, reduced transparency, touch targets, sheet motion,
+ * compact hero clearance and the cloud-bank cross-fade. Keep this file last.
+ * Imported by src/styles.css; the import order there is the cascade order.
+ */
+/* ==========================================
+   Privacy choice sheet (CookieConsent.tsx)
+   Non-modal, docked above the tab bar (--consent-sheet-bottom is set from the
+   tab bar's measured position), no scrim. Body scrolls; buttons stay visible.
+   ========================================== */
+.consent-sheet {
+  position: fixed;
+  z-index: 45; /* below the tab bar (z-50), above page content */
+  left: var(--consent-sheet-margin);
+  right: var(--consent-sheet-margin);
+  bottom: calc(var(--consent-sheet-bottom, env(safe-area-inset-bottom)) + var(--consent-sheet-gap));
+  margin: 0 auto;
+  max-width: 34rem;
+  max-height: var(--consent-sheet-max-height);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--consent-sheet-radius);
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  box-shadow: var(--shadow-md);
+  animation: consent-sheet-in var(--consent-sheet-enter) ease-out both;
+}
+
+.consent-sheet__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--consent-sheet-padding) var(--consent-sheet-padding) 12px;
+  scroll-padding-bottom: 12px;
+}
+
+.consent-sheet__actions {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 8px var(--consent-sheet-padding) var(--consent-sheet-padding);
+  border-top: 1px solid hsl(var(--border) / 0.6);
+}
+
+.consent-sheet__button {
+  min-height: 44px;
+  height: auto;
+  width: 100%;
+  white-space: normal;
+}
+
+/* Reserve the sheet's height at the end of the page while it's open. */
+body {
+  padding-bottom: var(--consent-sheet-space, 0px);
+}
+
+@keyframes consent-sheet-in {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes consent-sheet-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .consent-sheet {
+    animation: consent-sheet-fade var(--consent-sheet-enter-reduced) ease-out both;
+  }
+}
+
+/* Art pass v1 §3: ink hero text on light skies (AA >= 4.5:1, see heroContrast.test.ts). */
+.text-hero-ink {
+  color: #0f1a24;
+}
+[data-hero-tone='ink'] .text-white,
+[data-hero-tone='ink'] .text-white\/85,
+[data-hero-tone='ink'] .text-white\/95,
+[data-hero-tone='ink'] .text-primary-foreground,
+[data-hero-tone='ink'] .scene-hud-info {
+  color: #0f1a24;
+  --tw-drop-shadow: drop-shadow(0 1px 6px rgba(255, 255, 255, 0.35));
+  text-shadow: none;
+}
+
+/* Narrow + short (320x568): renewable and updated lines on two centred rows
+   instead of crammed onto one (Design review of #94). Extends #93's compact
+   max-height: 640px rule. */
+@media (max-width: 359px) and (max-height: 640px) {
+  .home-scene-gauge [data-testid='hero-meta'] {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+/* Hero location pill + trophy: solid chip so text/icon meet AA on every sky
+   and in light/dark mode (colours mirror HERO_CHIP in src/lib/sceneUtils.ts). */
+.hero-chip,
+.hero-chip:hover {
+  background-color: #0f172a;
+  color: #ffffff;
+  border: 1.5px solid #e2e8f0;
+}
+.hero-chip:hover {
+  background-color: #1e293b;
+}
+.hero-chip .hero-chip-icon {
+  color: #fcd34d;
+}
+
+/* 320 follow-up (Design review): keep the meta line off the skyline on
+   narrow, short phones. */
+@media (max-width: 359px) and (max-height: 640px) {
+  .home-scene-gauge {
+    padding-bottom: 4.5rem;
+  }
+}
+
+/* Art pass v1 motion (§8). Static frame under reduced motion. */
+@keyframes art-breathe {
+  50% {
+    transform: scale(1.02);
+  }
+}
+@keyframes art-rain {
+  from {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+}
+@keyframes art-wind {
+  0%,
+  100% {
+    transform: translateX(0);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateX(12px);
+    opacity: 1;
+  }
+}
+@keyframes art-undulate {
+  50% {
+    transform: translateY(-4px) scaleY(1.04);
+  }
+}
+.art-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-breathe 6s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+.art-rain {
+  animation: art-rain 900ms linear infinite;
+}
+.art-wind {
+  animation: art-wind 3s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+.art-undulate {
+  transform-origin: top;
+  animation: art-undulate 20s ease-in-out infinite;
+}
+.art-smoke-puff {
+  /* PR-2b gas-plant smoke (LIFE-LIST A1): 6 px puff grows to 1.8x, rises 18 px
+     straight up (no drift until wind direction is fetched) and fades over 6 s.
+     High and very high rise further (--smoke-rise, 64 and 72 units).
+     One animated group; transform and opacity only. */
+  animation: art-smoke 6s linear infinite;
+}
+@keyframes art-smoke {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, var(--smoke-rise, -18px)) scale(1.8);
+    opacity: 0;
+  }
+}
+.art-fade {
+  transition:
+    background 1.2s cubic-bezier(0.2, 0.7, 0.2, 1),
+    backdrop-filter 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .art-breathe,
+  .art-rain,
+  .art-wind,
+  .art-undulate,
+  .art-smoke-puff {
+    animation: none;
+  }
+  .art-fade {
+    transition-duration: 200ms;
+  }
+}
+
+/* Reduced transparency (OS setting; add `.reduce-transparency` on <html> for an
+   in-app toggle): frosted surfaces become solid, no blur, 1px card edge. */
+@media (prefers-reduced-transparency: reduce) {
+  .nav-dock,
+  .glass-card,
+  .sheet-surface,
+  [class*='backdrop-blur'] {
+    background-color: var(--paper-2, hsl(var(--card))) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid var(--card-edge, hsl(var(--border)));
+  }
+  .dark .nav-dock,
+  .dark .glass-card,
+  .dark .sheet-surface,
+  .dark [class*='backdrop-blur'] {
+    background-color: #1c3134 !important;
+  }
+}
+.reduce-transparency .nav-dock,
+.reduce-transparency .glass-card,
+.reduce-transparency .sheet-surface,
+.reduce-transparency [class*='backdrop-blur'] {
+  background-color: var(--paper-2, hsl(var(--card))) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--card-edge, hsl(var(--border)));
+}
+.dark.reduce-transparency .nav-dock,
+.dark.reduce-transparency .glass-card,
+.dark.reduce-transparency .sheet-surface,
+.dark.reduce-transparency [class*='backdrop-blur'] {
+  background-color: #1c3134 !important;
+}
+
+/* 44pt touch targets without changing visuals: the hit area grows to at least
+   44x44 around small controls (WCAG 2.5.8 / Apple HIG). Positioned elements
+   already contain the ::after, so only static ones need position: relative. */
+.tap-target:not(.absolute):not(.fixed):not(.sticky) {
+  position: relative;
+}
+.tap-target::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/* Bottom sheets (vaul) under Reduce Motion: fade in place, no slide (motion spec §2.3). Drag still works. */
+@media (prefers-reduced-motion: reduce) {
+  [data-vaul-drawer][data-vaul-snap-points='false'][data-state='open'] {
+    animation-name: fadeIn !important;
+    animation-duration: 160ms !important;
+  }
+  [data-vaul-drawer][data-vaul-snap-points='false'][data-state='closed'] {
+    animation-name: fadeOut !important;
+    animation-duration: 160ms !important;
+  }
+  [data-vaul-drawer][data-vaul-snap-points='true'] {
+    transition-duration: 0ms !important;
+  }
+  [data-vaul-drawer][data-vaul-snap-points='true'][data-state='open'] {
+    animation: fadeIn 160ms ease-out;
+  }
+}
+
+/* D-05: with no forecast badge under the pill, the pill is the last thing in
+   the hero stack; keep a strip of sky under it so it never sits on the
+   skyline rooftops. */
+@media (max-height: 640px) {
+  .home-scene-gauge:not(:has([data-testid='zero-carbon-badge'])) {
+    padding-bottom: 6rem;
+  }
+}
+@media (max-width: 359px) and (max-height: 640px) {
+  .home-scene-gauge:not(:has([data-testid='zero-carbon-badge'])) {
+    padding-bottom: 6.75rem;
+  }
+}
+
+/* G-11: cloud bank cross-fade when the weather lands (WeatherCloudBank). Opacity
+   only, so it runs on the compositor; Reduce Motion skips it in JS and here. */
+@keyframes cloud-bank-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cloud-bank-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.cloud-bank-in {
+  animation: cloud-bank-in 400ms ease-in-out both;
+}
+.cloud-bank-out {
+  animation: cloud-bank-out 400ms ease-in-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloud-bank-in,
+  .cloud-bank-out {
+    animation: none;
+  }
+}

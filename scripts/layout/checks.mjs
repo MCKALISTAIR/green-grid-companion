@@ -59,6 +59,8 @@ export async function heroBoxes(page, { region = 'South Scotland', band = 'Very 
       '[data-testid="hero-band"]',
       `.home-scene-gauge p:has-text("${band}")`,
     ]),
+    // Analogue meter between the number and the band label; its dial clips the needle.
+    meter: await firstVisibleBox(page, ['.home-scene-gauge [role="meter"]']),
     trophy: await firstVisibleBox(page, ['[data-testid="new-badge-pill"]']),
     meta: await firstVisibleBox(page, ['[data-testid="hero-meta"]']),
     sheetTop: await page.evaluate(() => {
@@ -133,9 +135,14 @@ export async function checkHero(
     fails.push(`${tag} zero-carbon badge shown for a stale reading`);
   if (expectMeta && !b.meta)
     fails.push(`${tag} % renewable / updated row (hero-meta) expected but not visible`);
-  const named = ['header', 'badge', 'number', 'band', ...(expectMeta ? ['meta'] : [])].filter(
-    (k) => b[k],
-  );
+  const named = [
+    'header',
+    'badge',
+    'number',
+    'meter',
+    'band',
+    ...(expectMeta ? ['meta'] : []),
+  ].filter((k) => b[k]);
   for (let i = 0; i < named.length; i++) {
     for (let j = i + 1; j < named.length; j++) {
       const [p, q] = [named[i], named[j]];
@@ -145,7 +152,7 @@ export async function checkHero(
   }
   // Nothing in the HUD may slide under the sheet (its scalloped crests rise ~22px above it).
   if (b.sheetTop !== null) {
-    for (const k of ['number', 'band', 'badge', 'meta']) {
+    for (const k of ['number', 'meter', 'band', 'badge', 'meta']) {
       if (b[k] && b[k].y + b[k].height > b.sheetTop - 22 + 1)
         fails.push(
           `${tag} hero ${k} is covered by the sheet (bottom ${Math.round(b[k].y + b[k].height)}, sheet top ${Math.round(b.sheetTop)})`,
