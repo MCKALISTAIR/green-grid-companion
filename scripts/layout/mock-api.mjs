@@ -13,6 +13,14 @@
  *                           named for N g shows N g
  *   place                   postcodes.io result override ({ postcode, outcode, latitude, ... })
  *   mode                    'ok' | 'error' (API 500s) | 'loading' (never answers)
+ *
+ * The app asks NESO for the open half hour by time (src/lib/carbonApi.ts, BH-136)
+ * and falls back to the last finished reading when that comes back empty. A
+ * reading 30+ minutes old is not the open half hour, so those requests answer
+ * empty and the app shows the reading at its real age (the stale state).
+ *
+ * Pass `{ clock }` when the page runs on a fixed clock (page.clock.install), so
+ * the mocked times line up with the page's own "now".
  */
 
 export const ZERO_CARBON_MIX = [
@@ -69,7 +77,9 @@ export const SCENARIOS = {
 
 const halfHourFloor = (t) => new Date(Math.floor(t / 1800000) * 1800000);
 
-export async function installMocks(context, scenarioIn = {}) {
+export async function installMocks(context, scenarioIn = {}, { clock } = {}) {
+  const offset = clock ? new Date(clock).getTime() - Date.now() : 0;
+  const now = () => Date.now() + offset;
   const s = {
     intensity: 0,
     index: 'very low',
@@ -78,7 +88,7 @@ export async function installMocks(context, scenarioIn = {}) {
     mode: 'ok',
     ...scenarioIn,
   };
-  const from = new Date(Date.now() - s.ageMinutes * 60000);
+  const from = new Date(now() - s.ageMinutes * 60000);
   const fromIso = from.toISOString().replace(/\.\d+Z$/, 'Z');
   const toIso = new Date(from.getTime() + 1800000).toISOString().replace(/\.\d+Z$/, 'Z');
   const reading = {
@@ -89,13 +99,13 @@ export async function installMocks(context, scenarioIn = {}) {
   };
   const regionShort = s.regionName ?? 'South Scotland';
   const series = () => {
-    const start = halfHourFloor(Date.now() - 24 * 3600000).getTime();
+    const start = halfHourFloor(now() - 24 * 3600000).getTime();
     return Array.from({ length: 144 }, (_, i) => {
       const f = new Date(start + i * 1800000);
       // flatSeries: every slot reads the scenario's own value (hero shots per band).
       // The open half hour is the live reading (BH-136 asks for it by time), so it
       // carries the scenario's own grams; only the other slots wobble for the chart.
-      const isOpen = f.getTime() <= Date.now() && Date.now() < f.getTime() + 1800000;
+      const isOpen = f.getTime() <= now() && now() < f.getTime() + 1800000;
       const wobble = s.flatSeries || isOpen ? 0 : 40 * Math.sin(i / 6);
       const v = Math.max(0, Math.round((s.intensity || 0) + wobble));
       return {
@@ -106,9 +116,9 @@ export async function installMocks(context, scenarioIn = {}) {
           // The open half hour carries the scenario's `actual` when one is set
           // (null = NESO has only the forecast so far).
           actual:
-            f.getTime() + 1800000 > Date.now() && 'actual' in s
+            f.getTime() + 1800000 > now() && 'actual' in s
               ? s.actual
-              : f.getTime() < Date.now()
+              : f.getTime() < now()
                 ? v
                 : null,
           // NESO 2026 bands (src/lib/nesoBand.ts), so the mocked index matches bandFor().
@@ -141,6 +151,11 @@ export async function installMocks(context, scenarioIn = {}) {
     if (s.mode === 'loading') return; // never answer
     if (s.mode === 'error') return json(route, { error: { code: '500', message: 'mock' } }, 500);
     const p = new URL(route.request().url()).pathname;
+    const span = p.match(
+      /^\/(?:regional\/intensity|intensity|generation)\/([^/]+Z)\/([^/]+Z)(?:\/|$)/,
+    );
+    const isOpenSlotAsk = span && Date.parse(span[2]) - Date.parse(span[1]) <= 1800000;
+    if (isOpenSlotAsk && s.ageMinutes >= 30) return json(route, { data: [] });
     if (p === '/intensity') return json(route, { data: [reading] });
     if (p === '/generation')
       return json(route, { data: { from: fromIso, to: toIso, generationmix: NATIONAL_MIX } });
@@ -191,7 +206,7 @@ export async function installMocks(context, scenarioIn = {}) {
       status: 'ok',
       timestamp: fromIso,
       dataTime: fromIso,
-      fetchedAt: new Date(Date.now()).toISOString(),
+      fetchedAt: new Date(now()).toISOString(),
       settlementDate: null,
       settlementPeriod: null,
       totalDemandMW: total,
@@ -222,8 +237,8 @@ export async function installMocks(context, scenarioIn = {}) {
       },
       daily: {
         // Date.now, not new Date(): pinClocks pins Date.now only (BH-165).
-        sunrise: [new Date(Date.now()).toISOString().slice(0, 10) + 'T07:20'],
-        sunset: [new Date(Date.now()).toISOString().slice(0, 10) + 'T18:20'],
+        sunrise: [new Date(now()).toISOString().slice(0, 10) + 'T07:20'],
+        sunset: [new Date(now()).toISOString().slice(0, 10) + 'T18:20'],
       },
     }),
   );
@@ -246,13 +261,18 @@ export async function installMocks(context, scenarioIn = {}) {
   await context.route(/sentry\.io|ingest\./, (route) => route.fulfill({ status: 204, body: '' }));
 }
 
-/** localStorage seed: onboarding done, no tour/splash/notification ask (#52), consent declined, South Scotland postcode. */
+/**
+ * localStorage seed: onboarding done, no tour/splash/notification ask (#52), consent
+ * declined, this year's Grid Wrapped already shown (it opens over Home in December),
+ * South Scotland postcode.
+ */
 export function seedStorage({ postcode = 'EH1 1YZ', theme = 'light', skipSplash = true } = {}) {
   return `(() => {
     if (sessionStorage.getItem('__seeded')) return; sessionStorage.setItem('__seeded', '1');
-    const s = { 'onboarding_complete': 'true', 'product_tour_seen': 'true', 'skip_splash': String(skipSplash),
+    const s = { 'onboarding_complete': 'true', 'product_tour_seen': 'true', 'skip_splash': ${JSON.stringify(String(skipSplash))},
       'gridsense-notification-nudge': 'no', 'cookie-consent': 'declined', 'cookie-consent-version': '2', 'gridgreen-postcode': ${JSON.stringify(postcode)},
       'vite-ui-theme': ${JSON.stringify(theme)} };
     for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v);
+    localStorage.setItem('year-wrapped-auto-shown-' + new Date().getFullYear(), 'true');
   })();`;
 }

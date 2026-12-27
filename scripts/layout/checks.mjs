@@ -339,7 +339,9 @@ export async function checkScrollSpace(
           Number(cs.opacity) === 0
         )
           return true;
-        if (cs.clip && cs.clip !== 'auto' && e.getBoundingClientRect().width <= 1) return true; // sr-only
+        // sr-only: Tailwind v3 clips with `clip`, v4 with `clip-path`.
+        const clipped = (cs.clip && cs.clip !== 'auto') || (cs.clipPath && cs.clipPath !== 'none');
+        if (clipped && e.getBoundingClientRect().width <= 1) return true;
       }
       return false;
     };
