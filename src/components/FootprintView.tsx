@@ -305,7 +305,9 @@ export function FootprintView() {
       .map((idx) => ({
         name: idx.charAt(0).toUpperCase() + idx.slice(1),
         kwh: Number(selectedPeriod.summary.by_intensity_index[idx]!.kwh.toFixed(1)),
-        carbon: Number((selectedPeriod.summary.by_intensity_index[idx]!.carbon_g / 1000).toFixed(2)),
+        carbon: Number(
+          (selectedPeriod.summary.by_intensity_index[idx]!.carbon_g / 1000).toFixed(2),
+        ),
         index: idx,
       }));
   }, [selectedPeriod]);

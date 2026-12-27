@@ -185,7 +185,8 @@ export async function syncDailyOutlookSubscription(opts: SyncOptions): Promise<S
   } catch {
     data = null;
   }
-  const echoedTime = typeof data?.['daily_forecast_time'] === 'string' ? data['daily_forecast_time'] : '';
+  const echoedTime =
+    typeof data?.['daily_forecast_time'] === 'string' ? data['daily_forecast_time'] : '';
   const ok =
     !!data &&
     data['device_token'] === token &&

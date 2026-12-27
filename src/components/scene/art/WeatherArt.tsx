@@ -181,7 +181,13 @@ function bankEdgePath(w: number, y: number) {
  * (CLOUD_BANK_DAY_BELOW_TEXT); at dusk and night it keeps the night colours.
  * Without `topPx` (scene test page, compact scenes) it hangs from the top as before.
  */
-export function CloudBank({ night = false, topPx }: { night?: boolean | undefined; topPx?: number | undefined }) {
+export function CloudBank({
+  night = false,
+  topPx,
+}: {
+  night?: boolean | undefined;
+  topPx?: number | undefined;
+}) {
   const [front, back] = night ? CLOUD_BANK_COLOURS.night : CLOUD_BANK_COLOURS.day;
   if (topPx != null) {
     const top = Math.round(topPx);

@@ -483,7 +483,13 @@ export function Pigeon({
 }
 
 // 🏗️ Construction crane (for high-carbon / building phase)
-export function ConstructionCrane({ x = 350, isNight }: { x?: number | undefined; isNight: boolean }) {
+export function ConstructionCrane({
+  x = 350,
+  isNight,
+}: {
+  x?: number | undefined;
+  isNight: boolean;
+}) {
   const color = isNight ? '#475569' : '#f59e0b';
   return (
     <g>

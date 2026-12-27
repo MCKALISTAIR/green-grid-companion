@@ -26,9 +26,9 @@ describe('CookieConsent (privacy choice sheet)', () => {
     let utils!: ReturnType<typeof render>;
     await act(async () => {
       utils = render(
-      <MemoryRouter initialEntries={[path]}>
-        <CookieConsent />
-      </MemoryRouter>,
+        <MemoryRouter initialEntries={[path]}>
+          <CookieConsent />
+        </MemoryRouter>,
       );
     });
     await act(async () => {

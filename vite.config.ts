@@ -7,31 +7,31 @@
 // the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import { readFileSync } from "node:fs";
-import { apiContractPlugin } from "./scripts/api-contract";
+import { defineConfig } from '@lovable.dev/vite-tanstack-config';
+import { readFileSync } from 'node:fs';
+import { apiContractPlugin } from './scripts/api-contract';
 
 // Single source of truth for the release version (Sentry release, PACKAGE_VERSION).
 const pkgVersion: string = JSON.parse(
-  readFileSync(new URL("./package.json", import.meta.url), "utf-8"),
+  readFileSync(new URL('./package.json', import.meta.url), 'utf-8'),
 ).version;
 
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
-    server: { entry: "server" },
+    server: { entry: 'server' },
   },
   vite: {
     plugins: [apiContractPlugin()],
     define: {
-      "import.meta.env.PACKAGE_VERSION": JSON.stringify(pkgVersion),
-      "import.meta.env.VITE_APP_VERSION": JSON.stringify(pkgVersion),
+      'import.meta.env.PACKAGE_VERSION': JSON.stringify(pkgVersion),
+      'import.meta.env.VITE_APP_VERSION': JSON.stringify(pkgVersion),
     },
     server: {
       proxy: {
-        "^/~oauth": {
-          target: "https://gridsense-app.lovable.app",
+        '^/~oauth': {
+          target: 'https://gridsense-app.lovable.app',
           changeOrigin: true,
         },
       },

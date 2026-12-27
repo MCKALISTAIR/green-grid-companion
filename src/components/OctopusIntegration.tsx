@@ -102,7 +102,9 @@ export function OctopusIntegration() {
       const meters = data?.sync?.meters ?? [];
       setRejectedThisSession(
         syncOutcome(data) === 'credentials' &&
-          meters.some((m: { error?: string | undefined }) => !!m.error && KEY_REJECTED_ERRORS.has(m.error)),
+          meters.some(
+            (m: { error?: string | undefined }) => !!m.error && KEY_REJECTED_ERRORS.has(m.error),
+          ),
       );
     } catch {
       // Error handled in hook

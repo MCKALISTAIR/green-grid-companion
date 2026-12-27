@@ -31,7 +31,11 @@ export function parseMarkdown(src: string): MdBlock[] {
       flush();
     } else if (heading) {
       flush();
-      blocks.push({ type: 'heading', level: heading[1]!.length as 1 | 2 | 3, text: heading[2] ?? '' });
+      blocks.push({
+        type: 'heading',
+        level: heading[1]!.length as 1 | 2 | 3,
+        text: heading[2] ?? '',
+      });
     } else if (item) {
       flush();
       if (last?.type === 'list') last.items.push(item[1]!);

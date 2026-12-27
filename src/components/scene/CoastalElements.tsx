@@ -314,7 +314,15 @@ export function RockPool({
 }
 
 // 🦀 Crab — scuttles sideways
-export function Crab({ x = 280, y = 118, delay = 0 }: { x?: number | undefined; y?: number | undefined; delay?: number | undefined }) {
+export function Crab({
+  x = 280,
+  y = 118,
+  delay = 0,
+}: {
+  x?: number | undefined;
+  y?: number | undefined;
+  delay?: number | undefined;
+}) {
   return (
     <motion.g
       initial={{ opacity: 0 }}

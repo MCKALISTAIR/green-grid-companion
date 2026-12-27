@@ -16,3 +16,22 @@ src/integrations/supabase/types.ts
 
 # Rewritten by the Lovable bot on its own commits; not ours to format (BH-86)
 .lovable/
+
+# Written by every build
+.wrangler/
+
+# Files Lovable generates or replaces (their headers say so), and TanStack's route tree
+src/routeTree.gen.ts
+src/integrations/lovable/index.ts
+src/integrations/supabase/auth-attacher.ts
+src/integrations/supabase/auth-middleware.ts
+src/integrations/supabase/client.server.ts
+src/integrations/supabase/cron-auth.ts
+src/lib/api-auth.server.ts
+src/lib/api-route.ts
+src/lib/supabase-auth-api.server.ts
+scripts/api-contract.ts
+scripts/gen-api.ts
+
+# The phone app has its own style; its CI job runs oxlint instead
+expo/

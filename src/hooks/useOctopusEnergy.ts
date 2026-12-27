@@ -45,7 +45,9 @@ export interface FirstSyncResult {
 }
 
 /** Toast for a non-2xx sync response; returns an error to throw. No automatic retry. */
-async function toastSyncHttpError(error: { message?: string | undefined }): Promise<SyncToastShown> {
+async function toastSyncHttpError(error: {
+  message?: string | undefined;
+}): Promise<SyncToastShown> {
   const outcome = withOfflineCheck(syncErrorOutcome(await readFunctionErrorBody(error)));
   toast.error(syncFailureMessage(outcome, readTone()));
   return new SyncToastShown(error.message || 'Octopus sync failed');

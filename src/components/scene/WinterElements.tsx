@@ -115,7 +115,13 @@ export function FrozenPond() {
 /**
  * Icicles hanging from factory/structure edges.
  */
-export function Icicles({ x = 0, count = 5 }: { x?: number | undefined; count?: number | undefined }) {
+export function Icicles({
+  x = 0,
+  count = 5,
+}: {
+  x?: number | undefined;
+  count?: number | undefined;
+}) {
   const icicles = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => ({

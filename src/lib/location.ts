@@ -11,14 +11,16 @@ interface NominatimResult {
   lat: string;
   lon: string;
   display_name: string;
-  address?: {
-    postcode?: string | undefined;
-    city?: string | undefined;
-    town?: string | undefined;
-    village?: string | undefined;
-    county?: string | undefined;
-    state?: string | undefined;
-  } | undefined;
+  address?:
+    | {
+        postcode?: string | undefined;
+        city?: string | undefined;
+        town?: string | undefined;
+        village?: string | undefined;
+        county?: string | undefined;
+        state?: string | undefined;
+      }
+    | undefined;
 }
 
 export interface LocationSearchResult {

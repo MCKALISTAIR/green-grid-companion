@@ -328,7 +328,7 @@
     "src/lib/elexonFallback.ts": "sha256:70322d4562900fa3a0b3a8a2c9aebd2827d35415915d7556c5f42f580346c58f",
     "src/lib/elexonGridData.ts": "sha256:67d98066b431821185bcac572f3a9402b102199d923b96ff11ec5104e6ef23eb",
     "src/lib/gbBounds.ts": "sha256:1d4cb569f603ab175c4c785260fadb9a6c4b2bd7115f82eb48d4d601a4b0314b",
-    "src/lib/grid-phone.server.ts": "sha256:3bcc8a1def7232bb54d888687195834fcfb34f1f05eed8204d3e8d947018ed95",
+    "src/lib/grid-phone.server.ts": "sha256:4bc5ed4c6bc395922b8d1ee5d11306815d2a70822c9e66869959b7fd43f4dd0c",
     "src/lib/londonTime.ts": "sha256:8f675148ea442f150d0bd92e6b27f6d6814bb7772f9e63427f57a3f25183fd06",
     "src/lib/nesoBand.ts": "sha256:352ec6acc6e984434d12a14bf3045dcd73c7c4d7d38a470176d32a60bf1cab8f",
     "src/lib/postcode.ts": "sha256:dba4c701e6abf2cfc2b198d2c5a5fc0c3791458f3a08abdf650587669be2f637",

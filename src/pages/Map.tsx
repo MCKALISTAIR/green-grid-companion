@@ -215,9 +215,7 @@ export default function MapPage() {
                           </div>
                           <div>
                             <h2 className="font-semibold text-sm">{region.shortname}</h2>
-                            <div
-                              className="relative overflow-hidden text-[10px] inline-flex items-center px-1.5 py-0.5 rounded-full mt-0.5"
-                            >
+                            <div className="relative overflow-hidden text-[10px] inline-flex items-center px-1.5 py-0.5 rounded-full mt-0.5">
                               <span
                                 aria-hidden="true"
                                 className={`absolute inset-0 ${getIntensityColor(region.intensity.index)} opacity-20`}
