@@ -8,7 +8,7 @@ produced by `scripts/a11y-audit.ts` (axe-core + Playwright).
 ```bash
 VITE_ENABLE_DEV_ROUTES=true bun run build
 bunx playwright install chromium   # one-off, downloads the browser
-(cd .output && npx -y wrangler@4 dev --port 8787) &   # serves the built Worker
+(cd .output && npx -y 'wrangler@^4.177.0' dev -c server/wrangler.json --port 8787) &   # serves the built Worker
 BASE_URL=http://127.0.0.1:8787 bun scripts/a11y-audit.ts
 ```
 
@@ -31,10 +31,10 @@ executes this script against a build with dev routes enabled (so
 can't serve the TanStack Start / Nitro build, and uploads the dated Markdown
 report as a workflow artifact (`a11y-report-YYYY-MM-DD`).
 
-For now that job only runs when started by hand (**Actions → CI → Run
-workflow**): the layout guard it shares a build with fails most of its checks
-since the move to TanStack Start. Once that is fixed, the job runs on pull
-requests again and can post its summary comment there.
+The job runs on pull requests and on direct pushes to main, alongside the layout
+guard, which shares its build. Findings don't fail the job; download the report
+from the run's artifacts. It can also be started by hand (**Actions → CI → Run
+workflow**).
 
 ## What automated tooling does and doesn't catch
 

@@ -5,8 +5,7 @@ name: CI
 #     the production build and the dev-pages bundle check.
 #   - Phone app: the Expo app in expo/ (typecheck, oxlint, bun test). It has its
 #     own style and lint, so the website's ESLint and Prettier skip it.
-#   - Browser checks: axe audit and layout guard against the built Worker. Manual
-#     for now (see the job).
+#   - Browser checks: layout guard and axe audit against the built Worker.
 # The repo is public, so standard runners cost no Actions minutes. The triggers
 # still skip runs that add nothing:
 #   - draft PRs (marking a PR ready for review runs it)
@@ -150,13 +149,16 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: bun test
 
-  # Manual only for now: since the move to TanStack Start the layout guard runs
-  # against the built Worker but 58 of its 88 checks fail, several because it can
-  # no longer find the hero. Fixing those is a follow-up, which then runs this job
-  # on pull requests again. The axe audit only reports; it fails if it can't run.
+  # The layout guard fails the job on any overlap or clipping. The axe audit only
+  # reports (its dated report is uploaded as an artifact); it fails if it can't run.
   browser:
     name: Browser checks
-    if: github.event_name == 'workflow_dispatch'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft) ||
+      (github.event_name == 'push' &&
+        !startsWith(github.event.head_commit.message, 'Merge pull request #') &&
+        !contains(github.event.head_commit.message, '(#'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -208,12 +210,17 @@ jobs:
 
       # `vite preview` can't serve a Nitro build (TanStack's preview looks for
       # dist/server). Nitro's own preview for the cloudflare-module preset is
-      # `wrangler dev`, which runs the built Worker locally.
+      # `wrangler dev`, which runs the built Worker locally. Nitro stamps the
+      # Worker with the build day as its compatibility date. The runner's
+      # preinstalled wrangler 4 is too old for that, and a plain `wrangler@4`
+      # reuses it, so ask for a floor it can't meet (as scripts/layout-guard.mjs does).
       - name: Start the built Worker
         id: worker
+        env:
+          WRANGLER_SEND_METRICS: 'false'
         run: |
           cd .output
-          nohup npx -y wrangler@4 dev --port 8787 --ip 127.0.0.1 > "$RUNNER_TEMP/wrangler.log" 2>&1 &
+          nohup npx -y 'wrangler@^4.177.0' dev -c server/wrangler.json --port 8787 --ip 127.0.0.1 > "$RUNNER_TEMP/wrangler.log" 2>&1 &
           for i in $(seq 1 60); do
             if curl -sf http://127.0.0.1:8787/ > /dev/null; then exit 0; fi
             sleep 2
