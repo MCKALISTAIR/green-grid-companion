@@ -108,3 +108,13 @@ export interface ListGridRegionsOutput {
 export function listGridRegions(): Promise<ListGridRegionsOutput> {
   return api.get<ListGridRegionsOutput>(`/api/public/grid-regions`).then((data) => _knownEnums(data, {"props":{"regions":{"items":{"props":{"band":{"enum":["very low","low","moderate","high","very high"]}}}}}}) as ListGridRegionsOutput);
 }
+
+export interface StopOldAppPushInput {
+  deviceToken: string;
+}
+export interface StopOldAppPushOutput {
+  stopped: boolean;
+}
+export function stopOldAppPush(input: StopOldAppPushInput): Promise<StopOldAppPushOutput> {
+  return api.post<StopOldAppPushOutput>(`/api/public/old-app-push`, input);
+}

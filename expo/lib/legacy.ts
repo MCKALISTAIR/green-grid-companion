@@ -65,3 +65,13 @@ export function readLegacy(read: Read): Legacy | null {
   if (postcodes.length === 0 && !national && !cleanAlerts && outlookAt === null) return null;
   return { postcodes, national, cleanAlerts, alertBelow, outlookAt };
 }
+
+/**
+ * The push token 1.6.0 gave the server once the server had agreed to send its daily outlook, or null. 1.6.0 kept it
+ * as `{ deviceToken, time, postcode, confirmedAt }`; only the token is needed to ask the server to stop.
+ */
+export function readOldPushToken(read: Read): string | null {
+  const confirmation = parsed(read(LEGACY_PREFIX + "gridsense-daily-outlook-server"));
+  const token = isRecord(confirmation) ? confirmation["deviceToken"] : undefined;
+  return typeof token === "string" && /^[0-9a-fA-F]{64,200}$/.test(token) ? token : null;
+}

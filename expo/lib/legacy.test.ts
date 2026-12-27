@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { LEGACY_PREFIX, readLegacy } from "./legacy";
+import { LEGACY_PREFIX, readLegacy, readOldPushToken } from "./legacy";
 
 /** The phone's preferences as 1.6.0 left them: every value a string, every key under the Capacitor prefix. */
 function phone(values: Record<string, unknown>) {
@@ -50,4 +50,19 @@ test("alerts that were off, or settings that don't parse, bring no alert setting
   expect(off).toEqual({ postcodes: ["M1"], national: false, cleanAlerts: false, alertBelow: null, outlookAt: null });
   const broken = readLegacy(phone({ "gridgreen-postcode": "M1", "gridgreen-saved-locations": "{not json", "gridgreen-notification-prefs": "[]" }));
   expect(broken).toEqual({ postcodes: ["M1"], national: false, cleanAlerts: false, alertBelow: null, outlookAt: null });
+});
+
+// A made-up token of the right shape; never a real device's.
+const TOKEN = "ab".repeat(32);
+
+test("the push token 1.6.0 gave the server for its daily outlook is found", () => {
+  const confirmation = { deviceToken: TOKEN, time: "07:00", postcode: "LS1", confirmedAt: "2026-11-01T07:00:00.000Z" };
+  expect(readOldPushToken(phone({ "gridsense-daily-outlook-server": confirmation }))).toBe(TOKEN);
+});
+
+test("no token when the server never agreed, or what was kept is not a token", () => {
+  expect(readOldPushToken(() => undefined)).toBeNull();
+  expect(readOldPushToken(phone({ "gridsense-daily-outlook-server": "not json" }))).toBeNull();
+  expect(readOldPushToken(phone({ "gridsense-daily-outlook-server": { deviceToken: "short", time: "07:00" } }))).toBeNull();
+  expect(readOldPushToken(phone({ "gridsense-daily-outlook-server": { deviceToken: 42 } }))).toBeNull();
 });

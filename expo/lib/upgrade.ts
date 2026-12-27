@@ -1,10 +1,21 @@
 // First launch after updating from GridSense 1.6.0: bring its settings across and stop what it left scheduled.
 import * as Notifications from "expo-notifications";
-import { Platform, Settings } from "react-native";
+import { useEffect } from "react";
+import { AppState, Platform, Settings } from "react-native";
 
-import { getGridNow } from "./api.gen";
-import { readLegacy, type Legacy } from "./legacy";
-import { chooseArea, GB_AREA, setAlertBelow, setCleanAlerts, setOutlookAt, type Area } from "./store";
+import { ApiError, getGridNow, stopOldAppPush } from "./api.gen";
+import { readLegacy, readOldPushToken, type Legacy } from "./legacy";
+import {
+  chooseArea,
+  GB_AREA,
+  setAlertBelow,
+  setCleanAlerts,
+  setOldPushStopped,
+  setOutlookAt,
+  useSaved,
+  useSavedReady,
+  type Area,
+} from "./store";
 
 /** 1.6.0 only ever shipped on iPhone, where its settings sit in the standard preferences. */
 export function legacyOnPhone(): Legacy | null {
@@ -53,4 +64,52 @@ export async function cancelOldAppNotifications(): Promise<void> {
   } catch {
     // Nothing to tell the person: at worst an old reminder still arrives.
   }
+}
+
+function oldPushTokenOnPhone(): string | null {
+  if (Platform.OS !== "ios") return null;
+  try {
+    return readOldPushToken((key) => Settings.get(key));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 1.6.0 could have the server send its daily outlook. This app plans its own, so the server's would be a second copy
+ * the person could not turn off here. Asks the website to remove this phone's old sign-up, at launch and on each return
+ * to the app until the website has answered. Off iPhone, or with no sign-up, there is nothing to do.
+ */
+export function useStopOldAppPush(): void {
+  const ready = useSavedReady();
+  const { oldPushStopped } = useSaved();
+  useEffect(() => {
+    if (!ready || oldPushStopped) return;
+    const deviceToken = oldPushTokenOnPhone();
+    if (!deviceToken) {
+      setOldPushStopped();
+      return;
+    }
+    let sending = false;
+    const send = () => {
+      if (sending) return;
+      sending = true;
+      stopOldAppPush({ deviceToken })
+        .then(
+          () => setOldPushStopped(),
+          (error: unknown) => {
+            // A refused token will be refused every time; anything else is tried again later.
+            if (error instanceof ApiError && error.status === 400) setOldPushStopped();
+          },
+        )
+        .finally(() => {
+          sending = false;
+        });
+    };
+    send();
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") send();
+    });
+    return () => sub.remove();
+  }, [ready, oldPushStopped]);
 }

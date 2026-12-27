@@ -55,6 +55,8 @@ interface Saved {
   outlookPlan: PlannedOutlook[];
   /** The first-launch area question has been answered. */
   welcomed: boolean;
+  /** Nothing is left of 1.6.0's server daily outlook: the website has removed it, or there never was one. */
+  oldPushStopped: boolean;
 }
 
 export const GB_AREA: Area = { regionId: 0, regionName: "Great Britain", postcode: null };
@@ -74,6 +76,7 @@ let saved: Saved = {
   outlookAt: null,
   outlookPlan: [],
   welcomed: false,
+  oldPushStopped: false,
 };
 let ready = false;
 const listeners = new Set<() => void>();
@@ -161,6 +164,7 @@ export const setWelcomed = () => update({ welcomed: true });
 export const setCleanAlerts = (cleanAlerts: boolean) => update({ cleanAlerts });
 export const setAlertBelow = (alertBelow: number | null) => update({ alertBelow });
 export const setOutlookAt = (outlookAt: string | null) => update({ outlookAt });
+export const setOldPushStopped = () => update({ oldPushStopped: true });
 
 /** Sets the reminder for one planned thing, replacing its earlier one and leaving the others. Returns the Undo. */
 export function setReminder(reminder: Reminder): () => void {
