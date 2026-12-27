@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { bestWindow, cleanAlerts, cleanestHourAhead, dailyOutlooks, deadlineAfter, planChoice, type Slot } from "./grid";
+import { bestWindow, cleanAlerts, cleanestHourAhead, dailyOutlooks, deadlineAfter, highWarnings, planChoice, type Slot } from "./grid";
 import { positionProblem } from "./postcode";
 
 /** Half-hour slots from a local start time, one per intensity; 100 and under count as low carbon. */
@@ -92,6 +92,27 @@ test("with an alert level, a spell is the run under that many grams, whatever it
   expect(cleanAlerts(slots, now, 80)).toEqual([{ at: new Date(2026, 11, 22, 9, 0).toISOString(), until: new Date(2026, 11, 22, 11, 0).toISOString() }]);
   // Under 50 g, nothing qualifies.
   expect(cleanAlerts(slots, now, 50)).toEqual([]);
+});
+
+test("a high-carbon warning comes at the start of the next high spell, not for one already under way", () => {
+  const start = new Date(2026, 11, 22, 9, 0);
+  // High now until 10:00, low until 12:00, high 12:00-14:00.
+  const slots = slotsFrom(start, [200, 200, 80, 80, 80, 80, 200, 200, 200, 200, 80]);
+  expect(highWarnings(slots, start.getTime() + 60_000)).toEqual([
+    { at: new Date(2026, 11, 22, 12, 0).toISOString(), until: new Date(2026, 11, 22, 14, 0).toISOString() },
+  ]);
+});
+
+test("with a warning level, a spell is the run over that many grams, whatever its band", () => {
+  // From 08:00: an hour at 150 g, an hour at 260 g, an hour at 300 g, then an hour at 150 g; all high band here.
+  const now = new Date(2026, 11, 22, 7, 30).getTime();
+  const slots = slotsFrom(new Date(2026, 11, 22, 8, 0), [150, 150, 260, 260, 300, 300, 150, 150]);
+  // The band test counts all of it: 08:00 to 12:00.
+  expect(highWarnings(slots, now)).toEqual([{ at: new Date(2026, 11, 22, 8, 0).toISOString(), until: new Date(2026, 11, 22, 12, 0).toISOString() }]);
+  // Over 250 g: 09:00 to 11:00.
+  expect(highWarnings(slots, now, 250)).toEqual([{ at: new Date(2026, 11, 22, 9, 0).toISOString(), until: new Date(2026, 11, 22, 11, 0).toISOString() }]);
+  // Over 300 g: nothing, since 300 is not over it.
+  expect(highWarnings(slots, now, 300)).toEqual([]);
 });
 
 test("the daily outlook names the cleanest hour of each day the forecast covers to midnight", () => {

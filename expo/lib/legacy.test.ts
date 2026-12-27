@@ -30,7 +30,7 @@ test("saved places come across as outward codes, the one on show last, repeats o
 
 test("the Great Britain average on show is kept, alongside the saved places", () => {
   const legacy = readLegacy(phone({ "gridgreen-postcode": "GB", "gridgreen-saved-locations": [{ postcode: "EH1 1YZ" }] }));
-  expect(legacy).toEqual({ postcodes: ["EH1"], national: true, cleanAlerts: false, alertBelow: null, outlookAt: null });
+  expect(legacy).toEqual({ postcodes: ["EH1"], national: true, cleanAlerts: false, alertBelow: null, highWarnings: false, warnAbove: null, outlookAt: null });
 });
 
 test("alerts that were on come across with their level and time; levels outside this app's range are kept in it", () => {
@@ -40,16 +40,26 @@ test("alerts that were on come across with their level and time; levels outside 
       "gridgreen-notification-prefs": { lowIntensityEnabled: true, lowIntensityThreshold: 140, dailyForecastEnabled: true, dailyForecastTime: "07:30" },
     }),
   );
-  expect(legacy).toEqual({ postcodes: ["M1"], national: false, cleanAlerts: true, alertBelow: 100, outlookAt: "07:30" });
+  expect(legacy).toEqual({ postcodes: ["M1"], national: false, cleanAlerts: true, alertBelow: 100, highWarnings: false, warnAbove: null, outlookAt: "07:30" });
 });
 
 test("alerts that were off, or settings that don't parse, bring no alert settings across", () => {
   const off = readLegacy(
     phone({ "gridgreen-postcode": "M1", "gridgreen-notification-prefs": { lowIntensityEnabled: false, lowIntensityThreshold: 60, dailyForecastTime: "09:00" } }),
   );
-  expect(off).toEqual({ postcodes: ["M1"], national: false, cleanAlerts: false, alertBelow: null, outlookAt: null });
+  expect(off).toEqual({ postcodes: ["M1"], national: false, cleanAlerts: false, alertBelow: null, highWarnings: false, warnAbove: null, outlookAt: null });
   const broken = readLegacy(phone({ "gridgreen-postcode": "M1", "gridgreen-saved-locations": "{not json", "gridgreen-notification-prefs": "[]" }));
-  expect(broken).toEqual({ postcodes: ["M1"], national: false, cleanAlerts: false, alertBelow: null, outlookAt: null });
+  expect(broken).toEqual({ postcodes: ["M1"], national: false, cleanAlerts: false, alertBelow: null, highWarnings: false, warnAbove: null, outlookAt: null });
+});
+
+test("high-carbon warnings that were on come across with their level, kept in this app's range", () => {
+  const warn = (highIntensityThreshold: unknown) =>
+    readLegacy(phone({ "gridgreen-notification-prefs": { highIntensityEnabled: true, highIntensityThreshold } }));
+  expect(warn(250)).toEqual({ postcodes: [], national: false, cleanAlerts: false, alertBelow: null, highWarnings: true, warnAbove: 250, outlookAt: null });
+  expect(warn(450)?.warnAbove).toBe(400);
+  expect(warn(30)?.warnAbove).toBe(50);
+  expect(warn("high")?.warnAbove).toBeNull();
+  expect(readLegacy(phone({ "gridgreen-notification-prefs": { highIntensityEnabled: false, highIntensityThreshold: 250 } }))).toBeNull();
 });
 
 // A made-up token of the right shape; never a real device's.

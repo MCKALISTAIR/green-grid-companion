@@ -10,8 +10,10 @@ import {
   GB_AREA,
   setAlertBelow,
   setCleanAlerts,
+  setHighCarbonWarnings,
   setOldPushStopped,
   setOutlookAt,
+  setWarnAbove,
   useSaved,
   useSavedReady,
   type Area,
@@ -44,6 +46,10 @@ export async function bringAcross(legacy: Legacy): Promise<boolean> {
   if (legacy.cleanAlerts) {
     setAlertBelow(legacy.alertBelow);
     setCleanAlerts(true);
+  }
+  if (legacy.highWarnings) {
+    setWarnAbove(legacy.warnAbove);
+    setHighCarbonWarnings(true);
   }
   if (legacy.outlookAt) setOutlookAt(legacy.outlookAt);
   return areas.length > 0 || legacy.national;

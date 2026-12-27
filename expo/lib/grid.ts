@@ -188,34 +188,46 @@ function cleanTest(below: number | null) {
   return (slot: Slot | undefined) =>
     !!slot && (below === null ? toBand(slot.band) === "low" || toBand(slot.band) === "very low" : slot.intensity < below);
 }
+
+/** The warning level people can pick, in gCO₂/kWh: 1.6.0's range and starting point, which the website's 0 to 100 would not hold. */
+export const WARN_ABOVE_MIN = 50;
+export const WARN_ABOVE_MAX = 400;
+export const WARN_ABOVE_STEP = 10;
+export const WARN_ABOVE_START = 250;
+
+/** High means the high or very high band, or with `above`, over that many grams. */
+function highTest(above: number | null) {
+  return (slot: Slot | undefined) =>
+    !!slot && (above === null ? toBand(slot.band) === "high" || toBand(slot.band) === "very high" : slot.intensity > above);
+}
+
 const QUIET_FROM = 22;
 const QUIET_UNTIL = 7;
 
-export interface CleanSpell {
+export interface Spell {
   /** When to tell the person. */
   at: string;
-  /** When the low-carbon spell ends. */
+  /** When the spell ends. */
   until: string;
 }
 
 /**
- * When to say "the power is clean now", from the forecast: at the start of each low-carbon spell that has not begun,
- * never between 22:00 and 07:00 (a night spell still running at 07:00 is announced then), only when at least an hour
- * of it is left, and at most once a day. With `below`, a spell is a run of slots under that many grams.
+ * When to tell the person a spell has begun, from the forecast: at the start of each spell that has not begun, never
+ * between 22:00 and 07:00 (a night spell still running at 07:00 is announced then), only when at least an hour of it
+ * is left, and at most once a day. A spell is a run of back-to-back slots that pass `isIn`.
  */
-export function cleanAlerts(slots: readonly Slot[], nowMs: number, below: number | null = null): CleanSpell[] {
-  const isClean = cleanTest(below);
-  const out: CleanSpell[] = [];
+function spellStarts(slots: readonly Slot[], nowMs: number, isIn: (slot: Slot | undefined) => boolean): Spell[] {
+  const out: Spell[] = [];
   const days = new Set<string>();
   let i = 0;
   while (i < slots.length) {
     const first = slots[i];
-    if (!first || !isClean(first)) {
+    if (!first || !isIn(first)) {
       i++;
       continue;
     }
     let j = i;
-    while (isClean(slots[j + 1]) && Date.parse(slots[j + 1]?.from ?? "") === Date.parse(slots[j]?.to ?? "")) j++;
+    while (isIn(slots[j + 1]) && Date.parse(slots[j + 1]?.from ?? "") === Date.parse(slots[j]?.to ?? "")) j++;
     const end = Date.parse(slots[j]?.to ?? "");
     const d = new Date(first.from);
     if (d.getHours() >= QUIET_FROM) {
@@ -233,6 +245,16 @@ export function cleanAlerts(slots: readonly Slot[], nowMs: number, below: number
     i = j + 1;
   }
   return out.slice(0, 3);
+}
+
+/** When to say "the power is clean now": the start of each low-carbon spell, or with `below`, each run under that many grams. */
+export function cleanAlerts(slots: readonly Slot[], nowMs: number, below: number | null = null): Spell[] {
+  return spellStarts(slots, nowMs, cleanTest(below));
+}
+
+/** When to warn "the power is high carbon now": the start of each high-carbon spell, or with `above`, each run over that many grams. */
+export function highWarnings(slots: readonly Slot[], nowMs: number, above: number | null = null): Spell[] {
+  return spellStarts(slots, nowMs, highTest(above));
 }
 
 export interface Outlook {

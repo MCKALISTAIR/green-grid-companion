@@ -1,7 +1,7 @@
 // GridSense 1.6.0, the earlier iPhone app, kept its settings in the phone's standard preferences under "CapacitorStorage.".
 // This app installs over it as an update, so on first launch those settings are still there. Read once, they bring the
 // person's places and alerts across instead of asking again. Pure, so bun can test it; lib/upgrade.ts reads the phone.
-import { ALERT_BELOW_MAX, ALERT_BELOW_MIN } from "./grid";
+import { ALERT_BELOW_MAX, ALERT_BELOW_MIN, WARN_ABOVE_MAX, WARN_ABOVE_MIN } from "./grid";
 import { checkPostcode } from "./postcode";
 
 export const LEGACY_PREFIX = "CapacitorStorage.";
@@ -15,6 +15,9 @@ export interface Legacy {
   cleanAlerts: boolean;
   /** 1.6.0's low-carbon alert level, kept within this app's range. */
   alertBelow: number | null;
+  highWarnings: boolean;
+  /** 1.6.0's high-carbon warning level, kept within this app's range. */
+  warnAbove: number | null;
   /** The daily outlook's time, when 1.6.0 had it on. */
   outlookAt: string | null;
 }
@@ -50,20 +53,22 @@ export function readLegacy(read: Read): Legacy | null {
   const postcodes = all.filter((p, i) => all.lastIndexOf(p) === i);
 
   const prefs = parsed(get("gridgreen-notification-prefs"));
+  const level = (on: boolean, key: string, min: number, max: number) => {
+    const value = isRecord(prefs) ? prefs[key] : undefined;
+    return on && typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : null;
+  };
   const cleanAlerts = isRecord(prefs) && prefs["lowIntensityEnabled"] === true;
-  const threshold = isRecord(prefs) ? prefs["lowIntensityThreshold"] : undefined;
-  const alertBelow =
-    cleanAlerts && typeof threshold === "number" && Number.isFinite(threshold)
-      ? Math.min(ALERT_BELOW_MAX, Math.max(ALERT_BELOW_MIN, Math.round(threshold)))
-      : null;
+  const alertBelow = level(cleanAlerts, "lowIntensityThreshold", ALERT_BELOW_MIN, ALERT_BELOW_MAX);
+  const highWarnings = isRecord(prefs) && prefs["highIntensityEnabled"] === true;
+  const warnAbove = level(highWarnings, "highIntensityThreshold", WARN_ABOVE_MIN, WARN_ABOVE_MAX);
   const time = isRecord(prefs) ? prefs["dailyForecastTime"] : undefined;
   const outlookAt =
     isRecord(prefs) && prefs["dailyForecastEnabled"] === true && typeof time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(time)
       ? time
       : null;
 
-  if (postcodes.length === 0 && !national && !cleanAlerts && outlookAt === null) return null;
-  return { postcodes, national, cleanAlerts, alertBelow, outlookAt };
+  if (postcodes.length === 0 && !national && !cleanAlerts && !highWarnings && outlookAt === null) return null;
+  return { postcodes, national, cleanAlerts, alertBelow, highWarnings, warnAbove, outlookAt };
 }
 
 /**
