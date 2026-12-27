@@ -47,7 +47,7 @@ import { IntensityDashboard } from '@/components/home/IntensityDashboard';
 import { IntensityHeroOverlay } from '@/components/home/IntensityHeroOverlay';
 import { useSceneGrowth } from '@/hooks/useSceneGrowth';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { createHorizontalStateVariants, stateTransition } from '@/lib/motion';
+import { createHorizontalStateVariants, quickFade, stateTransition } from '@/lib/motion';
 
 import { formatLondonTime } from '@/lib/londonTime';
 import { signalFirstContent } from '@/lib/firstContent';
@@ -280,7 +280,7 @@ const Index = () => {
       >
         <PullToRefresh onRefresh={handleRefresh} disabled={isLoading}>
           {/* Shared app-content inset lives inside home-feed to clear the dock without a sky-coloured gap. */}
-          <main className="home-shell flex flex-col animate-in fade-in duration-700 lg:min-h-[100dvh] lg:pb-0">
+          <main className="home-shell flex flex-col lg:min-h-[100dvh] lg:pb-0">
             <h1 className="sr-only">Home</h1>
 
             <IntensityHeroOverlay
@@ -410,7 +410,12 @@ const Index = () => {
                     />
                   </div>
                 ) : (
-                  <div className="space-y-4">
+                  <motion.div
+                    initial={shouldReduceMotion ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={quickFade}
+                    className="space-y-4"
+                  >
                     <DashboardViewTabs
                       viewMode={viewMode}
                       onViewModeChange={setViewMode}
@@ -457,7 +462,7 @@ const Index = () => {
                         )}
                       </motion.div>
                     </AnimatePresence>
-                  </div>
+                  </motion.div>
                 )}
               </div>
             </div>

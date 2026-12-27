@@ -17,9 +17,12 @@ import { Map as MapIcon, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Skeleton } from '@/components/ui/skeleton';
-import { pageTransition, stateTransition } from '@/lib/motion';
+import { createFadeUpVariants, pageTransition, stateTransition } from '@/lib/motion';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 export default function MapPage() {
+  const shouldReduceMotion = useReducedMotion();
+  const contentVariants = createFadeUpVariants(shouldReduceMotion);
   const [showMap, setShowMap] = useState(true);
   // Only animate the map open when the user taps the toggle; on first load it must
   // appear at full height or the list below slides down (CLS ~0.3 on phones).
@@ -129,9 +132,10 @@ export default function MapPage() {
             ) : (
               <motion.div
                 key="content"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
+                variants={contentVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
                 transition={stateTransition}
                 className="space-y-6"
               >
@@ -158,9 +162,15 @@ export default function MapPage() {
                 <AnimatePresence initial={false}>
                   {showMap && sortedRegions.length > 0 && (
                     <motion.div
-                      initial={mapToggled ? { height: 0, opacity: 0 } : false}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
+                      initial={
+                        mapToggled
+                          ? shouldReduceMotion
+                            ? { opacity: 0 }
+                            : { height: 0, opacity: 0 }
+                          : false
+                      }
+                      animate={shouldReduceMotion ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
+                      exit={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
                       transition={pageTransition}
                       className="overflow-hidden -mx-1 px-2"
                       data-testid="rank-map-frame"

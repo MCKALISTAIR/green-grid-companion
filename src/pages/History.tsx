@@ -37,6 +37,8 @@ import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SlowLoadingNotice } from '@/components/SlowLoadingNotice';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { createFadeUpVariants, stateTransition } from '@/lib/motion';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -46,13 +48,9 @@ const containerVariants = {
   },
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 8 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { type: 'spring' as const, stiffness: 380, damping: 28 },
-  },
+const reducedContainerVariants = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1 },
 };
 
 import { useHistoricalCarbon } from '@/hooks/useHistoricalCarbon';
@@ -95,6 +93,25 @@ function RegionChip({
 }
 
 export default function HistoryPage() {
+  const shouldReduceMotion = useReducedMotion();
+  const activeContainerVariants = shouldReduceMotion ? reducedContainerVariants : containerVariants;
+  const itemVariants = useMemo(
+    () => ({
+      hidden: shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 },
+      show: {
+        opacity: 1,
+        y: 0,
+        transition: shouldReduceMotion
+          ? stateTransition
+          : { type: 'spring' as const, stiffness: 380, damping: 28 },
+      },
+    }),
+    [shouldReduceMotion],
+  );
+  const fadeUpVariants = useMemo(
+    () => createFadeUpVariants(shouldReduceMotion),
+    [shouldReduceMotion],
+  );
   const { postcode } = useAppLocation();
   const {
     regionId,
@@ -218,44 +235,7 @@ export default function HistoryPage() {
   const endVal = data[data.length - 1]?.intensity.forecast || 0;
   const trend = classifyHistoryTrend(startVal, endVal);
 
-  // Handle error state
-  if (isRegionError || isError) {
-    const errorInfo = getErrorInfo(regionError || error);
-    return (
-      <div className="bg-background" data-testid="history-page">
-        <div className="p-4 space-y-6 pt-[calc(max(env(safe-area-inset-top),59px)+2rem)]">
-          <div>
-            <h1 className="text-2xl font-bold">Grid History</h1>
-            <RegionChip region={region} />
-          </div>
-          <ErrorState
-            title={errorInfo.title}
-            description={errorInfo.description}
-            retry={() => (date ? window.location.reload() : historyQuery.refetch())}
-          />
-        </div>
-      </div>
-    );
-  }
-
-  // Empty state when no history data
-  if (!isRegionLoading && !isLoading && data.length === 0) {
-    return (
-      <div className="bg-background" data-testid="history-page">
-        <div className="p-4 space-y-6 pt-[calc(max(env(safe-area-inset-top),59px)+2rem)]">
-          <div>
-            <h1 className="text-2xl font-bold">Grid History</h1>
-            <RegionChip region={region} />
-          </div>
-          <EmptyState
-            icon={BarChart3}
-            title="Nothing here yet"
-            description="No history came back for this region on this day. Try another day."
-          />
-        </div>
-      </div>
-    );
-  }
+  const errorInfo = isRegionError || isError ? getErrorInfo(regionError || error) : null;
 
   return (
     // page-shell's min-height (100dvh) + bottom padding stacked on AppLayout's own
@@ -263,7 +243,7 @@ export default function HistoryPage() {
     <div className="page-shell page-shell--fit" data-testid="history-page">
       <motion.div
         className="page-shell-inner space-y-6"
-        variants={containerVariants}
+        variants={activeContainerVariants}
         initial="hidden"
         animate="show"
       >
@@ -324,8 +304,30 @@ export default function HistoryPage() {
         </motion.div>
 
         <AnimatePresence mode="wait" initial={false}>
-          {!postcode ? (
-            <motion.div key="no-postcode" variants={itemVariants}>
+          {errorInfo ? (
+            <motion.div
+              key="error"
+              variants={fadeUpVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              transition={stateTransition}
+            >
+              <ErrorState
+                title={errorInfo.title}
+                description={errorInfo.description}
+                retry={() => (date ? window.location.reload() : historyQuery.refetch())}
+              />
+            </motion.div>
+          ) : !postcode ? (
+            <motion.div
+              key="no-postcode"
+              variants={fadeUpVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              transition={stateTransition}
+            >
               <Card className="sheet-surface p-6 text-center">
                 <p>Add a postcode in Settings to see your region&apos;s history.</p>
               </Card>
@@ -336,7 +338,7 @@ export default function HistoryPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.18 }}
+              transition={stateTransition}
               className="space-y-4"
             >
               <SlowLoadingNotice active onRetry={() => void historyQuery.refetch()} />
@@ -358,13 +360,35 @@ export default function HistoryPage() {
                 <Skeleton className="h-[300px] w-full rounded-lg" />
               </Card>
             </motion.div>
+          ) : data.length === 0 ? (
+            <motion.div
+              key="empty"
+              variants={fadeUpVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              transition={stateTransition}
+            >
+              <EmptyState
+                icon={BarChart3}
+                title="Nothing here yet"
+                description="No history came back for this region on this day. Try another day."
+                action={
+                  date ? (
+                    <Button variant="outline" onClick={() => setDate(undefined)}>
+                      Back to today
+                    </Button>
+                  ) : undefined
+                }
+              />
+            </motion.div>
           ) : (
             <motion.div
               key="content"
               // Variant labels (not an animate object) so the itemVariants children
               // below are driven to "show"; with an object they could stay at
               // opacity 0 and leave blank, scrollable space on the page.
-              variants={containerVariants}
+              variants={activeContainerVariants}
               initial="hidden"
               animate="show"
               exit="hidden"
@@ -509,21 +533,35 @@ export default function HistoryPage() {
                           </div>
                         </div>
                       </div>
-                      <div className="flex bg-muted rounded-md p-1">
-                        <Button
-                          variant="ghost"
-                          onClick={() => setTimeRange('24h')}
-                          className={`min-h-11 px-4 py-1 text-xs rounded-sm transition-all ${timeRange === '24h' ? 'bg-background shadow-sm font-medium' : 'text-muted-foreground'}`}
-                        >
-                          24h
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          onClick={() => setTimeRange('7d')}
-                          className={`min-h-11 px-4 py-1 text-xs rounded-sm transition-all ${timeRange === '7d' ? 'bg-background shadow-sm font-medium' : 'text-muted-foreground'}`}
-                        >
-                          7d
-                        </Button>
+                      <div className="relative flex bg-muted rounded-lg p-1">
+                        {(['24h', '7d'] as const).map((range) => {
+                          const active = timeRange === range;
+                          return (
+                            <Button
+                              key={range}
+                              variant="ghost"
+                              onClick={() => setTimeRange(range)}
+                              className={`relative z-10 min-h-11 px-4 py-1 text-xs rounded-md transition-colors hover:bg-transparent ${
+                                active
+                                  ? 'text-foreground font-medium'
+                                  : 'text-muted-foreground hover:text-foreground'
+                              }`}
+                            >
+                              {active && (
+                                <motion.div
+                                  layoutId="history-range-pill"
+                                  className="absolute inset-0 bg-background shadow-sm rounded-md -z-10"
+                                  transition={
+                                    shouldReduceMotion
+                                      ? { duration: 0.12 }
+                                      : { type: 'spring' as const, stiffness: 380, damping: 30 }
+                                  }
+                                />
+                              )}
+                              {range}
+                            </Button>
+                          );
+                        })}
                       </div>
                     </div>
                   </CardHeader>

@@ -1,6 +1,7 @@
 import { Activity, Leaf, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 export type DashboardViewMode = 'intensity' | 'footprint' | 'demand';
 
@@ -18,6 +19,7 @@ function TabButton({
   viewMode,
   onSelect,
   dataTour,
+  reduceMotion,
 }: {
   mode: DashboardViewMode;
   label: string;
@@ -25,6 +27,7 @@ function TabButton({
   viewMode: DashboardViewMode;
   onSelect: () => void;
   dataTour?: string | undefined;
+  reduceMotion: boolean;
 }) {
   const isActive = viewMode === mode;
 
@@ -45,16 +48,24 @@ function TabButton({
         <motion.div
           layoutId="dashboard-view-pill"
           className="absolute inset-0 bg-primary/10 border border-primary/15 shadow-sm rounded-xl"
-          transition={{ type: 'spring' as const, stiffness: 380, damping: 30 }}
+          transition={
+            reduceMotion
+              ? { duration: 0.12 }
+              : { type: 'spring' as const, stiffness: 380, damping: 30 }
+          }
         />
       )}
       <span className="relative z-20 flex items-center justify-center gap-1 sm:gap-2 h-full px-0.5 truncate">
         <motion.span
           key={isActive ? 'active' : 'inactive'}
           className="shrink-0"
-          initial={isActive ? { scale: 1.3 } : false}
+          initial={isActive && !reduceMotion ? { scale: 1.25 } : false}
           animate={{ scale: 1 }}
-          transition={{ type: 'spring' as const, stiffness: 400, damping: 20 }}
+          transition={
+            reduceMotion
+              ? { duration: 0.12 }
+              : { type: 'spring' as const, stiffness: 400, damping: 20 }
+          }
         >
           {icon}
         </motion.span>
@@ -70,6 +81,7 @@ export function DashboardViewTabs({
   onSelectionHaptic,
   onKeyDown,
 }: DashboardViewTabsProps) {
+  const shouldReduceMotion = useReducedMotion();
   const select = (mode: DashboardViewMode) => {
     onSelectionHaptic();
     onViewModeChange(mode);
@@ -88,6 +100,7 @@ export function DashboardViewTabs({
         icon={<Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
         viewMode={viewMode}
         onSelect={() => select('intensity')}
+        reduceMotion={shouldReduceMotion}
       />
       <TabButton
         mode="demand"
@@ -95,6 +108,7 @@ export function DashboardViewTabs({
         icon={<Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
         viewMode={viewMode}
         onSelect={() => select('demand')}
+        reduceMotion={shouldReduceMotion}
       />
       <TabButton
         mode="footprint"
@@ -103,6 +117,7 @@ export function DashboardViewTabs({
         viewMode={viewMode}
         onSelect={() => select('footprint')}
         dataTour="view-footprint"
+        reduceMotion={shouldReduceMotion}
       />
     </div>
   );
