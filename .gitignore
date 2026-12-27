@@ -30,3 +30,6 @@ dist-ssr
 .env
 test-results/
 .artifacts/
+
+# TanStack Start / Nitro build output
+.output
