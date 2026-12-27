@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Layout regression guard (CI). Builds nothing itself: serves the existing
- * production build (dist/) with `vite preview`, mocks every external API
- * (scripts/layout/mock-api.mjs) and asserts:
+ * production build (the Nitro Worker in .output/) with `wrangler dev`, mocks
+ * every external API (scripts/layout/mock-api.mjs) and asserts:
  *   1. hero: location header, zero-carbon badge, big number and band label never
  *      intersect (zero-carbon, stale and long-region states, 5 viewports); the
  *      badge shows for a fresh 0 g reading and is hidden when stale;
@@ -16,10 +16,11 @@
  *      at every guard viewport plus the short phones in TAB_EXTRA_VIEWPORTS.
  *
  * Usage: npm run build && node scripts/layout-guard.mjs
- *   BASE_URL=http://localhost:4302  use an already running server
+ *   BASE_URL=http://localhost:8080  use an already running server (dev or built)
  *   PW_CHROMIUM=/usr/bin/google-chrome  use a system Chrome instead of Playwright's
  */
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { installMocks, seedStorage, SCENARIOS } from './layout/mock-api.mjs';
@@ -54,20 +55,35 @@ const TAB_EXTRA_VIEWPORTS = [{ width: 320, height: 568 }];
 const TAB_MIN_CLEARANCE = 8;
 
 async function startPreview() {
-  // Run vite's own bin with node (not `npx`): killing an npx wrapper left the vite
-  // grandchild alive holding our pipes, so the script never exited in CI. Own
-  // process group so we can kill the whole tree.
-  const viteBin = fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url));
+  // TanStack Start builds a Cloudflare Worker into .output/ through Nitro, which
+  // `vite preview` can't serve. Run it the way Nitro previews it and CI serves
+  // it: `wrangler dev`, pointed at the generated config because the tracked
+  // .wrangler/deploy redirect only matches a fresh build. Own process group so
+  // killing it takes the whole tree (npx, wrangler, workerd) and we can exit.
+  const outDir = fileURLToPath(new URL('../.output/', import.meta.url));
+  if (!existsSync(`${outDir}server/wrangler.json`))
+    throw new Error('No Worker build in .output/: run `npm run build` first');
   const proc = spawn(
-    process.execPath,
-    [viteBin, 'preview', '--port', String(PORT), '--strictPort'],
+    'npx',
+    [
+      '-y',
+      'wrangler@4',
+      'dev',
+      '-c',
+      'server/wrangler.json',
+      '--port',
+      String(PORT),
+      '--ip',
+      '127.0.0.1',
+    ],
     {
+      cwd: outDir,
       stdio: ['ignore', 'ignore', 'pipe'],
-      env: process.env,
+      env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
       detached: true,
     },
   );
-  proc.stderr.on('data', (d) => process.stderr.write(`[preview] ${d}`));
+  proc.stderr.on('data', (d) => process.stderr.write(`[wrangler] ${d}`));
   const stop = () => {
     try {
       process.kill(-proc.pid, 'SIGTERM');
@@ -75,17 +91,18 @@ async function startPreview() {
       /* already gone */
     }
   };
-  const url = `http://localhost:${PORT}`;
-  for (let i = 0; i < 60; i++) {
+  const url = `http://127.0.0.1:${PORT}`;
+  // First run downloads wrangler, so allow up to two minutes.
+  for (let i = 0; i < 120; i++) {
     try {
       if ((await fetch(url)).ok) return { stop, url };
     } catch {
       /* not up yet */
     }
-    await new Promise((r) => setTimeout(r, 500));
+    await new Promise((r) => setTimeout(r, 1000));
   }
   stop();
-  throw new Error('vite preview did not start within 30s');
+  throw new Error('wrangler dev did not start within 2 minutes');
 }
 
 async function openPage(browser, base, { viewport, scenario, route = '/', clock }) {
@@ -95,7 +112,7 @@ async function openPage(browser, base, { viewport, scenario, route = '/', clock 
     reducedMotion: 'reduce',
     timezoneId: 'Europe/London',
   });
-  await installMocks(context, SCENARIOS[scenario]);
+  await installMocks(context, SCENARIOS[scenario], { clock });
   await context.addInitScript(seedStorage());
   // A just-unlocked, unseen badge so Home shows the trophy chip and its overlap
   // checks still run (the chip hides otherwise; see src/lib/trophyChip.ts).
