@@ -1,17 +1,19 @@
-// The phone's pending notifications, kept in step with what is saved: one reminder per planned run, and clean-power alerts.
+// The phone's pending notifications, kept in step with what is saved: one reminder per planned run, clean-power alerts
+// and the daily outlook.
 import { defineNotifications } from "@/lib/os/notifications";
 
-import { bandAdvice, clock, CUSTOM_ID } from "./grid";
+import { bandAdvice, bandLabel, clock, CUSTOM_ID } from "./grid";
 import { useSaved } from "./store";
 
 export const reminders = defineNotifications({
   window: { label: "Clean power reminders", interruption: "active" },
   clean: { label: "Clean power alerts", interruption: "active" },
+  outlook: { label: "Daily outlook", interruption: "passive" },
 });
 
 /** Mounted once in the root layout: the phone's pending notifications always equal the saved ones. */
 export function ReminderSync() {
-  const { reminders: saved, cleanAlerts, alertPlan, area } = useSaved();
+  const { reminders: saved, cleanAlerts, alertPlan, outlookAt, outlookPlan, area } = useSaved();
   const now = Date.now();
   const windows = saved
     .filter((r) => Date.parse(r.at) > now)
@@ -34,6 +36,18 @@ export function ReminderSync() {
           at: new Date(a.at),
         }))
     : [];
-  reminders.useSchedule([...windows, ...alerts]);
+  const outlooks = outlookAt
+    ? outlookPlan
+        .filter((o) => o.regionId === area.regionId && Date.parse(o.at) > now)
+        .map((o) => ({
+          id: `outlook.${o.at}`,
+          kind: "outlook" as const,
+          // The cleanest hour can be the one already under way when the outlook arrives.
+          title: Date.parse(o.start) <= Date.parse(o.at) ? `Cleanest power today: now until ${clock(o.end)}` : `Cleanest power today: ${clock(o.start)} to ${clock(o.end)}`,
+          body: `${bandLabel(o.band)} in ${o.regionName} then. ${bandAdvice(o.band)}`,
+          at: new Date(o.at),
+        }))
+    : [];
+  reminders.useSchedule([...windows, ...alerts, ...outlooks]);
   return null;
 }

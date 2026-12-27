@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { bestWindow, cleanAlerts, cleanestHourAhead, deadlineAfter, planChoice, type Slot } from "./grid";
+import { bestWindow, cleanAlerts, cleanestHourAhead, dailyOutlooks, deadlineAfter, planChoice, type Slot } from "./grid";
 import { positionProblem } from "./postcode";
 
 /** Half-hour slots from a local start time, one per intensity; 100 and under count as low carbon. */
@@ -80,6 +80,56 @@ test("at most one clean alert a day, and none for a spell under an hour", () => 
   expect(alerts.map((a) => a.at)).toEqual([new Date(2026, 11, 22, 9, 0).toISOString()]);
   const brief = slotsFrom(start, [200, 200, 80, 200]);
   expect(cleanAlerts(brief, start.getTime())).toEqual([]);
+});
+
+test("with an alert level, a spell is the run under that many grams, whatever its band", () => {
+  // From 08:00: an hour at 120 g (high band here), two hours at 60 g, then two at 90 g (both low band).
+  const now = new Date(2026, 11, 22, 7, 30).getTime();
+  const slots = slotsFrom(new Date(2026, 11, 22, 8, 0), [120, 120, 60, 60, 60, 60, 90, 90, 90, 90]);
+  // The band test counts 60 and 90 alike, so the spell starts at 09:00 and runs to 13:00.
+  expect(cleanAlerts(slots, now)).toEqual([{ at: new Date(2026, 11, 22, 9, 0).toISOString(), until: new Date(2026, 11, 22, 13, 0).toISOString() }]);
+  // Under 80 g, only the 60 g run counts: 09:00 to 11:00.
+  expect(cleanAlerts(slots, now, 80)).toEqual([{ at: new Date(2026, 11, 22, 9, 0).toISOString(), until: new Date(2026, 11, 22, 11, 0).toISOString() }]);
+  // Under 50 g, nothing qualifies.
+  expect(cleanAlerts(slots, now, 50)).toEqual([]);
+});
+
+test("the daily outlook names the cleanest hour of each day the forecast covers to midnight", () => {
+  const now = new Date(2026, 11, 22, 20, 0).getTime();
+  // 20:00 on the 22nd to midnight on the 23rd: 56 half hours, cleanest at 13:00 on the 23rd.
+  const intensities = Array.from({ length: 56 }, (_, i) => (i === 34 || i === 35 ? 40 : 200));
+  const slots = slotsFrom(new Date(2026, 11, 22, 20, 0), intensities);
+  const outlooks = dailyOutlooks(slots, now, "08:00");
+  // 08:00 on the 22nd has passed; the 23rd is covered to midnight; the 24th isn't covered at all.
+  expect(outlooks).toEqual([
+    {
+      at: new Date(2026, 11, 23, 8, 0).toISOString(),
+      start: new Date(2026, 11, 23, 13, 0).toISOString(),
+      end: new Date(2026, 11, 23, 14, 0).toISOString(),
+      band: "low",
+    },
+  ]);
+});
+
+test("no outlook for a day the forecast stops short of, or has a gap in", () => {
+  const now = new Date(2026, 11, 22, 20, 0).getTime();
+  // Ends at 23:00 on the 23rd: an hour short of midnight.
+  const short = slotsFrom(new Date(2026, 11, 22, 20, 0), Array.from({ length: 54 }, () => 200));
+  expect(dailyOutlooks(short, now, "08:00")).toEqual([]);
+  // Covers to midnight, but 12:00 to 12:30 on the 23rd is missing.
+  const full = slotsFrom(new Date(2026, 11, 22, 20, 0), Array.from({ length: 56 }, () => 200));
+  const gappy = full.filter((s) => s.from !== new Date(2026, 11, 23, 12, 0).toISOString());
+  expect(dailyOutlooks(gappy, now, "08:00")).toEqual([]);
+});
+
+test("an outlook at a time between slots starts from the slot under way", () => {
+  const now = new Date(2026, 11, 23, 6, 0).getTime();
+  // 06:00 to midnight on the 23rd; the 08:00-08:30 slot is the cleanest, but 08:15 is already into it.
+  const intensities = Array.from({ length: 36 }, (_, i) => (i === 4 ? 10 : i === 5 || i === 6 ? 50 : 200));
+  const slots = slotsFrom(new Date(2026, 11, 23, 6, 0), intensities);
+  const [today] = dailyOutlooks(slots, now, "08:15");
+  expect(today?.at).toBe(new Date(2026, 11, 23, 8, 15).toISOString());
+  expect(today?.start).toBe(new Date(2026, 11, 23, 8, 0).toISOString());
 });
 
 test("a position outside Great Britain is said plainly", () => {

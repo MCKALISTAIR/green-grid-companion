@@ -5,16 +5,16 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "rea
 
 import { AreaEntry } from "@/components/grid/AreaEntry";
 import { PlaceRows } from "@/components/grid/PlaceRows";
-import { Toggle, useNow } from "@/components/native";
+import { DateField, Stepper, Toggle, useNow } from "@/components/native";
 import { PermissionPrimer } from "@/components/os/PermissionPrimer";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { getAppLinks } from "@/lib/api.gen";
-import { clock, dayInSentence } from "@/lib/grid";
+import { ALERT_BELOW_MAX, ALERT_BELOW_MIN, ALERT_BELOW_STEP, clock, dayInSentence } from "@/lib/grid";
 import { readable } from "@/lib/layout";
 import { appVersion } from "@/lib/lovable-api";
 import { useNotificationPermission } from "@/lib/os/notifications";
-import { setCleanAlerts, useSaved } from "@/lib/store";
+import { setAlertBelow, setCleanAlerts, setOutlookAt, useSaved } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { useGridData } from "@/lib/useGridData";
@@ -23,14 +23,24 @@ import { useScreenInsets } from "@/lib/useScreenInsets";
 export default function SettingsScreen() {
   const c = useThemeColors();
   const insets = useScreenInsets();
-  const { area, cleanAlerts, alertPlan } = useSaved();
+  const { area, cleanAlerts, alertBelow, alertPlan, outlookAt, outlookPlan } = useSaved();
   const notifications = useNotificationPermission();
   const nowMs = useNow("minute").getTime();
-  const [priming, setPriming] = useState(false);
+  // Which switch asked for notifications, so the one the person turned on is the one that comes on.
+  const [priming, setPriming] = useState<"alerts" | "outlook" | null>(null);
   const links = useGridData("links", () => getAppLinks());
 
   const alertsOn = cleanAlerts && notifications.allowed;
   const nextAlert = alertPlan.find((a) => a.regionId === area.regionId && Date.parse(a.at) > nowMs);
+  const outlookOn = outlookAt !== null && notifications.allowed;
+  const nextOutlook = outlookPlan.find((o) => o.regionId === area.regionId && Date.parse(o.at) > nowMs);
+  const outlookDate = new Date(nowMs);
+  if (outlookAt) outlookDate.setHours(Number(outlookAt.slice(0, 2)), Number(outlookAt.slice(3, 5)), 0, 0);
+  const turnOn = (which: "alerts" | "outlook") => {
+    const on = () => (which === "alerts" ? setCleanAlerts(true) : setOutlookAt("08:00"));
+    if (notifications.allowed) on();
+    else setPriming(which);
+  };
 
   const rows = [
     { label: "Help", url: links.data?.help },
@@ -68,15 +78,67 @@ export default function SettingsScreen() {
           <View className="gap-stack px-margin">
             <Toggle
               label="Clean power alerts"
-              detail={`A notification when a low-carbon spell starts in ${area.regionName}`}
+              detail={
+                alertBelow === null
+                  ? `A notification when a low-carbon spell starts in ${area.regionName}`
+                  : `A notification when ${area.regionName} drops below ${alertBelow} gCO₂/kWh`
+              }
               value={alertsOn}
               disabled={notifications.state === "denied"}
-              onChange={(on) => {
-                if (!on) return setCleanAlerts(false);
-                if (notifications.allowed) setCleanAlerts(true);
-                else setPriming(true);
-              }}
+              onChange={(on) => (on ? turnOn("alerts") : setCleanAlerts(false))}
             />
+            {alertsOn ? (
+              <>
+                <Text className="text-[15px] text-muted-foreground">
+                  {nextAlert
+                    ? `Next alert: ${dayInSentence(nextAlert.at, nowMs)} at ${clock(nextAlert.at)}. `
+                    : alertBelow === null
+                      ? "No low-carbon spell is in the two-day forecast yet. "
+                      : `Nothing below ${alertBelow} g is in the two-day forecast yet. `}
+                  At most one a day, never between 22:00 and 07:00, from the forecast as it was when you last opened GridSense.
+                </Text>
+                <Toggle
+                  label="Set my own level"
+                  detail="Otherwise alerts follow the low and very low carbon bands"
+                  value={alertBelow !== null}
+                  onChange={(on) => setAlertBelow(on ? ALERT_BELOW_MAX : null)}
+                />
+                {alertBelow !== null ? (
+                  <Stepper
+                    label="Alert below"
+                    value={alertBelow}
+                    min={ALERT_BELOW_MIN}
+                    max={ALERT_BELOW_MAX}
+                    step={ALERT_BELOW_STEP}
+                    onChange={setAlertBelow}
+                    format={(g) => `${g} g`}
+                  />
+                ) : null}
+              </>
+            ) : null}
+            <Toggle
+              label="Daily outlook"
+              detail={`Once a day, the cleanest hour still to come in ${area.regionName}`}
+              value={outlookOn}
+              disabled={notifications.state === "denied"}
+              onChange={(on) => (on ? turnOn("outlook") : setOutlookAt(null))}
+            />
+            {outlookOn ? (
+              <>
+                <DateField
+                  label="Send at"
+                  mode="time"
+                  value={outlookDate}
+                  onChange={(d) => setOutlookAt(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`)}
+                />
+                <Text className="text-[15px] text-muted-foreground">
+                  {nextOutlook
+                    ? `Next outlook: ${dayInSentence(nextOutlook.at, nowMs)} at ${clock(nextOutlook.at)}. `
+                    : "The forecast doesn't reach the next outlook yet. "}
+                  Each one comes from the forecast as it was when you last opened GridSense, so open it every day or two to keep them coming.
+                </Text>
+              </>
+            ) : null}
             {notifications.state === "denied" ? (
               Platform.OS === "web" ? (
                 <Text className="text-[15px] text-muted-foreground">Alerts are available once GridSense is installed on your phone.</Text>
@@ -90,13 +152,6 @@ export default function SettingsScreen() {
                   </Button>
                 </>
               )
-            ) : alertsOn ? (
-              <Text className="text-[15px] text-muted-foreground">
-                {nextAlert
-                  ? `Next alert: ${dayInSentence(nextAlert.at, nowMs)} at ${clock(nextAlert.at)}. `
-                  : "No low-carbon spell is in the two-day forecast yet. "}
-                At most one a day, never between 22:00 and 07:00, from the forecast as it was when you last opened GridSense.
-              </Text>
             ) : null}
           </View>
 
@@ -133,14 +188,21 @@ export default function SettingsScreen() {
       </ScrollView>
 
       <PermissionPrimer
-        open={priming}
+        open={priming !== null}
         symbol="bell.badge"
-        title="A nudge when the power turns clean"
-        body="GridSense will tell you when a low-carbon spell starts in your area. At most once a day, and never at night."
-        onClose={() => setPriming(false)}
+        title={priming === "outlook" ? "The day's cleanest hour, each morning" : "A nudge when the power turns clean"}
+        body={
+          priming === "outlook"
+            ? "GridSense will send one notification a day, at the time you choose, naming the cleanest hour ahead."
+            : "GridSense will tell you when a low-carbon spell starts in your area. At most once a day, and never at night."
+        }
+        onClose={() => setPriming(null)}
         onContinue={() => {
+          const which = priming;
           void notifications.ask().then((allowed) => {
-            if (allowed) setCleanAlerts(true);
+            if (!allowed) return;
+            if (which === "outlook") setOutlookAt("08:00");
+            else setCleanAlerts(true);
           });
         }}
       />

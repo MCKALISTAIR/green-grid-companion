@@ -178,7 +178,16 @@ export function cleanestHourAhead(slots: readonly Slot[]): Window | null {
   return bestWindow(slots.slice(0, 48), 2);
 }
 
-const isClean = (slot: Slot | undefined) => !!slot && (toBand(slot.band) === "low" || toBand(slot.band) === "very low");
+/** The alert level people can pick, in gCO₂/kWh; the website's alerts use the same 0 to 100 range. */
+export const ALERT_BELOW_MIN = 10;
+export const ALERT_BELOW_MAX = 100;
+export const ALERT_BELOW_STEP = 10;
+
+/** Clean means the low or very low band, or with `below`, under that many grams. */
+function cleanTest(below: number | null) {
+  return (slot: Slot | undefined) =>
+    !!slot && (below === null ? toBand(slot.band) === "low" || toBand(slot.band) === "very low" : slot.intensity < below);
+}
 const QUIET_FROM = 22;
 const QUIET_UNTIL = 7;
 
@@ -192,9 +201,10 @@ export interface CleanSpell {
 /**
  * When to say "the power is clean now", from the forecast: at the start of each low-carbon spell that has not begun,
  * never between 22:00 and 07:00 (a night spell still running at 07:00 is announced then), only when at least an hour
- * of it is left, and at most once a day.
+ * of it is left, and at most once a day. With `below`, a spell is a run of slots under that many grams.
  */
-export function cleanAlerts(slots: readonly Slot[], nowMs: number): CleanSpell[] {
+export function cleanAlerts(slots: readonly Slot[], nowMs: number, below: number | null = null): CleanSpell[] {
+  const isClean = cleanTest(below);
   const out: CleanSpell[] = [];
   const days = new Set<string>();
   let i = 0;
@@ -223,6 +233,44 @@ export function cleanAlerts(slots: readonly Slot[], nowMs: number): CleanSpell[]
     i = j + 1;
   }
   return out.slice(0, 3);
+}
+
+export interface Outlook {
+  /** When to send it. */
+  at: string;
+  /** The cleanest hour from then until midnight. */
+  start: string;
+  end: string;
+  band: Band;
+}
+
+/**
+ * The daily outlook at `hhmm` ("08:00") for each coming day whose rest, from that time to midnight, the forecast covers
+ * without a gap. A day the forecast doesn't reach gets nothing, rather than an outlook that guesses.
+ */
+export function dailyOutlooks(slots: readonly Slot[], nowMs: number, hhmm: string): Outlook[] {
+  const [hour = 0, minute = 0] = hhmm.split(":").map(Number);
+  const out: Outlook[] = [];
+  for (let day = 0; day < 3; day++) {
+    const at = new Date(nowMs);
+    at.setDate(at.getDate() + day);
+    at.setHours(hour, minute, 0, 0);
+    if (at.getTime() <= nowMs) continue;
+    const midnight = new Date(at);
+    midnight.setHours(24, 0, 0, 0);
+    // The rest of the day: the slot running at `at`, through the one that ends at midnight.
+    const first = slots.findIndex((s) => Date.parse(s.to) > at.getTime());
+    const last = slots.findIndex((s) => Date.parse(s.to) === midnight.getTime());
+    const firstSlot = slots[first];
+    if (first < 0 || last < first || !firstSlot || Date.parse(firstSlot.from) > at.getTime()) break;
+    if (!isContinuous(slots, first, last - first + 1)) break;
+    const rest = slots.slice(first, last + 1);
+    const best = bestWindow(rest, Math.min(2, rest.length));
+    const bestSlot = best ? rest[best.startIndex] : undefined;
+    if (!best || !bestSlot) break;
+    out.push({ at: at.toISOString(), start: best.start, end: best.end, band: toBand(bestSlot.band) });
+  }
+  return out;
 }
 
 /** What the share sheet sends for the reading on screen. */
