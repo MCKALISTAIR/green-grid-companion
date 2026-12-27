@@ -106,7 +106,9 @@
     "@transistorsoft/capacitor-background-fetch": "^7.1.0",
     "driver.js": "^1.10.2",
     "framer-motion": "^12.43.0",
-    "react-helmet-async": "^3.0.0"
+    "react-helmet-async": "^3.0.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@fontsource/inconsolata": "^5.3.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
@@ -116,6 +118,7 @@
     "@playwright/test": "^1.65.0",
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.0.0",
+    "@testing-library/user-event": "^14.6.1",
     "@types/bun": "^1.4.4",
     "@types/node": "^22.16.5",
     "@types/react": "^19.2.0",

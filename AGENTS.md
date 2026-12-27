@@ -5,7 +5,8 @@
 - RouteMetadata under the TanStack router owns canonical and og:url through Helmet; the root head omits these identities so secondary routes cannot inherit the homepage address.
 - AnimatedOutlet keys frozen page layers by the resolved route-match ID, not the URL, because navigation can update the URL before the new match is ready.
 - QueryClient is created per router/request; browser-only persistence retains the existing cache key and version buster to avoid SSR cache leaks.
-- Tailwind v4 utilities map to the existing HSL triplet tokens in src/styles.css; preserve the channel shape because scene art reads hsl(var(...)) directly.
+- Tailwind v4 utilities map to the existing HSL triplet tokens in src/styles/tokens.css; preserve the channel shape because scene art reads hsl(var(...)) directly.
+- src/styles.css is only the Tailwind entry: package @imports, then src/styles/*.css in cascade order, with overrides.css last because its later design passes must win ties.
 - public/sw.js is the same-URL retirement worker for the old Workbox cache; never register it from new clients because it would cause repeat reloads.
 - Keep the existing Cloud function URLs: scheduled jobs, the installed iOS shell and the Mac companion depend on them.
 - TestRouter provides isolated TanStack memory routes; await the first page control in tests because router loading is asynchronous.

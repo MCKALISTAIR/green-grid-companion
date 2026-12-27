@@ -32,7 +32,7 @@ import {
 } from 'lucide-react';
 import {} from '@/lib/carbonApi';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { plannerReminderId } from '@/lib/notificationIds';
+import { cleanWindowReminderId } from '@/lib/notificationIds';
 import { parseISO, subMinutes, isFuture } from 'date-fns';
 import {
   planLoad,
@@ -218,7 +218,7 @@ export default function Planner() {
           {
             title: `${selectedAppliance!.name} in 15 minutes`,
             body: `Start your ${selectedAppliance!.name} in 15 minutes to catch the cleanest window.`,
-            id: plannerReminderId(notificationTime.getTime()),
+            id: cleanWindowReminderId(startDate),
             schedule: { at: notificationTime },
             actionTypeId: '',
             extra: null,

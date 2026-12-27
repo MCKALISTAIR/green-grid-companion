@@ -9,7 +9,7 @@ import {
 } from '@/lib/carbonApi';
 import { useCarbonData } from '@/hooks/useCarbonData';
 import { useOctopusEnergy } from '@/hooks/useOctopusEnergy';
-import { OctopusStaleNotice } from '@/components/OctopusStaleNotice';
+import { HistoryMetricsSummary } from '@/components/history/HistoryMetricsSummary';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 import {
@@ -24,8 +24,8 @@ import {
   Brush,
 } from 'recharts';
 import { format, parseISO, subDays } from 'date-fns';
-import { TrendingDown, TrendingUp, Minus, Zap, BarChart3, Info, X } from 'lucide-react';
-import { classifyHistoryTrend, historyTrendCopy } from '@/lib/historyTrend';
+import { TrendingDown, TrendingUp, BarChart3, Info, X } from 'lucide-react';
+import { classifyHistoryTrend } from '@/lib/historyTrend';
 import { ErrorState } from '@/components/ErrorState';
 import { EmptyState } from '@/components/EmptyState';
 import { getErrorInfo } from '@/lib/errorUtils';
@@ -466,99 +466,17 @@ export default function HistoryPage() {
               )}
 
               {/* Stats Cards */}
-              {isLinked && (
-                <OctopusStaleNotice
-                  variant="history"
-                  latestConsumption={octopusStatus?.latest_consumption}
-                />
-              )}
-              <motion.div variants={itemVariants} className="grid grid-cols-2 gap-4">
-                <motion.div
-                  className="h-full"
-                  whileHover={{ y: -3, scale: 1.01 }}
-                  transition={{ type: 'spring' as const, stiffness: 450, damping: 22 }}
-                >
-                  <Card className="sheet-surface p-4 border-primary/20 bg-primary/5 h-full min-h-[8.5rem]">
-                    <div className="text-muted-foreground text-xs uppercase font-bold tracking-wider">
-                      Average
-                    </div>
-                    <div className="text-2xl font-bold mt-1 leading-tight whitespace-nowrap">
-                      {avgIntensity}
-                    </div>
-                    <div className="text-xs text-muted-foreground whitespace-nowrap">gCO₂/kWh</div>
-                    <div className="text-xs text-muted-foreground mt-1">
-                      {timeRange === '7d' ? '7 days' : '24h'}
-                    </div>
-                  </Card>
-                </motion.div>
-                {isLinked && totalConsumption > 0 ? (
-                  <motion.div
-                    className="h-full"
-                    whileHover={{ y: -3, scale: 1.01 }}
-                    transition={{ type: 'spring' as const, stiffness: 450, damping: 22 }}
-                  >
-                    <Card className="sheet-surface p-4 border-muted h-full min-h-[8.5rem]">
-                      <div className="text-muted-foreground text-xs uppercase font-bold tracking-wider">
-                        Footprint
-                      </div>
-                      <div className="flex items-center gap-2 mt-1">
-                        <Zap className="w-6 h-6 text-yellow-500" />
-                        <div className="flex flex-col">
-                          <span className="text-xl font-bold">
-                            {(totalCarbonMass / 1000).toFixed(2)}kg
-                          </span>
-                          <span className="text-xs text-muted-foreground">
-                            {totalConsumption.toFixed(1)} kWh used
-                          </span>
-                        </div>
-                      </div>
-                      <div className="text-xs text-muted-foreground mt-1">
-                        Total carbon footprint
-                      </div>
-                    </Card>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    className="h-full"
-                    whileHover={{ y: -3, scale: 1.01 }}
-                    transition={{ type: 'spring' as const, stiffness: 450, damping: 22 }}
-                  >
-                    <Card className="sheet-surface p-4 border-muted h-full min-h-[8.5rem]">
-                      <div className="text-muted-foreground text-xs uppercase font-bold tracking-wider">
-                        Trend
-                      </div>
-                      <div className="flex items-center gap-2 mt-1">
-                        {trend === 'improving' ? (
-                          <TrendingDown className="w-6 h-6 text-green-500" aria-hidden="true" />
-                        ) : trend === 'worsening' ? (
-                          <TrendingUp className="w-6 h-6 text-red-500" aria-hidden="true" />
-                        ) : (
-                          <Minus className="w-6 h-6 text-muted-foreground" aria-hidden="true" />
-                        )}
-                        <span
-                          data-testid="history-trend-value"
-                          data-trend={trend}
-                          className={`text-2xl font-bold leading-tight whitespace-nowrap ${
-                            trend === 'improving'
-                              ? 'text-green-600'
-                              : trend === 'worsening'
-                                ? 'text-red-600'
-                                : 'text-foreground'
-                          }`}
-                        >
-                          {Math.abs(endVal - startVal)}
-                        </span>
-                      </div>
-                      <div className="text-xs text-muted-foreground whitespace-nowrap">
-                        gCO₂/kWh
-                      </div>
-                      <div className="text-xs text-muted-foreground mt-1">
-                        {historyTrendCopy(trend, timeRange)}
-                      </div>
-                    </Card>
-                  </motion.div>
-                )}
-              </motion.div>
+              <HistoryMetricsSummary
+                avgIntensity={avgIntensity}
+                timeRange={timeRange}
+                isLinked={isLinked}
+                totalConsumption={totalConsumption}
+                totalCarbonMass={totalCarbonMass}
+                trend={trend}
+                startVal={startVal}
+                endVal={endVal}
+                latestConsumption={octopusStatus?.latest_consumption}
+              />
 
               {/* Chart */}
               <motion.div variants={itemVariants}>

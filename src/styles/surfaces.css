@@ -1,0 +1,543 @@
+/*
+ * Product tour, view transitions, container queries, typography, page chrome,
+ * sheet and glass surfaces, intensity glows, the bottom dock and skeleton shimmer.
+ * Imported by src/styles.css; the import order there is the cascade order.
+ */
+/* Driver.js Product Tour Styling - Premium Edition */
+.gridsense-tour-popover.driver-popover {
+  background: hsl(var(--card) / 0.95);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--primary) / 0.2);
+  border-radius: var(--radius);
+  box-shadow:
+    0 20px 40px -15px hsl(var(--foreground) / 0.15),
+    0 0 0 1px hsl(var(--primary) / 0.1),
+    inset 0 1px 0 0 hsl(var(--background) / 0.5);
+  font-family: var(--font-sans);
+  padding: 1.5rem;
+  /* Foldable cover screens (~280px): keep 12px clear of both edges. */
+  min-width: 0;
+  max-width: min(300px, calc(100vw - 24px));
+  animation: tour-popover-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes tour-popover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.gridsense-tour-popover .driver-popover-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1.125rem;
+  color: hsl(var(--foreground));
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+.gridsense-tour-popover .driver-popover-description {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.6;
+  margin-top: 0.5rem;
+}
+
+.gridsense-tour-popover .driver-popover-progress-text {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  color: hsl(var(--primary));
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.gridsense-tour-popover .driver-popover-navigation-btns {
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.gridsense-tour-popover .driver-popover-navigation-btns button {
+  min-height: 2.75rem;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.875rem;
+  border-radius: calc(var(--radius) - 4px);
+  padding: 0.5rem 1.25rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.gridsense-tour-popover .driver-popover-navigation-btns button:hover {
+  background: hsl(var(--secondary) / 0.8);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px -2px hsl(var(--foreground) / 0.1);
+}
+
+.gridsense-tour-popover .driver-popover-navigation-btns .driver-popover-prev-btn {
+  background: transparent;
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--foreground) / 0.35);
+  text-shadow: none;
+}
+
+.gridsense-tour-popover .driver-popover-navigation-btns .driver-popover-next-btn {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border-color: hsl(var(--primary));
+  box-shadow: 0 2px 8px -2px hsl(var(--primary) / 0.4);
+}
+
+.gridsense-tour-popover .driver-popover-navigation-btns .driver-popover-next-btn:hover {
+  background: hsl(var(--primary) / 0.9);
+  box-shadow: 0 4px 12px -2px hsl(var(--primary) / 0.5);
+  transform: translateY(-1px);
+}
+
+.gridsense-tour-popover .driver-popover-close-btn {
+  color: hsl(var(--foreground));
+  transition: all 0.2s ease;
+  opacity: 0.85;
+}
+
+.gridsense-tour-popover .driver-popover-close-btn:hover {
+  color: hsl(var(--foreground));
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.gridsense-tour-popover .driver-popover-arrow-side-top .driver-popover-arrow,
+.gridsense-tour-popover .driver-popover-arrow-side-bottom .driver-popover-arrow,
+.gridsense-tour-popover .driver-popover-arrow-side-left .driver-popover-arrow,
+.gridsense-tour-popover .driver-popover-arrow-side-right .driver-popover-arrow {
+  border-color: hsl(var(--card) / 0.95);
+}
+
+/* Short screens (320x568, 720x540): a tighter tip so it fits beside its card
+   instead of over it. Buttons keep their 44px touch target. */
+@media (max-height: 640px) {
+  .gridsense-tour-popover.driver-popover {
+    padding: 1rem 1.125rem;
+  }
+
+  .gridsense-tour-popover .driver-popover-title {
+    margin-bottom: 0.25rem;
+  }
+
+  .gridsense-tour-popover .driver-popover-description {
+    line-height: 1.45;
+    margin-top: 0.25rem;
+  }
+
+  .gridsense-tour-popover .driver-popover-footer {
+    margin-top: 0.5rem;
+  }
+
+  .gridsense-tour-popover .driver-popover-navigation-btns {
+    margin-top: 0;
+  }
+}
+
+/* Highlighted element styling */
+.driver-active-element {
+  box-shadow: 0 0 0 4px hsl(var(--primary) / 0.3) !important;
+  border-radius: 8px !important;
+}
+
+/* ==========================================
+   Modern CSS & UX Design Patterns
+   ========================================== */
+
+/* 1. View Transitions API Styling
+   Primary tab nav uses framer-motion in AppLayout (dock stays put).
+   These root fades only apply if something else calls startViewTransition. */
+::view-transition-old(root) {
+  animation: fade-out 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+::view-transition-new(root) {
+  animation: fade-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reduced Motion Override for View Transitions */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* 2. Container Queries for GenerationMixBar */
+.generation-mix-container {
+  container-type: inline-size;
+}
+
+.generation-mix-legend-compact {
+  display: flex;
+  width: 100%;
+}
+
+.generation-mix-legend-grid {
+  display: none;
+  width: 100%;
+}
+
+@container (min-width: 480px) {
+  .generation-mix-legend-compact {
+    display: none;
+  }
+  .generation-mix-legend-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 1.5rem;
+  }
+}
+
+@container (min-width: 768px) and (max-width: 1024px) {
+  .generation-mix-legend-grid {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+}
+
+/* 3. Container Queries for WeatherWidget */
+.weather-widget-container {
+  container-type: inline-size;
+}
+
+.weather-widget-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 0.5rem;
+  width: 100%;
+}
+
+.weather-widget-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.weather-widget-close-btn {
+  display: inline-flex;
+}
+
+.weather-widget-absolute-close {
+  display: none;
+}
+
+/* Adapt Weather Widget layout in narrow containers (e.g. Insights Card) */
+@container (max-width: 320px) {
+  .weather-widget-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .weather-widget-stats {
+    width: 100%;
+    justify-content: space-between;
+    padding-left: 2rem;
+  }
+
+  .weather-widget-close-btn {
+    display: none; /* Hide standard inline close button */
+  }
+
+  .weather-widget-absolute-close {
+    display: inline-flex; /* Show absolute positioned close button in top right */
+  }
+}
+
+/* 4. Premium Typography Updates */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
+}
+
+p,
+blockquote {
+  text-wrap: pretty;
+}
+
+/* Page entry routing transitions */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: page-enter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-enter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Shared secondary-page chrome (art direction: one product feel) */
+.app-content {
+  padding-bottom: var(--bottom-content-inset);
+  scroll-padding-bottom: var(--bottom-content-inset);
+}
+
+/* Keep Home's clearance inside its sheet rather than on the sky below it. */
+.app-content--home {
+  padding-bottom: 0;
+}
+
+.app-content--home .home-feed {
+  padding-bottom: var(--bottom-content-inset);
+}
+
+.page-shell {
+  min-height: 100dvh;
+  background: hsl(var(--background));
+  padding-bottom: var(--bottom-content-inset);
+}
+
+/* For pages inside AppLayout, whose <main> already reserves room for the bottom nav:
+   no forced viewport height and no second bottom padding. */
+.page-shell.page-shell--fit {
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+.scene-hud-scrim {
+  background: linear-gradient(
+    to bottom,
+    hsl(var(--scene-hud-ink) / 0.5) 0%,
+    hsl(var(--scene-hud-ink) / 0.32) 55%,
+    hsl(var(--scene-hud-ink) / 0.18) 80%,
+    transparent 100%
+  );
+}
+.scene-hud-radial {
+  background: radial-gradient(
+    ellipse at center,
+    hsl(var(--scene-hud-ink) / 0.35) 0%,
+    transparent 70%
+  );
+}
+.scene-hud-info {
+  color: hsl(var(--scene-hud-text) / 0.8);
+}
+.scene-hud-info:hover {
+  color: hsl(var(--scene-hud-text));
+  background: hsl(var(--scene-hud-text) / 0.1);
+}
+.map-light-ink {
+  color: hsl(var(--map-light-ink));
+}
+.map-dark-ink {
+  color: hsl(var(--scene-hud-text));
+}
+@media (min-width: 1024px) {
+  .app-content {
+    padding-bottom: 0;
+    scroll-padding-bottom: 0;
+  }
+
+  .app-content--home .home-feed {
+    padding-bottom: 1.5rem;
+  }
+
+  .page-shell.page-shell--fit {
+    padding-bottom: 1.5rem;
+  }
+}
+
+.page-shell-inner {
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: max(env(safe-area-inset-top), 59px);
+}
+
+/* Soft sheet surfaces — paper feel, not heavy glass stacks.
+ * Art direction: “Living grid paper” — sheet, dock, and feed share one hand. */
+.sheet-surface {
+  background: hsl(var(--card) / 0.96);
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.dark .sheet-surface {
+  background: hsl(var(--card) / 0.88);
+  border-color: hsl(0 0% 100% / 0.08);
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.45);
+}
+
+.glass-card {
+  background: hsl(var(--card) / 0.96) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid hsl(var(--border) / 0.5) !important;
+  border-radius: 1.25rem !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.dark .glass-card {
+  background: hsl(var(--card) / 0.88) !important;
+  border: 1px solid hsl(0 0% 100% / 0.08) !important;
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Ambient glow — whisper, not neon */
+.glow-intensity-very-low {
+  box-shadow:
+    0 10px 28px -12px hsl(var(--intensity-very-low) / 0.18),
+    0 0 0 1px hsl(var(--intensity-very-low) / 0.08) !important;
+}
+.glow-intensity-low {
+  box-shadow:
+    0 10px 28px -12px hsl(var(--intensity-low) / 0.16),
+    0 0 0 1px hsl(var(--intensity-low) / 0.08) !important;
+}
+.glow-intensity-moderate {
+  box-shadow:
+    0 10px 28px -12px hsl(var(--intensity-moderate) / 0.14),
+    0 0 0 1px hsl(var(--intensity-moderate) / 0.07) !important;
+}
+.glow-intensity-high {
+  box-shadow:
+    0 10px 28px -12px hsl(var(--intensity-high) / 0.16),
+    0 0 0 1px hsl(var(--intensity-high) / 0.08) !important;
+}
+.glow-intensity-very-high {
+  box-shadow:
+    0 10px 28px -12px hsl(var(--intensity-very-high) / 0.16),
+    0 0 0 1px hsl(var(--intensity-very-high) / 0.08) !important;
+}
+
+.dark .glow-intensity-very-low {
+  box-shadow:
+    0 14px 36px -14px hsl(var(--intensity-very-low) / 0.28),
+    0 0 0 1px hsl(var(--intensity-very-low) / 0.12) !important;
+}
+.dark .glow-intensity-low {
+  box-shadow:
+    0 14px 36px -14px hsl(var(--intensity-low) / 0.26),
+    0 0 0 1px hsl(var(--intensity-low) / 0.12) !important;
+}
+.dark .glow-intensity-moderate {
+  box-shadow:
+    0 14px 36px -14px hsl(var(--intensity-moderate) / 0.24),
+    0 0 0 1px hsl(var(--intensity-moderate) / 0.1) !important;
+}
+.dark .glow-intensity-high {
+  box-shadow:
+    0 14px 36px -14px hsl(var(--intensity-high) / 0.26),
+    0 0 0 1px hsl(var(--intensity-high) / 0.12) !important;
+}
+.dark .glow-intensity-very-high {
+  box-shadow:
+    0 14px 36px -14px hsl(var(--intensity-very-high) / 0.26),
+    0 0 0 1px hsl(var(--intensity-very-high) / 0.12) !important;
+}
+
+/* Floating bottom dock — same paper as the home sheet (seam test) */
+.nav-dock {
+  /* Centred: a 14px side margin overrode mx-auto, so on tablet widths the
+     max-w-md dock sat at the left edge (BH-24). */
+  width: calc(100% - 28px);
+  margin: 0 auto calc(var(--bottom-nav-gap) + var(--bottom-safe-area));
+  border-radius: 1.5rem;
+  background: hsl(var(--card) / 0.96);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid hsl(var(--border) / 0.55);
+  box-shadow:
+    0 1px 0 hsl(0 0% 100% / 0.55) inset,
+    var(--shadow-md);
+}
+
+.nav-dock > div {
+  height: var(--bottom-nav-height);
+}
+
+.dark .nav-dock {
+  background: hsl(var(--card) / 0.88);
+  border-color: hsl(0 0% 100% / 0.1);
+  box-shadow:
+    0 1px 0 hsl(0 0% 100% / 0.06) inset,
+    0 14px 36px -10px rgba(0, 0, 0, 0.5);
+}
+
+/* Shimmer Animation for Premium Skeletons */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--muted)) 25%,
+    hsl(var(--muted) / 0.65) 50%,
+    hsl(var(--muted)) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+
+.dark .animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--muted) / 0.4) 25%,
+    hsl(var(--muted) / 0.8) 50%,
+    hsl(var(--muted) / 0.4) 75%
+  );
+  background-size: 200% 100%;
+}
