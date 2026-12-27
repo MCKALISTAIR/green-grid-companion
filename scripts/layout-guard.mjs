@@ -53,6 +53,14 @@ const TAB_ROUTES = ['/', '/planner', '/history', '/map', '/settings'];
 /** Small phones checked for tab clearance only (iPhone SE 1st gen). */
 const TAB_EXTRA_VIEWPORTS = [{ width: 320, height: 568 }];
 const TAB_MIN_CLEARANCE = 8;
+/**
+ * Nitro stamps the Worker with the build day as its compatibility date, and a
+ * wrangler whose runtime predates that date refuses to start it. A plain
+ * `wrangler@4` lets npx reuse whatever 4.x a machine already has (CI's only
+ * supported dates up to 2026-05-03), so set a floor that older copies can't
+ * meet and npx fetches a current release.
+ */
+const WRANGLER = 'wrangler@^4.177.0';
 
 async function startPreview() {
   // TanStack Start builds a Cloudflare Worker into .output/ through Nitro, which
@@ -67,7 +75,7 @@ async function startPreview() {
     'npx',
     [
       '-y',
-      'wrangler@4',
+      WRANGLER,
       'dev',
       '-c',
       'server/wrangler.json',
@@ -83,7 +91,17 @@ async function startPreview() {
       detached: true,
     },
   );
-  proc.stderr.on('data', (d) => process.stderr.write(`[wrangler] ${d}`));
+  // Wrangler keeps running after its runtime fails to start, so watch for that
+  // (and for an early exit) instead of waiting out the whole timeout.
+  let failed = null;
+  proc.stderr.on('data', (d) => {
+    process.stderr.write(`[wrangler] ${d}`);
+    if (String(d).includes('Workers runtime failed to start'))
+      failed = 'its runtime failed to start';
+  });
+  proc.on('exit', (code, signal) => {
+    failed ??= `it exited (${signal ?? code})`;
+  });
   const stop = () => {
     try {
       process.kill(-proc.pid, 'SIGTERM');
@@ -93,7 +111,7 @@ async function startPreview() {
   };
   const url = `http://127.0.0.1:${PORT}`;
   // First run downloads wrangler, so allow up to two minutes.
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < 120 && !failed; i++) {
     try {
       if ((await fetch(url)).ok) return { stop, url };
     } catch {
@@ -102,7 +120,11 @@ async function startPreview() {
     await new Promise((r) => setTimeout(r, 1000));
   }
   stop();
-  throw new Error('wrangler dev did not start within 2 minutes');
+  throw new Error(
+    failed
+      ? `wrangler dev did not serve the build: ${failed} (see the [wrangler] lines above)`
+      : 'wrangler dev did not start within 2 minutes',
+  );
 }
 
 async function openPage(browser, base, { viewport, scenario, route = '/', clock }) {
