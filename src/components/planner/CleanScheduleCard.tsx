@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarCheck2, Check, Clock, Leaf, Trash2 } from 'lucide-react';
+import { Bell, CalendarCheck2, Check, Clock, Leaf, Trash2 } from 'lucide-react';
 import { parseISO } from 'date-fns';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -114,6 +114,12 @@ export function CleanScheduleCard({ runs, summary, onComplete, onRemove }: Clean
                           <Clock className="w-3 h-3" aria-hidden="true" />
                           {startLabel} – {endLabel}
                         </span>
+                        {run.reminderSet && (
+                          <span className="inline-flex items-center gap-1 text-primary font-medium">
+                            <Bell className="w-3 h-3" aria-hidden="true" />
+                            15m reminder
+                          </span>
+                        )}
                         {run.estimatedGramsSaved > 0 && (
                           <span className="text-green-700 dark:text-green-400 font-medium">
                             ~{formatCo2Grams(run.estimatedGramsSaved)} saved

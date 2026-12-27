@@ -1,5 +1,6 @@
 import { appStorage } from '@/lib/appStorage';
 import { useState, useMemo, useEffect } from 'react';
+import { Link } from '@/lib/router-compat';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   getRegionalHistoryAndForecast,
@@ -328,8 +329,11 @@ export default function HistoryPage() {
               exit="exit"
               transition={stateTransition}
             >
-              <Card className="sheet-surface p-6 text-center">
+              <Card className="sheet-surface p-6 text-center space-y-3">
                 <p>Add a postcode in Settings to see your region&apos;s history.</p>
+                <Button asChild variant="outline" size="sm">
+                  <Link to="/settings">Open Settings</Link>
+                </Button>
               </Card>
             </motion.div>
           ) : showHistorySkeleton ? (

@@ -13,6 +13,7 @@ export interface ScheduledRun {
   status: 'scheduled' | 'completed';
   completedAt?: string | undefined;
   reminderSet?: boolean | undefined;
+  reminderNotificationId?: number | undefined;
 }
 
 export interface ShiftSavingsSummary {
@@ -128,6 +129,20 @@ export function completeScheduledRun(
 
 export function removeScheduledRun(runs: ScheduledRun[], id: string): ScheduledRun[] {
   return saveScheduledRuns(runs.filter((r) => r.id !== id));
+}
+
+export function markScheduledRunReminder(
+  runs: ScheduledRun[],
+  applianceId: string,
+  startTime: string,
+  notificationId: number,
+): ScheduledRun[] {
+  const next = runs.map((r) =>
+    r.status === 'scheduled' && r.applianceId === applianceId && r.startTime === startTime
+      ? { ...r, reminderSet: true, reminderNotificationId: notificationId }
+      : r,
+  );
+  return saveScheduledRuns(next);
 }
 
 export function computeShiftSavingsSummary(

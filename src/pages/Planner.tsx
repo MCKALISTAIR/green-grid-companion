@@ -44,11 +44,13 @@ import {
   finishByHorizonHours,
   formatCo2Grams,
   loadScheduledRuns,
+  markScheduledRunReminder,
   nextDeadlineForTime,
   removeScheduledRun,
   type ScheduledRun,
 } from '@/lib/cleanSchedule';
 import { CleanScheduleCard } from '@/components/planner/CleanScheduleCard';
+import { PlannerForecastStrip } from '@/components/planner/PlannerForecastStrip';
 import {
   planLoad,
   describeSpan,
@@ -151,12 +153,14 @@ export default function Planner() {
 
   const [selectedAppliance, setSelectedAppliance] = useState(APPLIANCES[0]);
   const [finishBy, setFinishBy] = useState<string>('any');
+  const [customFinishBy, setCustomFinishBy] = useState<string>('07:45');
   const [scheduledRuns, setScheduledRuns] = useState<ScheduledRun[]>(() => loadScheduledRuns());
 
-  const deadlineDate = useMemo(
-    () => (finishBy === 'any' ? null : nextDeadlineForTime(finishBy)),
-    [finishBy],
-  );
+  const deadlineDate = useMemo(() => {
+    if (finishBy === 'any') return null;
+    if (finishBy === 'custom') return nextDeadlineForTime(customFinishBy);
+    return nextDeadlineForTime(finishBy);
+  }, [finishBy, customFinishBy]);
   const shiftSummary = useMemo(() => computeShiftSavingsSummary(scheduledRuns), [scheduledRuns]);
 
   // Load saved custom appliance if it exists
@@ -271,8 +275,16 @@ export default function Planner() {
   };
 
   const handleRemoveRun = (id: string) => {
+    const run = scheduledRuns.find((r) => r.id === id);
     selection();
     setScheduledRuns((prev) => removeScheduledRun(prev, id));
+    if (run?.reminderNotificationId !== undefined) {
+      void LocalNotifications.cancel({
+        notifications: [{ id: run.reminderNotificationId }],
+      }).catch(() => {
+        /* ignore on web/unsupported */
+      });
+    }
   };
 
   const scheduleReminder = async () => {
@@ -294,12 +306,13 @@ export default function Planner() {
         return;
       }
 
+      const notificationId = cleanWindowReminderId(startDate);
       await LocalNotifications.schedule({
         notifications: [
           {
             title: `${selectedAppliance!.name} in 15 minutes`,
             body: `Start your ${selectedAppliance!.name} in 15 minutes to catch the cleanest window.`,
-            id: cleanWindowReminderId(startDate),
+            id: notificationId,
             schedule: { at: notificationTime },
             actionTypeId: '',
             extra: null,
@@ -307,6 +320,9 @@ export default function Planner() {
         ],
       });
 
+      setScheduledRuns((prev) =>
+        markScheduledRunReminder(prev, selectedAppliance!.id, bestSlot.startTime, notificationId),
+      );
       toast.success(`Reminder set for ${formatLondonTime(notificationTime)}`);
     } catch (error) {
       logger.error('Failed to schedule power planner notification', { error });
@@ -477,7 +493,49 @@ export default function Planner() {
                   </Button>
                 );
               })}
+              <Button
+                type="button"
+                role="radio"
+                aria-checked={finishBy === 'custom'}
+                variant="ghost"
+                onClick={() => {
+                  selection();
+                  setFinishBy('custom');
+                }}
+                className={`relative z-10 flex-1 min-w-fit min-h-11 px-2.5 text-xs rounded-lg transition-colors hover:bg-transparent ${
+                  finishBy === 'custom'
+                    ? 'text-foreground font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {finishBy === 'custom' && (
+                  <motion.div
+                    layoutId="planner-deadline-pill"
+                    className="absolute inset-0 bg-background shadow-sm rounded-lg -z-10"
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0.12 }
+                        : { type: 'spring' as const, stiffness: 380, damping: 30 }
+                    }
+                  />
+                )}
+                Custom
+              </Button>
             </div>
+            {finishBy === 'custom' && (
+              <div className="flex items-center gap-2 pt-1">
+                <Label htmlFor="custom-finish-by" className="text-xs text-muted-foreground">
+                  Finish by
+                </Label>
+                <Input
+                  id="custom-finish-by"
+                  type="time"
+                  value={customFinishBy}
+                  onChange={(e) => setCustomFinishBy(e.target.value)}
+                  className="h-9 w-32 text-xs"
+                />
+              </div>
+            )}
           </div>
 
           <AnimatePresence mode="wait" initial={false}>
@@ -563,25 +621,41 @@ export default function Planner() {
                 exit="exit"
                 transition={{ duration: 0.24, ease: easeOutExpo }}
               >
-                <Card className="sheet-surface p-6 space-y-2 border-primary/20 bg-primary/5 text-center">
-                  <h2 className="text-lg font-medium text-muted-foreground">Best time to run</h2>
-                  <p className="text-3xl font-bold text-foreground">
-                    {isAnyTimePlan(plan) ? 'Any time' : 'Now'}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {isAnyTimePlan(plan) ? (
-                      describeAnyTime(plan)
-                    ) : (
-                      <>
-                        {plan.reason === 'small_gain'
-                          ? `It won't get much cleaner in ${describeSpan(plan.coveredHours)}.`
-                          : `It won't get any cleaner in ${describeSpan(plan.coveredHours)}.`}
-                        {plan.nowAvg !== null &&
-                          ` Starting now averages around ${plan.nowAvg} gCO₂/kWh.`}
-                      </>
-                    )}
-                    {plan.missingSlots > 0 && ` ${MISSING_SLOTS_NOTE}`}
-                  </p>
+                <Card className="sheet-surface p-6 space-y-4 border-primary/20 bg-primary/5 text-center">
+                  <div className="space-y-2">
+                    <h2 className="text-lg font-medium text-muted-foreground">Best time to run</h2>
+                    <p className="text-3xl font-bold text-foreground">
+                      {isAnyTimePlan(plan) ? 'Any time' : 'Now'}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {isAnyTimePlan(plan) ? (
+                        describeAnyTime(plan)
+                      ) : (
+                        <>
+                          {plan.reason === 'small_gain'
+                            ? `It won't get much cleaner in ${describeSpan(plan.coveredHours)}.`
+                            : `It won't get any cleaner in ${describeSpan(plan.coveredHours)}.`}
+                          {plan.nowAvg !== null &&
+                            ` Starting now averages around ${plan.nowAvg} gCO₂/kWh.`}
+                        </>
+                      )}
+                      {plan.missingSlots > 0 && ` ${MISSING_SLOTS_NOTE}`}
+                    </p>
+                  </div>
+
+                  {currentSlotStartIso && (
+                    <PlannerForecastStrip
+                      forecast={forecast}
+                      windowStartIso={currentSlotStartIso}
+                      durationHours={selectedAppliance!.duration}
+                      deadlineDate={deadlineDate}
+                    />
+                  )}
+
+                  <Button className="w-full" variant="outline" onClick={handleScheduleRun}>
+                    <CalendarPlus className="w-4 h-4 mr-2" />
+                    Add to clean schedule
+                  </Button>
                 </Card>
               </motion.div>
             ) : bestSlot ? (
@@ -607,6 +681,13 @@ export default function Planner() {
                       <p className="text-sm text-muted-foreground">{MISSING_SLOTS_NOTE}</p>
                     )}
                   </div>
+
+                  <PlannerForecastStrip
+                    forecast={forecast}
+                    windowStartIso={bestSlot.startTime}
+                    durationHours={selectedAppliance!.duration}
+                    deadlineDate={deadlineDate}
+                  />
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <Button

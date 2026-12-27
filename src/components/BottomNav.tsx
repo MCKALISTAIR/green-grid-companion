@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { motion, type Transition } from 'framer-motion';
 import { useHaptics } from '@/hooks/useHaptics';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { easeOutExpo } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { prefetchMainTab } from '@/lib/navTabs';
 import { useUnseenBadge } from '@/lib/trophyChip';
@@ -41,10 +42,10 @@ export function BottomNav({ onHomeClick }: BottomNavProps) {
 
   const isActive = (path: string) => location.pathname === path;
 
-  const squishBounce = {
+  const iconPop = {
     initial: false as const,
-    animate: shouldReduceMotion ? {} : { scaleY: [1, 0.65, 1.25, 1] },
-    transition: { duration: 0.35, ease: [0.34, 1.56, 0.64, 1] } as Transition,
+    animate: shouldReduceMotion ? {} : { scale: [1, 1.12, 1] },
+    transition: { duration: 0.22, ease: easeOutExpo } as Transition,
   };
 
   const handleClick = (path: string) => {
@@ -84,7 +85,7 @@ export function BottomNav({ onHomeClick }: BottomNavProps) {
                     transition={pillTransition}
                   />
                 )}
-                <motion.span key={active ? `${id}-on` : `${id}-off`} {...squishBounce}>
+                <motion.span key={active ? `${id}-on` : `${id}-off`} {...iconPop}>
                   <Icon
                     className={cn(
                       'w-[1.35rem] h-[1.35rem] transition-transform duration-150 ease-out group-active:scale-90 group-active:-rotate-6 motion-reduce:transform-none',

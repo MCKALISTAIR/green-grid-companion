@@ -6,10 +6,12 @@ import { Separator } from '@/components/ui/separator';
 import { VERSION_STRING } from '@/lib/version';
 import { motion } from 'framer-motion';
 import { prefetchMainTab } from '@/lib/navTabs';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 export function SideNav() {
   const navigate = useTransitionNavigate();
   const location = useLocation();
+  const shouldReduceMotion = useReducedMotion();
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -40,16 +42,19 @@ export function SideNav() {
         <motion.div
           layoutId="side-nav-active-pill"
           className="absolute inset-0 rounded-lg bg-primary/12 -z-10"
-          transition={{ type: 'spring' as const, stiffness: 450, damping: 25 }}
+          transition={
+            shouldReduceMotion
+              ? { duration: 0.12 }
+              : { type: 'spring' as const, stiffness: 450, damping: 25 }
+          }
         />
       )}
       <motion.div
         className="flex items-center gap-3 w-full"
-        whileHover={{ x: 4 }}
-        whileTap={{ scale: 0.98 }}
+        {...(shouldReduceMotion ? {} : { whileHover: { x: 4 }, whileTap: { scale: 0.98 } })}
         transition={{ type: 'spring' as const, stiffness: 400, damping: 25 }}
       >
-        <Icon className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
+        <Icon className="w-5 h-5 transition-transform duration-200 group-hover:scale-110 motion-reduce:transform-none" />
         {label}
       </motion.div>
     </Button>
@@ -74,7 +79,7 @@ export function SideNav() {
       {/* Navigation */}
       <nav className="flex-1 space-y-1">
         <NavItem path="/" icon={Home} label="Home" />
-        <NavItem path="/planner" icon={Calendar} label="Power Planner" dataTour="nav-plan" />
+        <NavItem path="/planner" icon={Calendar} label="Plan" dataTour="nav-plan" />
         <NavItem path="/history" icon={Clock} label="History" dataTour="nav-history" />
         <NavItem path="/map" icon={ListOrdered} label="Rank" dataTour="nav-rank" />
       </nav>
