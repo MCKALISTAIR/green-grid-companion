@@ -74,7 +74,13 @@ import { useAppLocation } from '@/contexts/LocationContext';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { halfHourKey } from '@/lib/halfHour';
 
-function RegionChip({ region, className }: { region?: string | null | undefined; className?: string | undefined }) {
+function RegionChip({
+  region,
+  className,
+}: {
+  region?: string | null | undefined;
+  className?: string | undefined;
+}) {
   return (
     <span
       className={cn(
