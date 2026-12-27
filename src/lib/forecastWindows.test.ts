@@ -2,8 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { getBestWorstWindows, isWorstWindowWorthFlagging } from './forecastWindows';
 import type { ForecastData } from '@/lib/carbonApi';
 
+// One clock reading for every slot. Reading Date.now() per slot let the
+// millisecond tick partway through a forecast, leaving a 1 ms gap that the
+// continuity check rightly rejects, so the test failed at random.
+const NOW_MS = Date.now();
+
 function slot(hoursFromNow: number, intensity: number): ForecastData {
-  const from = new Date(Date.now() + hoursFromNow * 3600_000);
+  const from = new Date(NOW_MS + hoursFromNow * 3600_000);
   const to = new Date(from.getTime() + 30 * 60_000);
   return {
     from: from.toISOString(),
