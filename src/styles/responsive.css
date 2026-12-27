@@ -55,9 +55,11 @@
     max-height: min(42dvh, 320px);
   }
 
+  /* Keeps the base 3.75rem bottom pad: with the analogue meter the HUD fills
+     this shorter floor, so the scene grows and the pad must still clear the
+     sheet's overlap and crest. */
   .home-scene-gauge {
     padding-top: calc(max(env(safe-area-inset-top), 12px) + 2.25rem) !important;
-    padding-bottom: 2.75rem;
   }
 }
 
