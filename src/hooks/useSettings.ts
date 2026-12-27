@@ -11,7 +11,8 @@ interface Settings {
   houseType: HouseType;
   customAnnualKwh: number;
   showGridFrequency: boolean;
-  customAppliance?: { name: string; power: number; duration: number; label: string } | null | undefined;
+  customAppliance?:
+    { name: string; power: number; duration: number; label: string } | null | undefined;
   customEvent?: { name: string; duration: string; power: string } | null | undefined;
 }
 

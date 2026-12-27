@@ -50,7 +50,9 @@ async function upstream<T>(work: () => Promise<T>): Promise<T> {
 }
 
 /** The grid region for a GB postcode or outward code. */
-export async function regionForPostcode(postcode: string): Promise<{ regionId: number; regionName: string }> {
+export async function regionForPostcode(
+  postcode: string,
+): Promise<{ regionId: number; regionName: string }> {
   if (isNorthernIrelandPostcode(postcode)) {
     throw apiError(400, 'GridSense covers Great Britain only');
   }
@@ -90,7 +92,10 @@ export async function areaForPosition(latitude: number, longitude: number) {
     const body = (await response.json()) as { result?: { outcode?: unknown }[] | null };
     outcode = body.result?.[0]?.outcode;
   } catch (error) {
-    console.error('Position lookup failed', error instanceof Error ? error.message : 'unknown error');
+    console.error(
+      'Position lookup failed',
+      error instanceof Error ? error.message : 'unknown error',
+    );
     throw apiError(502, 'The postcode lookup service is not answering');
   }
   if (typeof outcode !== 'string') throw apiError(404, 'No postcode was found near that position');

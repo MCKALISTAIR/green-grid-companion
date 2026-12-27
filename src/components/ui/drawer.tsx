@@ -33,7 +33,9 @@ DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName;
 
 const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & { hideOverlay?: boolean | undefined }
+  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & {
+    hideOverlay?: boolean | undefined;
+  }
 >(({ className, children, hideOverlay, ...props }, ref) => (
   <DrawerPortal>
     {!hideOverlay && <DrawerOverlay />}

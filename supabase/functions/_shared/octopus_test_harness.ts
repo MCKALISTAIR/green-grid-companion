@@ -24,7 +24,14 @@ export function octopusStamp(ms: number): string {
     londonParts.formatToParts(new Date(ms)).map((x) => [x.type, x.value]),
   );
   const hour = p['hour'] === '24' ? '00' : p['hour'];
-  const wall = Date.UTC(+p['year']!, +p['month']! - 1, +p['day']!, +hour!, +p['minute']!, +p['second']!);
+  const wall = Date.UTC(
+    +p['year']!,
+    +p['month']! - 1,
+    +p['day']!,
+    +hour!,
+    +p['minute']!,
+    +p['second']!,
+  );
   const offsetMin = Math.round((wall - ms) / 60000);
   const local = `${p['year']}-${p['month']}-${p['day']}T${hour}:${p['minute']}:${p['second']}`;
   if (offsetMin === 0) return `${local}Z`;

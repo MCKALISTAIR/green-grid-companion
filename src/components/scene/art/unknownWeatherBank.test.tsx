@@ -4,7 +4,10 @@ import { UnknownWeatherCloudBank } from './WeatherArt';
 import { BANK_EDGE_DEPTH, bankLobes } from './bankEdge';
 
 const cubicAt = (p: number[], t: number) =>
-  (1 - t) ** 3 * p[0]! + 3 * (1 - t) ** 2 * t * p[1]! + 3 * (1 - t) * t ** 2 * p[2]! + t ** 3 * p[3]!;
+  (1 - t) ** 3 * p[0]! +
+  3 * (1 - t) ** 2 * t * p[1]! +
+  3 * (1 - t) * t ** 2 * p[2]! +
+  t ** 3 * p[3]!;
 
 describe('BH-90 unknown-weather cloud bank', () => {
   it('never draws above its own top, so its box top is the highest cloud top', () => {

@@ -87,7 +87,11 @@ class Logger {
   /**
    * Set user context for Sentry
    */
-  setUser(user: { id?: string | undefined; email?: string | undefined; [key: string]: unknown }): void {
+  setUser(user: {
+    id?: string | undefined;
+    email?: string | undefined;
+    [key: string]: unknown;
+  }): void {
     if (this.config.enableSentry) {
       Sentry.setUser(user as Sentry.User);
     }

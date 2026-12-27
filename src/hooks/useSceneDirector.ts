@@ -2,23 +2,27 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import { TimeOfDay } from './useTimeOfDay';
 
 export interface SceneOverrides {
-  weather?: {
-    isRaining?: boolean | undefined;
-    isSnowing?: boolean | undefined;
-    isThunderstorm?: boolean | undefined;
-    isFoggy?: boolean | undefined;
-    cloudCover?: number | undefined;
-    windSpeed?: number | undefined;
-  } | undefined;
+  weather?:
+    | {
+        isRaining?: boolean | undefined;
+        isSnowing?: boolean | undefined;
+        isThunderstorm?: boolean | undefined;
+        isFoggy?: boolean | undefined;
+        cloudCover?: number | undefined;
+        windSpeed?: number | undefined;
+      }
+    | undefined;
   timeOfDay?: TimeOfDay | undefined;
   intensity?: number | undefined; // 0-500
   season?: 'spring' | 'summer' | 'autumn' | 'winter' | undefined;
   sceneType?: 'countryside' | 'city' | 'coastal' | undefined;
-  elements?: {
-    showUFO?: boolean | undefined;
-    showTrain?: boolean | undefined;
-    showDrone?: boolean | undefined;
-  } | undefined;
+  elements?:
+    | {
+        showUFO?: boolean | undefined;
+        showTrain?: boolean | undefined;
+        showDrone?: boolean | undefined;
+      }
+    | undefined;
 }
 
 const STORAGE_KEY = 'gridgreen-director-mode';
