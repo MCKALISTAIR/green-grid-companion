@@ -16,14 +16,11 @@ describe('cleanSchedule', () => {
   });
 
   it('resolves nextDeadlineForTime to today if future, or tomorrow if past', () => {
-    const now = new Date('2026-12-27T10:00:00.000Z');
-    const evening = nextDeadlineForTime('18:00', now);
-    expect(evening?.getHours()).toBe(18);
-    expect(evening?.getDate()).toBe(now.getDate());
-
-    const morning = nextDeadlineForTime('07:00', now);
-    expect(morning?.getHours()).toBe(7);
-    expect(morning?.getDate()).toBe(now.getDate() + 1);
+    // Deadlines are wall-clock times in the device's time zone, so build `now`
+    // from local parts: a fixed UTC instant is a different local day far from UTC.
+    const now = new Date(2026, 11, 27, 10, 0);
+    expect(nextDeadlineForTime('18:00', now)).toEqual(new Date(2026, 11, 27, 18, 0));
+    expect(nextDeadlineForTime('07:00', now)).toEqual(new Date(2026, 11, 28, 7, 0));
   });
 
   it('subtracts load duration when computing finish-by horizon hours', () => {
