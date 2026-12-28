@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useOffline } from '@/hooks/useOffline';
 
 interface OwlProps {
   treeX: number; // X position to perch on tree (0-400 SVG coords)
@@ -10,16 +11,27 @@ interface OwlProps {
 export function Owl({ treeX, treeY, scale = 1 }: OwlProps) {
   const [isHooting, setIsHooting] = useState(false);
 
-  // Trigger random hoots
-  useState(() => {
+  const { isOffline } = useOffline();
+
+  // Random hoots, but none while offline.
+  useEffect(() => {
+    if (isOffline) return undefined;
+
+    let hideTimer: ReturnType<typeof setTimeout> | undefined;
     const interval = setInterval(() => {
       if (Math.random() > 0.7) {
         setIsHooting(true);
-        setTimeout(() => setIsHooting(false), 1000);
+        hideTimer = setTimeout(() => setIsHooting(false), 1000);
       }
     }, 5000);
-    return () => clearInterval(interval);
-  });
+
+    return () => {
+      clearInterval(interval);
+      clearTimeout(hideTimer);
+      // The hide timer is gone, so end any hoot it was about to end.
+      setIsHooting(false);
+    };
+  }, [isOffline]);
 
   return (
     <g transform={`translate(${treeX}, ${treeY}) scale(${scale})`}>
