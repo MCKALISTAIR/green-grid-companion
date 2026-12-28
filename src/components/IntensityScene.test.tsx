@@ -124,6 +124,20 @@ describe('IntensityScene', () => {
     expect(screen.getByRole('region')).toBeInTheDocument();
   });
 
+  it.each([
+    ['normal', false],
+    ['compact', true],
+  ])('rests the %s landscape on the 40px ground strip, with no gap', (_name, compact) => {
+    const { container } = render(
+      <IntensityScene intensity={100} index="moderate" compact={compact} />,
+    );
+    const landscape = screen.getByTestId('scene-landscape');
+    expect(landscape).toHaveClass('bottom-[40px]');
+    expect(landscape.className).not.toMatch(/translate/);
+    // h-10 is 40px.
+    expect(container.querySelector('[data-land="ground"]')).toHaveClass('h-10');
+  });
+
   it('renders wind turbines when clean', () => {
     // Mock cleanliness to be high by setting intensity low
     render(<IntensityScene intensity={20} index="very low" />);

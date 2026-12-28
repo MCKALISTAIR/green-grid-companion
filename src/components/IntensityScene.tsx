@@ -6,6 +6,7 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import { motion, useMotionValue, useScroll, useTransform, type MotionStyle } from 'framer-motion';
 import { useTimeOfDay, TimeOfDay } from '@/hooks/useTimeOfDay';
 import { isNightTimeOfDay } from '@/lib/timeOfDayNight';
+import { cn } from '@/lib/utils';
 import { useWeatherData, WeatherData } from '@/hooks/useWeatherData';
 import { useAchievements } from '@/hooks/useAchievements';
 import { useSceneDirector } from '@/hooks/useSceneDirector';
@@ -396,13 +397,14 @@ export function IntensityScene({
         )}
 
         {/* Wrapper to shift scenery up and protect it from being cut off by the bottom wave/cards.
-          Compact (Demand): lift + scale so bottom-aligned silhouettes clear the sheet overlap. */}
+          Compact (Demand): same 40px lift, scaled up from the bottom edge. A bigger lift
+          leaves sky showing between the land and the ground strip below. */}
         <div
-          className={
-            compact
-              ? 'absolute inset-0 bottom-0 origin-bottom scale-[1.45] -translate-y-[22%] pointer-events-none'
-              : 'absolute inset-0 bottom-[40px] pointer-events-none'
-          }
+          className={cn(
+            'absolute inset-0 bottom-[40px] pointer-events-none',
+            compact && 'origin-bottom scale-[1.45]',
+          )}
+          data-testid="scene-landscape"
         >
           {/* Sky/Celestial Parallax Group */}
           <SceneSkyLayer
