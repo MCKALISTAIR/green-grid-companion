@@ -19,7 +19,8 @@ import {
 import { useNavigate } from '@/lib/router-compat';
 import { ensureAuthSession } from '@/lib/auth-utils';
 import { AnimatePresence, motion } from 'framer-motion';
-import { stateTransition } from '@/lib/motion';
+import { createFadeUpVariants, stateTransition } from '@/lib/motion';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 interface ChargingSession {
   id: string;
@@ -50,6 +51,8 @@ const itemVariants = {
 
 function ChargingHistory() {
   const navigate = useNavigate();
+  const shouldReduceMotion = useReducedMotion();
+  const fadeUpVariants = createFadeUpVariants(shouldReduceMotion);
 
   const { data: sessions, isLoading } = useQuery({
     queryKey: ['charging-history'],
@@ -163,9 +166,10 @@ function ChargingHistory() {
         ) : totalSessions === 0 ? (
           <motion.div
             key="empty"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
+            variants={fadeUpVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
             transition={stateTransition}
           >
             <EmptyState
@@ -177,9 +181,10 @@ function ChargingHistory() {
         ) : (
           <motion.div
             key="content"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
+            variants={fadeUpVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
             transition={stateTransition}
           >
             {/* Summary Cards */}

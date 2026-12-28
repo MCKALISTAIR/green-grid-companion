@@ -33,6 +33,7 @@ import { Route as ApiPublicGridAreaRouteImport } from './routes/api/public/grid-
 import { Route as ApiPublicGridForecastRouteImport } from './routes/api/public/grid-forecast'
 import { Route as ApiPublicGridNowRouteImport } from './routes/api/public/grid-now'
 import { Route as ApiPublicGridRegionsRouteImport } from './routes/api/public/grid-regions'
+import { Route as ApiPublicOldAppPushRouteImport } from './routes/api/public/old-app-push'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 
 const IndexRoute = IndexRouteImport.update({
@@ -155,6 +156,11 @@ const ApiPublicGridRegionsRoute = ApiPublicGridRegionsRouteImport.update({
   path: '/api/public/grid-regions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicOldAppPushRoute = ApiPublicOldAppPushRouteImport.update({
+  id: '/api/public/old-app-push',
+  path: '/api/public/old-app-push',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
@@ -186,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/api/public/grid-forecast': typeof ApiPublicGridForecastRoute
   '/api/public/grid-now': typeof ApiPublicGridNowRoute
   '/api/public/grid-regions': typeof ApiPublicGridRegionsRoute
+  '/api/public/old-app-push': typeof ApiPublicOldAppPushRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesByTo {
@@ -213,6 +220,7 @@ export interface FileRoutesByTo {
   '/api/public/grid-forecast': typeof ApiPublicGridForecastRoute
   '/api/public/grid-now': typeof ApiPublicGridNowRoute
   '/api/public/grid-regions': typeof ApiPublicGridRegionsRoute
+  '/api/public/old-app-push': typeof ApiPublicOldAppPushRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesById {
@@ -241,6 +249,7 @@ export interface FileRoutesById {
   '/api/public/grid-forecast': typeof ApiPublicGridForecastRoute
   '/api/public/grid-now': typeof ApiPublicGridNowRoute
   '/api/public/grid-regions': typeof ApiPublicGridRegionsRoute
+  '/api/public/old-app-push': typeof ApiPublicOldAppPushRoute
   '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRouteTypes {
@@ -270,6 +279,7 @@ export interface FileRouteTypes {
     | '/api/public/grid-forecast'
     | '/api/public/grid-now'
     | '/api/public/grid-regions'
+    | '/api/public/old-app-push'
     | '/api/public/version'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -297,6 +307,7 @@ export interface FileRouteTypes {
     | '/api/public/grid-forecast'
     | '/api/public/grid-now'
     | '/api/public/grid-regions'
+    | '/api/public/old-app-push'
     | '/api/public/version'
   id:
     | '__root__'
@@ -324,6 +335,7 @@ export interface FileRouteTypes {
     | '/api/public/grid-forecast'
     | '/api/public/grid-now'
     | '/api/public/grid-regions'
+    | '/api/public/old-app-push'
     | '/api/public/version'
   fileRoutesById: FileRoutesById
 }
@@ -352,6 +364,7 @@ export interface RootRouteChildren {
   ApiPublicGridForecastRoute: typeof ApiPublicGridForecastRoute
   ApiPublicGridNowRoute: typeof ApiPublicGridNowRoute
   ApiPublicGridRegionsRoute: typeof ApiPublicGridRegionsRoute
+  ApiPublicOldAppPushRoute: typeof ApiPublicOldAppPushRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
@@ -525,6 +538,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicGridRegionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/old-app-push': {
+      id: '/api/public/old-app-push'
+      path: '/api/public/old-app-push'
+      fullPath: '/api/public/old-app-push'
+      preLoaderRoute: typeof ApiPublicOldAppPushRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/version': {
       id: '/api/public/version'
       path: '/api/public/version'
@@ -560,6 +580,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicGridForecastRoute: ApiPublicGridForecastRoute,
   ApiPublicGridNowRoute: ApiPublicGridNowRoute,
   ApiPublicGridRegionsRoute: ApiPublicGridRegionsRoute,
+  ApiPublicOldAppPushRoute: ApiPublicOldAppPushRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport

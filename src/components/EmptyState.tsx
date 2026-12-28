@@ -2,6 +2,7 @@ import { LucideIcon, WifiOff } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { ReactNode } from 'react';
 import { useOffline } from '@/hooks/useOffline';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 interface EmptyStateProps {
   icon: LucideIcon;
@@ -19,13 +20,14 @@ export function EmptyState({
   fullScreen = false,
 }: EmptyStateProps) {
   const { isOffline } = useOffline();
+  const shouldReduceMotion = useReducedMotion();
 
   return (
     <div
       className={`flex flex-col items-center justify-center p-8 text-center ${fullScreen ? 'min-h-[60vh]' : 'py-12'}`}
     >
       <motion.div
-        initial={{ scale: 0.8, opacity: 0 }}
+        initial={shouldReduceMotion ? false : { scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.4, ease: 'easeOut' as const }}
         className="mb-6"
@@ -36,9 +38,9 @@ export function EmptyState({
       </motion.div>
 
       <motion.div
-        initial={{ y: 10, opacity: 0 }}
+        initial={shouldReduceMotion ? false : { y: 10, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.4, delay: 0.1 }}
+        transition={{ duration: 0.4, delay: shouldReduceMotion ? 0 : 0.1 }}
         className="space-y-2 flex flex-col items-center"
       >
         <h3 className="text-xl font-semibold text-foreground">{title}</h3>
@@ -53,9 +55,9 @@ export function EmptyState({
 
       {action && (
         <motion.div
-          initial={{ y: 10, opacity: 0 }}
+          initial={shouldReduceMotion ? false : { y: 10, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.4, delay: 0.2 }}
+          transition={{ duration: 0.4, delay: shouldReduceMotion ? 0 : 0.2 }}
           className="mt-6"
         >
           {action}

@@ -24,3 +24,4 @@
 - Phone grid operations reuse src/lib/carbonApi through src/lib/grid-phone.server.ts so the website and the phone app agree on readings.
 - Phone reminders and clean-power alerts are local notifications planned on the phone from the forecast by pure helpers in expo/lib/grid.ts, because the phone app has no accounts or push delivery.
 - Phone location goes only through expo/lib/location.ts (guards the native module, rounds the position) and the findGridArea operation; the server never logs or stores a position.
+- A phone updated from 1.6.0 sends 1.6.0's saved push token to stopOldAppPush until it succeeds; the server deletes that iPhone's push_subscriptions row with the service-role client and never logs the token, so the server's daily outlook cannot double the phone's own.

@@ -6,8 +6,11 @@ import { Badge } from '@/components/ui/badge';
 import { Lock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { stateTransition } from '@/lib/motion';
 
 export default function AchievementsPage() {
+  const shouldReduceMotion = useReducedMotion();
   const { achievements } = useAchievements();
 
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
@@ -43,10 +46,14 @@ export default function AchievementsPage() {
           {achievements.map((achievement, idx) => (
             <motion.div
               key={achievement.id}
-              initial={{ opacity: 0, y: 15 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: idx * 0.04, ease: 'easeOut' as const }}
-              whileHover={{ y: -2 }}
+              transition={
+                shouldReduceMotion
+                  ? stateTransition
+                  : { duration: 0.3, delay: idx * 0.04, ease: 'easeOut' as const }
+              }
+              {...(shouldReduceMotion ? {} : { whileHover: { y: -2 } })}
             >
               <Card
                 className={`overflow-hidden h-full transition-all duration-300 ${
@@ -72,7 +79,9 @@ export default function AchievementsPage() {
                   >
                     {achievement.unlocked ? (
                       <motion.span
-                        whileHover={{ rotate: [0, -12, 12, 0], scale: 1.15 }}
+                        {...(shouldReduceMotion
+                          ? {}
+                          : { whileHover: { rotate: [0, -12, 12, 0], scale: 1.15 } })}
                         transition={{ duration: 0.35 }}
                         className="cursor-default select-none"
                       >

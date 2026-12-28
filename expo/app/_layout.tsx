@@ -30,6 +30,7 @@ import { publishOS } from '../lib/os';
 import { ReminderSync } from '../lib/reminders';
 import { ReduceMotionSync, useEntranceReady } from '../lib/motion';
 import { navigationThemes, useAppColorScheme } from '../lib/theme';
+import { useStopOldAppPush } from '../lib/upgrade';
 import { ToastHost } from '../components/ui/Toast';
 
 // Only Quick view has a document; the phone's type check has no DOM types.
@@ -80,6 +81,8 @@ export default function RootLayout() {
     PlusJakartaSans_700Bold,
     PlusJakartaSans_800ExtraBold,
   });
+  // A phone updated from 1.6.0 must not also get the old server's daily outlook.
+  useStopOldAppPush();
 
   useEffect(() => {
     // Press and hold the app icon: straight to the plan or the regions ranking.

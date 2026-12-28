@@ -6,7 +6,9 @@ import { useSettings } from '@/hooks/useSettings';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
-import { easeOutExpo, stateTransition } from '@/lib/motion';
+import { createFadeUpVariants, easeOutExpo, stateTransition } from '@/lib/motion';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { useHaptics } from '@/hooks/useHaptics';
 import { ErrorActionButton, ErrorStateCard } from '@/components/errors/ErrorStateCard';
 import { PLANNER_ERROR_COPY } from '@/lib/voice/errorStatesCopy';
 import { readTone } from '@/lib/tone';
@@ -35,6 +37,21 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { cleanWindowReminderId } from '@/lib/notificationIds';
 import { parseISO, subMinutes, isFuture } from 'date-fns';
 import {
+  DEADLINE_PRESETS,
+  addScheduledRun,
+  completeScheduledRun,
+  computeShiftSavingsSummary,
+  finishByHorizonHours,
+  formatCo2Grams,
+  loadScheduledRuns,
+  markScheduledRunReminder,
+  nextDeadlineForTime,
+  removeScheduledRun,
+  type ScheduledRun,
+} from '@/lib/cleanSchedule';
+import { CleanScheduleCard } from '@/components/planner/CleanScheduleCard';
+import { PlannerForecastStrip } from '@/components/planner/PlannerForecastStrip';
+import {
   planLoad,
   describeSpan,
   roundPercent,
@@ -51,7 +68,7 @@ import { SlowLoadingNotice } from '@/components/SlowLoadingNotice';
 import { plannerLiveIntensity, plannerDuration } from '@/lib/plannerLive';
 
 import { toast } from 'sonner';
-import { Bell } from 'lucide-react';
+import { Bell, CalendarPlus, Check } from 'lucide-react';
 import { logger } from '@/lib/logger';
 import { PageHeader } from '@/components/layout/PageHeader';
 
@@ -97,6 +114,12 @@ export default function Planner() {
     return !appStorage.getItem('planner-onboarding-seen');
   });
 
+  const shouldReduceMotion = useReducedMotion();
+  const { selection } = useHaptics();
+  const resultVariants = useMemo(
+    () => createFadeUpVariants(shouldReduceMotion, 10),
+    [shouldReduceMotion],
+  );
   const { postcode } = useAppLocation();
   const { forecast, intensity, hasReading, lastUpdated, refetch, isLoading, isError } =
     useCarbonData(postcode);
@@ -129,6 +152,16 @@ export default function Planner() {
   }, [settings.customAppliance]);
 
   const [selectedAppliance, setSelectedAppliance] = useState(APPLIANCES[0]);
+  const [finishBy, setFinishBy] = useState<string>('any');
+  const [customFinishBy, setCustomFinishBy] = useState<string>('07:45');
+  const [scheduledRuns, setScheduledRuns] = useState<ScheduledRun[]>(() => loadScheduledRuns());
+
+  const deadlineDate = useMemo(() => {
+    if (finishBy === 'any') return null;
+    if (finishBy === 'custom') return nextDeadlineForTime(customFinishBy);
+    return nextDeadlineForTime(finishBy);
+  }, [finishBy, customFinishBy]);
+  const shiftSummary = useMemo(() => computeShiftSavingsSummary(scheduledRuns), [scheduledRuns]);
 
   // Load saved custom appliance if it exists
   useEffect(() => {
@@ -174,13 +207,14 @@ export default function Planner() {
   };
 
   // One shared engine with the home card, so both give the same kind of answer.
+  const horizonHours = finishByHorizonHours(deadlineDate, selectedAppliance!.duration);
   const plan = planLoad({
     forecast,
     liveIntensity,
     // A stale live reading must never give "Now" (BH-59).
     ...(liveIntensity !== null ? { liveFrom: lastUpdated ?? null } : {}),
     slots: Math.ceil(selectedAppliance!.duration * 2),
-    horizonHours: null,
+    horizonHours,
   });
   const bestSlot =
     plan.action === 'check_forecast'
@@ -193,6 +227,65 @@ export default function Planner() {
     plan.action === 'wait'
       ? Math.round(plan.gramsCleaner * selectedAppliance!.power * selectedAppliance!.duration)
       : 0;
+
+  const currentSlotStartIso = bestSlot
+    ? bestSlot.startTime
+    : startNow
+      ? new Date().toISOString()
+      : null;
+  const isCurrentSlotScheduled = Boolean(
+    bestSlot &&
+    scheduledRuns.some(
+      (r) =>
+        r.status === 'scheduled' &&
+        r.applianceId === selectedAppliance!.id &&
+        r.startTime === bestSlot.startTime,
+    ),
+  );
+
+  const handleScheduleRun = () => {
+    if (!currentSlotStartIso) return;
+    const startMs = Date.parse(currentSlotStartIso);
+    const endIso = new Date(startMs + selectedAppliance!.duration * 3_600_000).toISOString();
+    selection();
+    setScheduledRuns((prev) =>
+      addScheduledRun(prev, {
+        applianceId: selectedAppliance!.id,
+        applianceName: selectedAppliance!.name,
+        startTime: currentSlotStartIso,
+        endTime: endIso,
+        durationHours: selectedAppliance!.duration,
+        powerKw: selectedAppliance!.power,
+        estimatedGramsSaved: savings,
+        avgIntensity: bestSlot ? bestSlot.avgIntensity : (plan.nowAvg ?? 0),
+      }),
+    );
+    toast.success(`${selectedAppliance!.name} added to your clean schedule`);
+  };
+
+  const handleCompleteRun = (id: string) => {
+    const run = scheduledRuns.find((r) => r.id === id);
+    selection();
+    setScheduledRuns((prev) => completeScheduledRun(prev, id));
+    if (run && run.estimatedGramsSaved > 0) {
+      toast.success(`Nice one! Logged ~${formatCo2Grams(run.estimatedGramsSaved)} saved`);
+    } else {
+      toast.success('Run logged to your clean schedule');
+    }
+  };
+
+  const handleRemoveRun = (id: string) => {
+    const run = scheduledRuns.find((r) => r.id === id);
+    selection();
+    setScheduledRuns((prev) => removeScheduledRun(prev, id));
+    if (run?.reminderNotificationId !== undefined) {
+      void LocalNotifications.cancel({
+        notifications: [{ id: run.reminderNotificationId }],
+      }).catch(() => {
+        /* ignore on web/unsupported */
+      });
+    }
+  };
 
   const scheduleReminder = async () => {
     if (!bestSlot) return;
@@ -213,12 +306,13 @@ export default function Planner() {
         return;
       }
 
+      const notificationId = cleanWindowReminderId(startDate);
       await LocalNotifications.schedule({
         notifications: [
           {
             title: `${selectedAppliance!.name} in 15 minutes`,
             body: `Start your ${selectedAppliance!.name} in 15 minutes to catch the cleanest window.`,
-            id: cleanWindowReminderId(startDate),
+            id: notificationId,
             schedule: { at: notificationTime },
             actionTypeId: '',
             extra: null,
@@ -226,6 +320,9 @@ export default function Planner() {
         ],
       });
 
+      setScheduledRuns((prev) =>
+        markScheduledRunReminder(prev, selectedAppliance!.id, bestSlot.startTime, notificationId),
+      );
       toast.success(`Reminder set for ${formatLondonTime(notificationTime)}`);
     } catch (error) {
       logger.error('Failed to schedule power planner notification', { error });
@@ -252,6 +349,7 @@ export default function Planner() {
                 variant={selectedAppliance!.id === app.id ? 'default' : 'outline'}
                 className="h-auto py-4 flex flex-col gap-2 relative overflow-hidden transition-all duration-200"
                 onClick={() => {
+                  selection();
                   setSelectedAppliance(app);
                   dismissOnboarding();
                 }}
@@ -260,7 +358,9 @@ export default function Planner() {
                 <motion.div
                   key={selectedAppliance!.id === app.id ? 'active' : 'idle'}
                   animate={
-                    selectedAppliance!.id === app.id ? { scale: [1, 1.15, 1], y: [0, -3, 0] } : {}
+                    selectedAppliance!.id === app.id && !shouldReduceMotion
+                      ? { scale: [1, 1.15, 1], y: [0, -3, 0] }
+                      : {}
                   }
                   transition={{ type: 'tween', duration: 0.35, ease: 'easeInOut' }}
                 >
@@ -352,6 +452,92 @@ export default function Planner() {
             </ResponsiveDialog>
           </div>
 
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-muted-foreground">Done by</p>
+            <div
+              role="radiogroup"
+              aria-label="Finish by time"
+              className="relative flex p-1 bg-muted/80 rounded-xl border border-border/40 overflow-x-auto"
+            >
+              {DEADLINE_PRESETS.map((preset) => {
+                const active = finishBy === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    variant="ghost"
+                    onClick={() => {
+                      selection();
+                      setFinishBy(preset.id);
+                    }}
+                    className={`relative z-10 flex-1 min-w-fit min-h-11 px-2.5 text-xs rounded-lg transition-colors hover:bg-transparent ${
+                      active
+                        ? 'text-foreground font-semibold'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {active && (
+                      <motion.div
+                        layoutId="planner-deadline-pill"
+                        className="absolute inset-0 bg-background shadow-sm rounded-lg -z-10"
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0.12 }
+                            : { type: 'spring' as const, stiffness: 380, damping: 30 }
+                        }
+                      />
+                    )}
+                    {preset.label}
+                  </Button>
+                );
+              })}
+              <Button
+                type="button"
+                role="radio"
+                aria-checked={finishBy === 'custom'}
+                variant="ghost"
+                onClick={() => {
+                  selection();
+                  setFinishBy('custom');
+                }}
+                className={`relative z-10 flex-1 min-w-fit min-h-11 px-2.5 text-xs rounded-lg transition-colors hover:bg-transparent ${
+                  finishBy === 'custom'
+                    ? 'text-foreground font-semibold'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {finishBy === 'custom' && (
+                  <motion.div
+                    layoutId="planner-deadline-pill"
+                    className="absolute inset-0 bg-background shadow-sm rounded-lg -z-10"
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0.12 }
+                        : { type: 'spring' as const, stiffness: 380, damping: 30 }
+                    }
+                  />
+                )}
+                Custom
+              </Button>
+            </div>
+            {finishBy === 'custom' && (
+              <div className="flex items-center gap-2 pt-1">
+                <Label htmlFor="custom-finish-by" className="text-xs text-muted-foreground">
+                  Finish by
+                </Label>
+                <Input
+                  id="custom-finish-by"
+                  type="time"
+                  value={customFinishBy}
+                  onChange={(e) => setCustomFinishBy(e.target.value)}
+                  className="h-9 w-32 text-xs"
+                />
+              </div>
+            )}
+          </div>
+
           <AnimatePresence mode="wait" initial={false}>
             {isLoading ? (
               <motion.div
@@ -429,38 +615,56 @@ export default function Planner() {
             ) : startNow ? (
               <motion.div
                 key={selectedAppliance!.id + '-now'}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
+                variants={resultVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
                 transition={{ duration: 0.24, ease: easeOutExpo }}
               >
-                <Card className="sheet-surface p-6 space-y-2 border-primary/20 bg-primary/5 text-center">
-                  <h2 className="text-lg font-medium text-muted-foreground">Best time to run</h2>
-                  <p className="text-3xl font-bold text-foreground">
-                    {isAnyTimePlan(plan) ? 'Any time' : 'Now'}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {isAnyTimePlan(plan) ? (
-                      describeAnyTime(plan)
-                    ) : (
-                      <>
-                        {plan.reason === 'small_gain'
-                          ? `It won't get much cleaner in ${describeSpan(plan.coveredHours)}.`
-                          : `It won't get any cleaner in ${describeSpan(plan.coveredHours)}.`}
-                        {plan.nowAvg !== null &&
-                          ` Starting now averages around ${plan.nowAvg} gCO₂/kWh.`}
-                      </>
-                    )}
-                    {plan.missingSlots > 0 && ` ${MISSING_SLOTS_NOTE}`}
-                  </p>
+                <Card className="sheet-surface p-6 space-y-4 border-primary/20 bg-primary/5 text-center">
+                  <div className="space-y-2">
+                    <h2 className="text-lg font-medium text-muted-foreground">Best time to run</h2>
+                    <p className="text-3xl font-bold text-foreground">
+                      {isAnyTimePlan(plan) ? 'Any time' : 'Now'}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {isAnyTimePlan(plan) ? (
+                        describeAnyTime(plan)
+                      ) : (
+                        <>
+                          {plan.reason === 'small_gain'
+                            ? `It won't get much cleaner in ${describeSpan(plan.coveredHours)}.`
+                            : `It won't get any cleaner in ${describeSpan(plan.coveredHours)}.`}
+                          {plan.nowAvg !== null &&
+                            ` Starting now averages around ${plan.nowAvg} gCO₂/kWh.`}
+                        </>
+                      )}
+                      {plan.missingSlots > 0 && ` ${MISSING_SLOTS_NOTE}`}
+                    </p>
+                  </div>
+
+                  {currentSlotStartIso && (
+                    <PlannerForecastStrip
+                      forecast={forecast}
+                      windowStartIso={currentSlotStartIso}
+                      durationHours={selectedAppliance!.duration}
+                      deadlineDate={deadlineDate}
+                    />
+                  )}
+
+                  <Button className="w-full" variant="outline" onClick={handleScheduleRun}>
+                    <CalendarPlus className="w-4 h-4 mr-2" />
+                    Add to clean schedule
+                  </Button>
                 </Card>
               </motion.div>
             ) : bestSlot ? (
               <motion.div
                 key={selectedAppliance!.id + '-' + bestSlot.startTime}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
+                variants={resultVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
                 transition={{ duration: 0.24, ease: easeOutExpo }}
               >
                 <Card className="sheet-surface p-6 space-y-4 border-primary/20 bg-primary/5">
@@ -478,10 +682,37 @@ export default function Planner() {
                     )}
                   </div>
 
-                  <Button className="w-full" variant="secondary" onClick={scheduleReminder}>
-                    <Bell className="w-4 h-4 mr-2" />
-                    Remind me 15m before
-                  </Button>
+                  <PlannerForecastStrip
+                    forecast={forecast}
+                    windowStartIso={bestSlot.startTime}
+                    durationHours={selectedAppliance!.duration}
+                    deadlineDate={deadlineDate}
+                  />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <Button
+                      className="w-full"
+                      variant={isCurrentSlotScheduled ? 'outline' : 'default'}
+                      onClick={handleScheduleRun}
+                      disabled={isCurrentSlotScheduled}
+                    >
+                      {isCurrentSlotScheduled ? (
+                        <>
+                          <Check className="w-4 h-4 mr-2" />
+                          Scheduled
+                        </>
+                      ) : (
+                        <>
+                          <CalendarPlus className="w-4 h-4 mr-2" />
+                          Schedule run
+                        </>
+                      )}
+                    </Button>
+                    <Button className="w-full" variant="secondary" onClick={scheduleReminder}>
+                      <Bell className="w-4 h-4 mr-2" />
+                      Remind me 15m before
+                    </Button>
+                  </div>
 
                   {savings > 0 && (
                     <div className="bg-background/50 rounded-lg p-4 text-center">
@@ -505,6 +736,7 @@ export default function Planner() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
+                transition={stateTransition}
               >
                 <Card className="sheet-surface p-6 space-y-3">
                   <p className="font-medium text-foreground">
@@ -525,6 +757,13 @@ export default function Planner() {
               </motion.div>
             )}
           </AnimatePresence>
+
+          <CleanScheduleCard
+            runs={scheduledRuns}
+            summary={shiftSummary}
+            onComplete={handleCompleteRun}
+            onRemove={handleRemoveRun}
+          />
         </div>
       </PullToRefresh>
     </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { getConditionParts } from '@/lib/conditionLabels';
 import { useQuery } from '@tanstack/react-query';
 import { getAllRegions, getIntensityColor } from '@/lib/carbonApi';
@@ -13,18 +13,24 @@ import { RANK_EMPTY_COPY, toneBody } from '@/lib/voice/errorStatesCopy';
 import { readTone } from '@/lib/tone';
 
 import { PullToRefresh } from '@/components/PullToRefresh';
-import { Map as MapIcon, X } from 'lucide-react';
+import { Map as MapIcon, Pin, Search, X } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Skeleton } from '@/components/ui/skeleton';
-import { pageTransition, stateTransition } from '@/lib/motion';
+import { createFadeUpVariants, pageTransition, stateTransition } from '@/lib/motion';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 export default function MapPage() {
+  const shouldReduceMotion = useReducedMotion();
+  const contentVariants = createFadeUpVariants(shouldReduceMotion);
   const [showMap, setShowMap] = useState(true);
   // Only animate the map open when the user taps the toggle; on first load it must
   // appear at full height or the list below slides down (CLS ~0.3 on phones).
   const [mapToggled, setMapToggled] = useState(false);
   const [selectedRegionId, setSelectedRegionId] = useState<number | null>(null);
+  const [pinnedRegionId, setPinnedRegionId] = useState<number | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const {
     data: regions,
@@ -129,9 +135,10 @@ export default function MapPage() {
             ) : (
               <motion.div
                 key="content"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
+                variants={contentVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
                 transition={stateTransition}
                 className="space-y-6"
               >
@@ -158,9 +165,15 @@ export default function MapPage() {
                 <AnimatePresence initial={false}>
                   {showMap && sortedRegions.length > 0 && (
                     <motion.div
-                      initial={mapToggled ? { height: 0, opacity: 0 } : false}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
+                      initial={
+                        mapToggled
+                          ? shouldReduceMotion
+                            ? { opacity: 0 }
+                            : { height: 0, opacity: 0 }
+                          : false
+                      }
+                      animate={shouldReduceMotion ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
+                      exit={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
                       transition={pageTransition}
                       className="overflow-hidden -mx-1 px-2"
                       data-testid="rank-map-frame"
@@ -183,62 +196,171 @@ export default function MapPage() {
                 <p data-testid="rank-estimate-note" className="text-xs text-muted-foreground">
                   NESO forecasts for this half hour. Regional figures are modelled estimates.
                 </p>
-                <div className="grid gap-3">
-                  {sortedRegions.map((region, idx) => (
-                    <div
-                      key={region.regionid}
-                      id={`region-card-${region.regionid}`}
-                      className="scroll-mt-4"
-                    >
-                      <Card
-                        className={cn(
-                          'sheet-surface p-4 flex items-center justify-between transition-all duration-350 cursor-pointer active:scale-[0.99]',
-                          selectedRegionId === region.regionid
-                            ? 'ring-2 ring-primary bg-primary/10 border-primary/30 scale-[1.015]'
-                            : 'hover:bg-card/80',
-                        )}
-                        onClick={() => setSelectedRegionId(region.regionid)}
-                      >
-                        <div className="flex items-center gap-3">
-                          <div
-                            className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
-                              idx === 0
-                                ? 'bg-primary/15 text-primary'
-                                : idx === 1
-                                  ? 'bg-muted text-foreground'
-                                  : idx === 2
-                                    ? 'bg-accent/20 text-accent-foreground'
-                                    : 'bg-muted text-muted-foreground'
-                            }`}
-                          >
-                            {idx + 1}
-                          </div>
-                          <div>
-                            <h2 className="font-semibold text-sm">{region.shortname}</h2>
-                            <div className="relative overflow-hidden text-[10px] inline-flex items-center px-1.5 py-0.5 rounded-full mt-0.5">
-                              <span
-                                aria-hidden="true"
-                                className={`absolute inset-0 ${getIntensityColor(region.intensity.index)} opacity-20`}
-                              />
-                              <span
-                                data-testid="rank-band-pill"
-                                className="relative font-medium text-[#0f1a24]"
-                              >
-                                {getConditionParts(region.intensity.index, 'plain').band}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
 
-                        <div className="text-right">
-                          <div className="text-xl font-bold font-mono tabular-nums">
-                            {region.intensity.forecast}
-                          </div>
-                          <div className="text-[10px] text-muted-foreground">gCO₂/kWh</div>
-                        </div>
-                      </Card>
+                {sortedRegions.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="relative">
+                      <Search
+                        className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                        aria-hidden="true"
+                      />
+                      <Input
+                        type="search"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Filter regions…"
+                        aria-label="Filter regions"
+                        className="pl-9 pr-9 h-10 bg-card/70"
+                      />
+                      {searchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setSearchQuery('')}
+                          aria-label="Clear region filter"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1"
+                        >
+                          <X className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      )}
                     </div>
-                  ))}
+
+                    {pinnedRegionId !== null &&
+                      (() => {
+                        const pinned = sortedRegions.find((r) => r.regionid === pinnedRegionId);
+                        const compareTarget =
+                          sortedRegions.find(
+                            (r) => r.regionid === selectedRegionId && r.regionid !== pinnedRegionId,
+                          ) ?? sortedRegions[0];
+                        if (!pinned || !compareTarget || pinned.regionid === compareTarget.regionid)
+                          return null;
+                        const delta = pinned.intensity.forecast - compareTarget.intensity.forecast;
+                        const deltaText =
+                          delta === 0
+                            ? 'Same intensity'
+                            : delta > 0
+                              ? `+${delta} gCO₂/kWh higher`
+                              : `${Math.abs(delta)} gCO₂/kWh cleaner`;
+                        return (
+                          <Card
+                            data-testid="rank-compare-banner"
+                            className="sheet-surface p-3 border-primary/20 bg-primary/5 flex items-center justify-between gap-2 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <span className="font-semibold text-foreground">
+                                {pinned.shortname}
+                              </span>{' '}
+                              <span className="text-muted-foreground">
+                                vs {compareTarget.shortname}:
+                              </span>{' '}
+                              <span className="font-semibold text-primary">{deltaText}</span>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 px-2 text-xs shrink-0"
+                              onClick={() => setPinnedRegionId(null)}
+                            >
+                              Unpin
+                            </Button>
+                          </Card>
+                        );
+                      })()}
+                  </div>
+                )}
+
+                <div className="grid gap-3">
+                  {sortedRegions
+                    .filter((region) =>
+                      searchQuery.trim()
+                        ? region.shortname.toLowerCase().includes(searchQuery.trim().toLowerCase())
+                        : true,
+                    )
+                    .map((region) => {
+                      const idx = sortedRegions.findIndex((r) => r.regionid === region.regionid);
+                      const isPinned = pinnedRegionId === region.regionid;
+                      return (
+                        <div
+                          key={region.regionid}
+                          id={`region-card-${region.regionid}`}
+                          className="scroll-mt-4"
+                        >
+                          <Card
+                            className={cn(
+                              'sheet-surface p-4 flex items-center justify-between transition-all duration-350 cursor-pointer active:scale-[0.99]',
+                              selectedRegionId === region.regionid
+                                ? 'ring-2 ring-primary bg-primary/10 border-primary/30 scale-[1.015]'
+                                : 'hover:bg-card/80',
+                            )}
+                            onClick={() => setSelectedRegionId(region.regionid)}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div
+                                className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
+                                  idx === 0
+                                    ? 'bg-primary/15 text-primary'
+                                    : idx === 1
+                                      ? 'bg-muted text-foreground'
+                                      : idx === 2
+                                        ? 'bg-accent/20 text-accent-foreground'
+                                        : 'bg-muted text-muted-foreground'
+                                }`}
+                              >
+                                {idx + 1}
+                              </div>
+                              <div>
+                                <h2 className="font-semibold text-sm">{region.shortname}</h2>
+                                <div className="relative overflow-hidden text-[10px] inline-flex items-center px-1.5 py-0.5 rounded-full mt-0.5">
+                                  <span
+                                    aria-hidden="true"
+                                    className={`absolute inset-0 ${getIntensityColor(region.intensity.index)} opacity-20`}
+                                  />
+                                  <span
+                                    data-testid="rank-band-pill"
+                                    className="relative font-medium text-[#0f1a24]"
+                                  >
+                                    {getConditionParts(region.intensity.index, 'plain').band}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className={cn(
+                                  'min-h-11 min-w-11',
+                                  isPinned ? 'text-primary' : 'text-muted-foreground',
+                                )}
+                                aria-label={
+                                  isPinned
+                                    ? `Unpin ${region.shortname}`
+                                    : `Pin ${region.shortname} to compare`
+                                }
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setPinnedRegionId((cur) =>
+                                    cur === region.regionid ? null : region.regionid,
+                                  );
+                                }}
+                              >
+                                <Pin
+                                  className={cn('w-4 h-4', isPinned && 'fill-current')}
+                                  aria-hidden="true"
+                                />
+                              </Button>
+                              <div className="text-right">
+                                <div className="text-xl font-bold font-mono tabular-nums">
+                                  {region.intensity.forecast}
+                                </div>
+                                <div className="text-[10px] text-muted-foreground">gCO₂/kWh</div>
+                              </div>
+                            </div>
+                          </Card>
+                        </div>
+                      );
+                    })}
                 </div>
               </motion.div>
             )}

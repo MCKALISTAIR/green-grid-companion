@@ -2,6 +2,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
+import type { Band } from "./grid";
+
 export interface Area {
   regionId: number;
   regionName: string;
@@ -24,6 +26,25 @@ export interface PlannedAlert {
   until: string;
 }
 
+/** A high-carbon warning worked out from the forecast for `regionId`: over `above` grams, or when null, the high bands. */
+export interface PlannedWarning {
+  regionId: number;
+  regionName: string;
+  at: string;
+  until: string;
+  above: number | null;
+}
+
+/** A daily outlook worked out from the forecast for `regionId`: sent at `at`, naming the day's cleanest hour. */
+export interface PlannedOutlook {
+  regionId: number;
+  regionName: string;
+  at: string;
+  start: string;
+  end: string;
+  band: Band;
+}
+
 interface Saved {
   area: Area;
   /** Saved places, oldest first. The Great Britain average is always on offer and never stored here. */
@@ -35,9 +56,20 @@ interface Saved {
   finishBy: string | null;
   reminders: Reminder[];
   cleanAlerts: boolean;
+  /** Alert for spells under this many gCO₂/kWh; null alerts on the low and very low bands. */
+  alertBelow: number | null;
   alertPlan: PlannedAlert[];
+  highCarbonWarnings: boolean;
+  /** Warn of spells over this many gCO₂/kWh; null warns on the high and very high bands. */
+  warnAbove: number | null;
+  warningPlan: PlannedWarning[];
+  /** "08:00" when the daily outlook is on, else null. */
+  outlookAt: string | null;
+  outlookPlan: PlannedOutlook[];
   /** The first-launch area question has been answered. */
   welcomed: boolean;
+  /** Nothing is left of 1.6.0's server daily outlook: the website has removed it, or there never was one. */
+  oldPushStopped: boolean;
 }
 
 export const GB_AREA: Area = { regionId: 0, regionName: "Great Britain", postcode: null };
@@ -52,8 +84,15 @@ let saved: Saved = {
   finishBy: null,
   reminders: [],
   cleanAlerts: false,
+  alertBelow: null,
   alertPlan: [],
+  highCarbonWarnings: false,
+  warnAbove: null,
+  warningPlan: [],
+  outlookAt: null,
+  outlookPlan: [],
   welcomed: false,
+  oldPushStopped: false,
 };
 let ready = false;
 const listeners = new Set<() => void>();
@@ -139,6 +178,11 @@ export const setCustomHalfHours = (customHalfHours: number) => update({ customHa
 export const setFinishBy = (finishBy: string | null) => update({ finishBy });
 export const setWelcomed = () => update({ welcomed: true });
 export const setCleanAlerts = (cleanAlerts: boolean) => update({ cleanAlerts });
+export const setAlertBelow = (alertBelow: number | null) => update({ alertBelow });
+export const setOutlookAt = (outlookAt: string | null) => update({ outlookAt });
+export const setHighCarbonWarnings = (highCarbonWarnings: boolean) => update({ highCarbonWarnings });
+export const setWarnAbove = (warnAbove: number | null) => update({ warnAbove });
+export const setOldPushStopped = () => update({ oldPushStopped: true });
 
 /** Sets the reminder for one planned thing, replacing its earlier one and leaving the others. Returns the Undo. */
 export function setReminder(reminder: Reminder): () => void {
@@ -155,4 +199,12 @@ export function cancelReminder(id: string): () => void {
 
 export function setAlertPlan(alertPlan: PlannedAlert[]) {
   if (JSON.stringify(alertPlan) !== JSON.stringify(saved.alertPlan)) update({ alertPlan });
+}
+
+export function setWarningPlan(warningPlan: PlannedWarning[]) {
+  if (JSON.stringify(warningPlan) !== JSON.stringify(saved.warningPlan)) update({ warningPlan });
+}
+
+export function setOutlookPlan(outlookPlan: PlannedOutlook[]) {
+  if (JSON.stringify(outlookPlan) !== JSON.stringify(saved.outlookPlan)) update({ outlookPlan });
 }

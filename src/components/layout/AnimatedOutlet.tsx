@@ -51,7 +51,7 @@ export function AnimatedOutlet() {
   const direction = directionRef.current;
 
   return (
-    <AnimatePresence mode="sync" initial={false} custom={direction}>
+    <AnimatePresence mode="popLayout" initial={false} custom={direction}>
       <motion.div
         key={matchedKey}
         custom={direction}
