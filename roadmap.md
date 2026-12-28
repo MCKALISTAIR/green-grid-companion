@@ -36,7 +36,7 @@
 - [x] Add the Expo phone app: Now, Plan, Regions and Settings, with a region detail screen, reading live grid data through the public operations.
 - [ ] Phone app in Quick view: its backend address answered 404 for the new operations during this turn; recheck after the turn's changes sync.
 - [ ] Phone app follow-ups: sign-in, alert thresholds, linked meter status, update-screen colours; each awaits the user's go-ahead.
-- [ ] TestFlight: new App Store listing (no app is shipped today). App identifier set to com.getgridsense.app. Awaits the web publish decision and Apple developer account access.
+- [ ] TestFlight: ships as an update to the existing App Store app (1.6.0 is live under com.greengrid.companion). Phone app version set to 2.0.0. Awaits the user linking that listing in More → App Store, creating version 2.0.0 in App Store Connect, and uploading the build. Replacing 1.6.0 removes its Home Screen widget.
 - [ ] Publish the upgraded web app: awaits the user's preview review and publish decision.
 
 # Phone app usability round (22 Dec 2026)
