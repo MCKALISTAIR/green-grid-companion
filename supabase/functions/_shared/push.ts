@@ -174,6 +174,17 @@ export interface PushDeliveryResult {
   attempts: number;
 }
 
+let undeliveredObserver: ((n: PushNotificationPayload) => void) | null = null;
+
+/**
+ * Tests only: receive each notification that was not sent because no push
+ * credentials are set. Notification text is kept out of the server log, so
+ * tests read it here. Pass null to stop.
+ */
+export function observeUndeliveredPushes(fn: ((n: PushNotificationPayload) => void) | null): void {
+  undeliveredObserver = fn;
+}
+
 export async function sendPushNotifications(
   notifications: PushNotificationPayload[],
   retryOptions: RetryOptions = {},
@@ -201,12 +212,12 @@ export async function sendPushNotifications(
 
   if (!apnsConfigured && !fcmConfigured) {
     console.warn(
-      `[PUSH] Warning: Push notification credentials are not configured. APNS_PRIVATE_KEY/FCM_PRIVATE_KEY is missing. Notifications generated: ${notifications.length}. Nothing is sent; logging them to console and reporting 'not_configured'.`,
+      `[PUSH] Warning: Push notification credentials are not configured. APNS_PRIVATE_KEY/FCM_PRIVATE_KEY is missing. Notifications generated: ${notifications.length}. Nothing is sent; reporting 'not_configured'.`,
     );
+    // Never log the title or body: reports carry a household's energy figures.
     notifications.forEach((n) => {
-      console.log(
-        `[PUSH MOCK] To: ${n.token.substring(0, 10)}... | Title: "${n.title}" | Body: "${n.body}"`,
-      );
+      console.log(`[PUSH MOCK] To: ${n.token.substring(0, 10)}... (${n.platform || 'ios'})`);
+      undeliveredObserver?.(n);
     });
     return notifications.map((n) => ({
       key: n.key,

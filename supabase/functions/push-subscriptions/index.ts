@@ -13,6 +13,7 @@ import {
   canAccessSubscription,
   isPlausibleDeviceToken,
   ownerForUpsert,
+  subscriptionsOverLimit,
 } from '../_shared/push-subscription-access.ts';
 
 interface PushSubscriptionData {
@@ -278,6 +279,31 @@ Deno.serve(async (req) => {
           'Successfully upserted subscription for device:',
           body.device_token.substring(0, 10) + '...',
         );
+
+        // One account may keep only a few devices signed up; the oldest go.
+        const { data: owned, error: ownedError } = await supabase
+          .from('push_subscriptions')
+          .select('id, device_token, updated_at')
+          .eq('user_id', userId)
+          .order('updated_at', { ascending: false })
+          .limit(200);
+        if (ownedError) {
+          console.error('Error listing subscriptions for the device limit:', ownedError.message);
+          return json({ error: 'Failed to save subscription' }, 500);
+        }
+        const surplus = subscriptionsOverLimit(owned ?? [], body.device_token);
+        if (surplus.length > 0) {
+          const { error: trimError } = await supabase
+            .from('push_subscriptions')
+            .delete()
+            .in('id', surplus)
+            .eq('user_id', userId);
+          if (trimError) {
+            console.error('Error applying the device limit:', trimError.message);
+            return json({ error: 'Failed to save subscription' }, 500);
+          }
+          console.log(`Device limit: removed ${surplus.length} older subscription(s)`);
+        }
 
         // The app only treats the server daily outlook as confirmed (and drops its
         // phone-scheduled fallback) when the server can really deliver a push.

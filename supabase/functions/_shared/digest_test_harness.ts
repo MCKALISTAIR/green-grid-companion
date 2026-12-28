@@ -1,6 +1,8 @@
 // Test-only harness: runs a scheduled digest function's real handler against an
 // in-memory fake PostgREST + NESO, with push credentials unset so
-// sendPushNotifications only logs "[PUSH MOCK]" lines. No network, no DB, no pushes.
+// sendPushNotifications sends nothing and hands each notification to the observer. No network, no DB, no pushes.
+import { observeUndeliveredPushes } from './push.ts';
+
 export type Row = Record<string, unknown>;
 export const SECRET = 'x'.repeat(40);
 
@@ -50,10 +52,10 @@ export async function runDigest(
   const origEnvGet = Deno.env.get;
   Deno.env.get = (k: string) => env[k];
   const origLog = console.log;
-  console.log = (...a: unknown[]) => {
-    const s = a.map(String).join(' ');
-    if (s.startsWith('[PUSH MOCK]')) pushes.push(s);
-  };
+  console.log = () => {};
+  observeUndeliveredPushes((n) => {
+    pushes.push(`To: ${n.token.substring(0, 10)}... | Title: "${n.title}" | Body: "${n.body}"`);
+  });
   const origWarn = console.warn;
   console.warn = () => {};
   const origFetch = globalThis.fetch;
@@ -93,6 +95,7 @@ export async function runDigest(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (Deno as any).serve = origServe;
     globalThis.fetch = origFetch;
+    observeUndeliveredPushes(null);
     Deno.env.get = origEnvGet;
     console.log = origLog;
     console.warn = origWarn;
