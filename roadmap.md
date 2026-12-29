@@ -36,7 +36,7 @@
 - [x] Add the Expo phone app: Now, Plan, Regions and Settings, with a region detail screen, reading live grid data through the public operations.
 - [ ] Phone app in Quick view: its backend address answered 404 for the new operations during this turn; recheck after the turn's changes sync.
 - [ ] Phone app follow-ups: sign-in, alert thresholds, linked meter status, update-screen colours; each awaits the user's go-ahead.
-- [ ] TestFlight: ships as an update to the existing App Store app (1.6.0 is live under com.greengrid.companion). Phone app version set to 2.0.0. Awaits the user linking that listing in More → App Store, creating version 2.0.0 in App Store Connect, and uploading the build. Replacing 1.6.0 removes its Home Screen widget.
+- [ ] TestFlight: 2.0.0 ships as an update to the live App Store app, GridSense: Carbon Tracking (1.0, released 26 Dec 2026, Apple ID 6849153206), under com.getgridsense.app. Keep that identifier: Apple treats a different one as a separate app, so 1.0 would stop getting updates. Phone app version set to 2.0.0. Awaits creating version 2.0.0 in App Store Connect and uploading the build. The older Capacitor app (1.6.0, com.greengrid.companion) is not publicly listed in the UK as of 29 Dec 2026; check App Store Connect for whether anyone still has it, because they would not get 2.0.0 as an update.
 - [ ] Publish the upgraded web app: awaits the user's preview review and publish decision.
 
 # Phone app usability round (22 Dec 2026)
