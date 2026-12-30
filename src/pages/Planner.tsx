@@ -39,6 +39,7 @@ import { parseISO, subMinutes, isFuture } from 'date-fns';
 import {
   DEADLINE_PRESETS,
   addScheduledRun,
+  isStartAlreadyScheduled,
   completeScheduledRun,
   computeShiftSavingsSummary,
   finishByHorizonHours,
@@ -233,18 +234,12 @@ export default function Planner() {
     : startNow
       ? new Date().toISOString()
       : null;
-  const isCurrentSlotScheduled = Boolean(
-    bestSlot &&
-    scheduledRuns.some(
-      (r) =>
-        r.status === 'scheduled' &&
-        r.applianceId === selectedAppliance!.id &&
-        r.startTime === bestSlot.startTime,
-    ),
-  );
+  const isCurrentSlotScheduled =
+    currentSlotStartIso !== null &&
+    isStartAlreadyScheduled(scheduledRuns, selectedAppliance!.id, currentSlotStartIso);
 
   const handleScheduleRun = () => {
-    if (!currentSlotStartIso) return;
+    if (!currentSlotStartIso || isCurrentSlotScheduled) return;
     const startMs = Date.parse(currentSlotStartIso);
     const endIso = new Date(startMs + selectedAppliance!.duration * 3_600_000).toISOString();
     selection();
@@ -652,9 +647,23 @@ export default function Planner() {
                     />
                   )}
 
-                  <Button className="w-full" variant="outline" onClick={handleScheduleRun}>
-                    <CalendarPlus className="w-4 h-4 mr-2" />
-                    Add to clean schedule
+                  <Button
+                    className="w-full"
+                    variant="outline"
+                    onClick={handleScheduleRun}
+                    disabled={isCurrentSlotScheduled}
+                  >
+                    {isCurrentSlotScheduled ? (
+                      <>
+                        <Check className="w-4 h-4 mr-2" />
+                        Scheduled
+                      </>
+                    ) : (
+                      <>
+                        <CalendarPlus className="w-4 h-4 mr-2" />
+                        Add to clean schedule
+                      </>
+                    )}
                   </Button>
                 </Card>
               </motion.div>

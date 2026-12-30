@@ -98,17 +98,35 @@ export function saveScheduledRuns(runs: ScheduledRun[]): ScheduledRun[] {
   return trimmed;
 }
 
+/**
+ * True when a scheduled run of this appliance already covers `startTime`:
+ * the same start, or a start that falls inside that run's window. A "start now"
+ * run has a fresh timestamp on every tap, so an exact match alone never catches it.
+ */
+export function isStartAlreadyScheduled(
+  runs: ScheduledRun[],
+  applianceId: string,
+  startTime: string,
+): boolean {
+  const startMs = Date.parse(startTime);
+  return runs.some((r) => {
+    if (r.status !== 'scheduled' || r.applianceId !== applianceId) return false;
+    if (r.startTime === startTime) return true;
+    const runStart = Date.parse(r.startTime);
+    const runEnd = Date.parse(r.endTime);
+    if (!Number.isFinite(startMs) || !Number.isFinite(runStart) || !Number.isFinite(runEnd)) {
+      return false;
+    }
+    return startMs >= runStart && startMs < runEnd;
+  });
+}
+
 export function addScheduledRun(
   runs: ScheduledRun[],
   input: Omit<ScheduledRun, 'id' | 'status'>,
 ): ScheduledRun[] {
-  // Avoid duplicating the exact same appliance + start slot if already scheduled.
-  const duplicate = runs.some(
-    (r) =>
-      r.status === 'scheduled' &&
-      r.applianceId === input.applianceId &&
-      r.startTime === input.startTime,
-  );
+  // Avoid adding the same appliance twice for a start it is already scheduled to cover.
+  const duplicate = isStartAlreadyScheduled(runs, input.applianceId, input.startTime);
   if (duplicate) return runs;
 
   const id = `${input.applianceId}-${Date.parse(input.startTime) || Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
