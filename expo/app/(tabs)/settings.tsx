@@ -99,17 +99,17 @@ export default function SettingsScreen() {
         <View style={readable}>
           <Text className="px-margin font-display text-[34px] leading-[41px]">Settings</Text>
 
-          <Text className={`px-margin pb-stack ${short ? "pt-inset" : "pt-group"} font-bold text-[22px]"}`}>Your places</Text>
+          <Text className={`px-margin pb-stack ${short ? "pt-inset" : "pt-group"} font-bold text-[22px]`}>Your places</Text>
           <View className="px-margin">
             <PlaceRows editable />
           </View>
 
-          <Text className={`px-margin pb-item ${short ? "pt-inset" : "pt-group"} font-bold text-[22px]"}`}>Add a place</Text>
+          <Text className={`px-margin pb-item ${short ? "pt-inset" : "pt-group"} font-bold text-[22px]`}>Add a place</Text>
           <View className="px-margin">
             <AreaEntry />
           </View>
 
-          <Text className={`px-margin pb-stack ${short ? "pt-inset" : "pt-group"} font-bold text-[22px]"}`}>Alerts</Text>
+          <Text className={`px-margin pb-stack ${short ? "pt-inset" : "pt-group"} font-bold text-[22px]`}>Alerts</Text>
           <View className="gap-stack px-margin">
             <Toggle
               label="Clean power alerts"
