@@ -115,7 +115,7 @@ export default function RegionScreen() {
 
           {unavailable && day.length === 0 ? null : (
             <>
-              <Text className="px-margin pb-item pt-group font-semi text-[22px]">{forecastHeading(day, nowMs)}</Text>
+              <Text className="px-margin pb-item pt-group font-semi text-[20px]">{forecastHeading(day, nowMs)}</Text>
               {day.length > 0 ? (
                 <Tape slots={day} accessibilityLabel={forecastTapeLabel(day, nowMs, name)} />
               ) : forecast.failed ? (
@@ -128,7 +128,7 @@ export default function RegionScreen() {
 
           {unavailable ? null : (
             <>
-              <Text className="px-margin pb-stack pt-group font-semi text-[22px]">Where the power comes from</Text>
+              <Text className="px-margin pb-stack pt-group font-semi text-[20px]">Where the power comes from</Text>
               {reading ? <Mix mix={reading.mix} /> : <MixSkeleton />}
             </>
           )}

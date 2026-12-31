@@ -103,7 +103,7 @@ export default function PlanScreen() {
           ) : null}
 
           {best ? (
-            <View className={`px-margin ${short ? "pt-inset" : "pt-group"}`} accessible accessibilityLabel={`Start ${startsNow ? "now" : `${dayInSentence(best.start, nowMs)} at ${clock(best.start)}`}. Finishes at ${clock(best.end)}.`}>
+            <View className="px-margin pt-group" accessible accessibilityLabel={`Start ${startsNow ? "now" : `${dayInSentence(best.start, nowMs)} at ${clock(best.start)}`}. Finishes at ${clock(best.end)}.`}>
               <RNText style={{ fontFamily: fonts.semi, fontSize: 17, color: c.primary }}>{startsNow ? "Start now" : `Start ${dayInSentence(best.start, nowMs)} at`}</RNText>
               <RNText style={{ fontFamily: fonts.display, fontSize: short ? 72 : 96, lineHeight: short ? 84 : 112, letterSpacing: -4, color: c.foreground, fontVariant: ["tabular-nums"] }}>
                 {clock(best.start)}
@@ -133,7 +133,7 @@ export default function PlanScreen() {
             </View>
           )}
 
-          <View className={short ? "pt-inset" : "pt-group"}>
+          <View className={short ? "pt-inline" : "pt-group"}>
             {best ? (
               <Tape
                 compact={short}
@@ -178,7 +178,7 @@ export default function PlanScreen() {
           ) : null}
 
           {best ? (
-            <View className="px-margin pt-stack">
+            <View className={short ? "px-margin pt-inline" : "px-margin pt-stack"}>
               <Button
                 variant="ghost"
                 onPress={() => {
@@ -194,7 +194,7 @@ export default function PlanScreen() {
 
           {others.length > 0 ? (
             <>
-              <Text className="px-margin pb-stack pt-group font-semi text-[22px]">{reminderSet ? "Other reminders" : "Reminders"}</Text>
+              <Text className="px-margin pb-stack pt-group font-semi text-[20px]">{reminderSet ? "Other reminders" : "Reminders"}</Text>
               <View className="px-margin">
                 {others.map((r, i) => (
                   <View key={r.id} className={`min-h-[56px] flex-row items-center gap-item ${i > 0 ? "border-t-hairline border-border" : ""}`}>
@@ -221,7 +221,7 @@ export default function PlanScreen() {
             </>
           ) : null}
 
-          <Text className="px-margin pb-stack pt-group font-semi text-[22px]">What are you running?</Text>
+          <Text className="px-margin pb-stack pt-group font-semi text-[20px]">What are you running?</Text>
           <View className="px-margin">
             {[...APPLIANCES, { id: CUSTOM_ID, name: "Custom length", halfHours: planChoice(CUSTOM_ID, customHalfHours).halfHours }].map((a, i) => {
               const selected = a.id === chosen.id;
@@ -260,7 +260,7 @@ export default function PlanScreen() {
             ) : null}
           </View>
 
-          <Text className="px-margin pb-stack pt-group font-semi text-[22px]">Finish by</Text>
+          <Text className="px-margin pb-stack pt-group font-semi text-[20px]">Finish by</Text>
           <View className="gap-stack px-margin">
             <Toggle
               label="Set a finish time"

@@ -90,7 +90,7 @@ export default function SettingsScreen() {
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          paddingTop: insets.top + (short ? space.item : space.inset),
+          paddingTop: insets.top + (short ? space.inline : space.inset),
           paddingBottom: insets.bottom + space.group,
           paddingLeft: insets.left,
           paddingRight: insets.right,
@@ -99,17 +99,17 @@ export default function SettingsScreen() {
         <View style={readable}>
           <Text className="px-margin font-semi text-[28px] leading-[34px]">Settings</Text>
 
-          <Text className={`px-margin pb-stack ${short ? "pt-item" : "pt-group"} font-semi text-[22px]`}>Your places</Text>
+          <Text className="px-margin pb-stack pt-group font-semi text-[20px]">Your places</Text>
           <View className="px-margin">
             <PlaceRows editable compact={short} />
           </View>
 
-          <Text className={`px-margin pb-item ${short ? "pt-item" : "pt-group"} font-semi text-[22px]`}>Add a place</Text>
+          <Text className={`px-margin pb-item pt-group font-semi text-[20px]`}>Add a place</Text>
           <View className="px-margin">
             <AreaEntry />
           </View>
 
-          <Text className={`px-margin pb-stack ${short ? "pt-item" : "pt-group"} font-semi text-[22px]`}>Alerts</Text>
+          <Text className={`px-margin pb-stack pt-group font-semi text-[20px]`}>Alerts</Text>
           <View className="gap-stack px-margin">
             <Toggle
               label="Clean power alerts"
@@ -230,7 +230,7 @@ export default function SettingsScreen() {
             ) : null}
           </View>
 
-          <Text className="px-margin pb-stack pt-group font-semi text-[22px]">About</Text>
+          <Text className="px-margin pb-stack pt-group font-semi text-[20px]">About</Text>
           <View className="px-margin">
             {rows.map((row) => (
               <View key={row.label} className="border-b-hairline border-border">

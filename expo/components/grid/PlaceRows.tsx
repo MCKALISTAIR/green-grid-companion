@@ -28,7 +28,7 @@ export function PlaceRows({ onPicked, editable, compact = false }: PlaceRowsProp
     <View>
       {rows.map((place, i) => {
         const selected = sameArea(place, area);
-        const detail = place.regionId === 0 ? "The average for the whole of Great Britain" : place.postcode ? `Postcode ${place.postcode}` : "Chosen from the regions list";
+        const detail = place.regionId === 0 ? "The GB-wide average" : place.postcode ? `Postcode ${place.postcode}` : "Chosen from the regions list";
         return (
           <View key={`${place.regionId}.${place.postcode ?? ""}`} className={`flex-row items-center ${i > 0 ? "border-t-hairline border-border" : ""}`}>
             <Pressable

@@ -302,6 +302,60 @@ body {
   }
 }
 
+/* Folded-height phones (folded iPhone Duo, 382x618): with the zero-carbon badge
+   gone, the scene kept a tall strip under the hero, which pushed the advice
+   card's text under the floating tab bar. Keep only the sheet overlap and
+   scallop crest, so the advice text sits fully above the bar on first view. */
+@media (max-height: 640px) and (max-width: 480px) {
+  .home-scene {
+    min-height: 240px;
+  }
+
+  .home-scene-gauge:not(:has([data-testid='zero-carbon-badge'])) {
+    padding-bottom: 2.75rem;
+  }
+
+  /* Pull the sheet content up so the advice card and its forecast note clear the tab bar. */
+  .home-feed {
+    padding-top: 0.25rem;
+  }
+
+  .home-feed .home-feed-body > div {
+    margin-top: 0;
+  }
+
+  .home-feed .home-feed-body .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.5rem;
+  }
+
+  .home-feed .home-feed-body section.sheet-surface {
+    padding-top: 0.375rem;
+    padding-bottom: 0.625rem;
+  }
+
+  /* Keep "Plan a load" above the tab bar without shrinking the scene, so the
+     renewable pill stays above the scallop. */
+  .home-feed .home-feed-body .space-y-4 > .relative.flex {
+    margin-bottom: 0;
+  }
+
+  .home-feed > .flex.justify-center.pt-0\.5 {
+    margin-bottom: 0.25rem;
+  }
+
+  .home-feed section[data-tour='now-or-wait'] div.space-y-1\.5 > * + * {
+    margin-top: 0.125rem;
+  }
+
+  .home-feed section[data-tour='now-or-wait'] div.space-y-1\.5 > p {
+    margin-bottom: 0;
+  }
+
+  .home-feed section[data-tour='now-or-wait'] div.space-y-1\.5 > div:last-child {
+    padding-top: 0;
+  }
+}
+
 /* G-11: cloud bank cross-fade when the weather lands (WeatherCloudBank). Opacity
    only, so it runs on the compositor; Reduce Motion skips it in JS and here. */
 @keyframes cloud-bank-in {
