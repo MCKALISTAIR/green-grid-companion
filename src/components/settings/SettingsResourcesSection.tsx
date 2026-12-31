@@ -38,7 +38,7 @@ export function SettingsResourcesSection({
                   <p className="text-sm text-muted-foreground">Your year on the GB grid</p>
                 </div>
               </div>
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="secondary" className="text-[12px]">
                 New
               </Badge>
             </div>
@@ -129,7 +129,7 @@ export function SettingsResourcesSection({
                   </p>
                 </div>
                 {hasNewVersion && (
-                  <Badge variant="destructive" className="text-[10px] px-1.5 py-0 h-5">
+                  <Badge variant="destructive" className="text-[12px] px-1.5 py-0 h-5">
                     New
                   </Badge>
                 )}

@@ -108,7 +108,7 @@ function Swatch({ token }: { token: TokenSwatch }) {
               aria-hidden
             />
           </span>
-          <span className="font-mono text-[10px] text-muted-foreground">{token.hex}</span>
+          <span className="font-mono text-[12px] text-muted-foreground">{token.hex}</span>
         </button>
       </TooltipTrigger>
       <TooltipContent>

@@ -70,7 +70,7 @@ export function UFO({ onComplete }: { onComplete: () => void }) {
               initial={{ opacity: 0, scale: 0.8, y: -5 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.8 }}
-              className="absolute -top-10 left-1/2 -translate-x-1/2 bg-cyan-900/90 text-cyan-100 border border-cyan-500/30 text-[9px] font-bold py-0.5 px-2 rounded-full shadow-md pointer-events-none whitespace-nowrap z-50"
+              className="absolute -top-10 left-1/2 -translate-x-1/2 bg-cyan-900/90 text-cyan-100 border border-cyan-500/30 text-[12px] font-bold py-0.5 px-2 rounded-full shadow-md pointer-events-none whitespace-nowrap z-50"
             >
               {bubbleText}
             </motion.div>

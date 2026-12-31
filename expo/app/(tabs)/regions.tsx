@@ -42,9 +42,9 @@ export default function RegionsScreen() {
       }}
       refreshControl={<RefreshControl refreshing={ranking.refreshing} onRefresh={() => void ranking.refresh()} tintColor={c.mutedForeground} />}
       ListHeaderComponent={
-        <View className="px-margin pb-inset">
-          <Text className="font-display text-[34px] leading-[41px]">Regions</Text>
-          <Text className="text-[15px] text-muted-foreground">Great Britain right now, cleanest first</Text>
+        <View className="px-margin pb-group">
+          <Text className="font-semi text-[28px] leading-[34px]">Regions</Text>
+          <Text className="text-[16px] text-muted-foreground">Great Britain right now, cleanest first</Text>
           {ranking.stale ? (
             <View className="-mx-margin">
               <SavedNotice kind={ranking.failure} savedAt={ranking.savedAt} nowMs={nowMs} onRetry={ranking.retry} retrying={ranking.retrying} />
@@ -74,7 +74,7 @@ export default function RegionsScreen() {
             onPress={() => router.push({ pathname: "/region/[id]", params: { id: String(item.regionId), name: item.regionName } })}
             className="min-h-[64px] flex-row items-center gap-item px-margin active:bg-secondary"
           >
-            <Text className="w-[24px] font-semi text-[15px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+            <Text className="w-[24px] font-semi text-[16px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
               {index + 1}
             </Text>
             {/* One bar of the half-hour tape: its height is this region's reading. */}

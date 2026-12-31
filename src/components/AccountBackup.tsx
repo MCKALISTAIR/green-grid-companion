@@ -349,7 +349,7 @@ export function AccountBackup({
             <div className="text-left">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium truncate max-w-[180px]">{user.email}</span>
-                <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4">
+                <Badge variant="secondary" className="text-[12px] px-1.5 py-0 h-4">
                   {isSyncing ? (
                     <>
                       <RefreshCw className="w-2.5 h-2.5 mr-1 animate-spin" />
@@ -427,7 +427,7 @@ export function AccountBackup({
 
             {/* Destructive Actions Group */}
             <div className="pt-2 mt-1 border-t border-border/50">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2 px-1 font-medium">
+              <p className="text-[12px] uppercase tracking-wider text-muted-foreground mb-2 px-1 font-medium">
                 Danger Zone
               </p>
               <div className="grid grid-cols-2 gap-2">

@@ -18,7 +18,7 @@ export function FuelInsightBadge({ streak, milestone, compact = false }: FuelIns
     const badgeContent = compact ? (
       <div
         className={cn(
-          'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium',
+          'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[12px] font-medium',
           streak.isNewRecord ? 'bg-chart-4/20 text-chart-4' : 'bg-primary/20 text-primary',
         )}
       >
@@ -82,7 +82,7 @@ export function FuelInsightBadge({ streak, milestone, compact = false }: FuelIns
     if (milestone.type === 'low') {
       if (compact) {
         return (
-          <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-chart-1/20 text-chart-1">
+          <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[12px] font-medium bg-chart-1/20 text-chart-1">
             <TrendingDown className="w-2.5 h-2.5" />
             <span>{periodText} low</span>
           </div>
@@ -102,7 +102,7 @@ export function FuelInsightBadge({ streak, milestone, compact = false }: FuelIns
     // High milestone for renewables
     if (compact) {
       return (
-        <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-primary/20 text-primary">
+        <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[12px] font-medium bg-primary/20 text-primary">
           <Sparkles className="w-2.5 h-2.5" />
           <span>{periodText} high!</span>
         </div>

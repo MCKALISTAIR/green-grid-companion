@@ -142,7 +142,7 @@ export function MonthlyReportPreview() {
                 <Leaf className="w-3.5 h-3.5 text-intensity-very-low-text" />
               </div>
               <div>
-                <p className="text-[10px] text-muted-foreground">CO₂</p>
+                <p className="text-[12px] text-muted-foreground">CO₂</p>
                 <p className="text-xs font-semibold text-foreground">
                   {stats.total_carbon_kg.toFixed(1)} kg
                 </p>
@@ -154,7 +154,7 @@ export function MonthlyReportPreview() {
                 <Zap className="w-3.5 h-3.5 text-intensity-moderate-text" />
               </div>
               <div>
-                <p className="text-[10px] text-muted-foreground">Energy</p>
+                <p className="text-[12px] text-muted-foreground">Energy</p>
                 <p className="text-xs font-semibold text-foreground">
                   {stats.total_kwh.toFixed(1)} kWh
                 </p>
@@ -166,7 +166,7 @@ export function MonthlyReportPreview() {
                 <TrendingUp className="w-3.5 h-3.5 text-primary" />
               </div>
               <div>
-                <p className="text-[10px] text-muted-foreground">Green</p>
+                <p className="text-[12px] text-muted-foreground">Green</p>
                 <p className="text-xs font-semibold text-foreground">{stats.green_percentage}%</p>
               </div>
             </div>
@@ -176,7 +176,7 @@ export function MonthlyReportPreview() {
                 <BarChart3 className="w-3.5 h-3.5 text-accent-foreground" />
               </div>
               <div>
-                <p className="text-[10px] text-muted-foreground">Avg</p>
+                <p className="text-[12px] text-muted-foreground">Avg</p>
                 <p className="text-xs font-semibold text-foreground">{stats.avg_intensity}g</p>
               </div>
             </div>

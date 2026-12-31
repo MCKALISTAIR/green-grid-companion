@@ -20,7 +20,7 @@ export function GreenScoreExplainerContent() {
             <span className="text-muted-foreground">70%+</span>
             <Badge
               variant="outline"
-              className="bg-primary/10 text-primary border-primary/20 text-[10px] h-5"
+              className="bg-primary/10 text-primary border-primary/20 text-[12px] h-5"
             >
               Excellent
             </Badge>
@@ -29,20 +29,20 @@ export function GreenScoreExplainerContent() {
             <span className="text-muted-foreground">50–69%</span>
             <Badge
               variant="outline"
-              className="bg-primary/10 text-primary border-primary/20 text-[10px] h-5"
+              className="bg-primary/10 text-primary border-primary/20 text-[12px] h-5"
             >
               Good
             </Badge>
           </div>
           <div className="flex justify-between gap-3">
             <span className="text-muted-foreground">30–49%</span>
-            <Badge variant="outline" className="text-[10px] h-5">
+            <Badge variant="outline" className="text-[12px] h-5">
               Fair
             </Badge>
           </div>
           <div className="flex justify-between gap-3">
             <span className="text-muted-foreground">Below 30%</span>
-            <Badge variant="outline" className="text-[10px] h-5">
+            <Badge variant="outline" className="text-[12px] h-5">
               Growing
             </Badge>
           </div>

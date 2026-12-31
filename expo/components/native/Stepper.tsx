@@ -43,7 +43,7 @@ export function Stepper({ label, detail, value, min = 0, max = 99, step = 1, onC
     >
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: 17, color: c.foreground }}>{label}</Text>
-        {detail ? <Text style={{ fontSize: 15, color: c.mutedForeground }}>{detail}</Text> : null}
+        {detail ? <Text style={{ fontSize: 16, color: c.mutedForeground }}>{detail}</Text> : null}
       </View>
       <Text style={{ fontSize: 17, fontWeight: "600", color: c.foreground, fontVariant: ["tabular-nums"] }}>{shown}</Text>
       <View style={{ flexDirection: "row", borderRadius: radius.control, backgroundColor: c.muted }}>

@@ -44,7 +44,7 @@ export function LoadFailed({
           <Text accessibilityRole="header" className="font-semi text-[17px] leading-[22px]">
             {outage ? UNAVAILABLE_COPY.title : CONNECTION_COPY.title(what)}
           </Text>
-          <Text className="text-[15px] leading-[21px] text-muted-foreground">{outage ? UNAVAILABLE_COPY.body : CONNECTION_COPY.body}</Text>
+          <Text className="text-[16px] leading-[21px] text-muted-foreground">{outage ? UNAVAILABLE_COPY.body : CONNECTION_COPY.body}</Text>
         </View>
       </View>
       <View className="items-start pl-[44px]">

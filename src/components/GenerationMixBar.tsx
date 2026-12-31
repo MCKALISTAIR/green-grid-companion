@@ -84,7 +84,7 @@ export function GenerationMixBar({
                 </h3>
                 {scopeLabel && (
                   <p
-                    className="text-[11px] text-muted-foreground mt-0.5 truncate"
+                    className="text-[12px] text-muted-foreground mt-0.5 truncate"
                     data-testid="mix-scope-label"
                   >
                     {scopeLabel}

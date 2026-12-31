@@ -354,7 +354,7 @@ function Step({
       data-testid={testId}
     >
       <CollapsibleTrigger className="flex min-h-11 w-full items-center justify-between gap-2 text-left">
-        <h3 className="text-[15px] font-semibold text-foreground">{title}</h3>
+        <h3 className="text-[16px] font-semibold text-foreground">{title}</h3>
         <ChevronDown
           className={cn(
             'h-4 w-4 shrink-0 text-muted-foreground transition-transform',
@@ -428,7 +428,7 @@ function SuccessView({
             {m.meter_type === 'export' && (
               <Badge
                 variant="outline"
-                className="border-primary/20 bg-primary/10 text-[11px] text-primary"
+                className="border-primary/20 bg-primary/10 text-[12px] text-primary"
               >
                 {DONE.exportBadge}
               </Badge>

@@ -94,8 +94,8 @@ export default function PlanScreen() {
       >
         <View style={readable}>
           <View className="px-margin">
-            <Text className="font-display text-[34px] leading-[41px]">Plan</Text>
-            <Text className="text-[15px] text-muted-foreground">{`Cleanest start for ${choicePhrase(chosen)} in ${area.regionName}${finishBy ? `, done by ${finishBy}` : ""}`}</Text>
+            <Text className="font-semi text-[28px] leading-[34px]">Plan</Text>
+            <Text className="text-[16px] text-muted-foreground">{`Cleanest start for ${choicePhrase(chosen)} in ${area.regionName}${finishBy ? `, done by ${finishBy}` : ""}`}</Text>
           </View>
 
           {forecast.stale && slots.length > 0 ? (
@@ -103,13 +103,13 @@ export default function PlanScreen() {
           ) : null}
 
           {best ? (
-            <View className={`px-margin ${short ? "pt-inset" : "pt-group"}`} accessible accessibilityLabel={`Start ${startsNow ? "now" : `${dayInSentence(best.start, nowMs)} at ${clock(best.start)}`}. Finishes at ${clock(best.end)}.`}>
+            <View className="px-margin pt-group" accessible accessibilityLabel={`Start ${startsNow ? "now" : `${dayInSentence(best.start, nowMs)} at ${clock(best.start)}`}. Finishes at ${clock(best.end)}.`}>
               <RNText style={{ fontFamily: fonts.semi, fontSize: 17, color: c.primary }}>{startsNow ? "Start now" : `Start ${dayInSentence(best.start, nowMs)} at`}</RNText>
               <RNText style={{ fontFamily: fonts.display, fontSize: short ? 72 : 96, lineHeight: short ? 84 : 112, letterSpacing: -4, color: c.foreground, fontVariant: ["tabular-nums"] }}>
                 {clock(best.start)}
               </RNText>
               <Text className="font-medium text-[17px]">{`Finishes at ${clock(best.end)}, averaging ${Math.round(best.average)} g`}</Text>
-              <Text className="pt-inline text-[15px] text-muted-foreground">
+              <Text className="pt-inline text-[16px] text-muted-foreground">
                 {startsNow
                   ? finishBy
                     ? `Nothing cleaner is forecast that finishes by ${finishBy}.`
@@ -133,7 +133,7 @@ export default function PlanScreen() {
             </View>
           )}
 
-          <View className={short ? "pt-inset" : "pt-group"}>
+          <View className={short ? "pt-inline" : "pt-group"}>
             {best ? (
               <Tape
                 compact={short}
@@ -166,7 +166,7 @@ export default function PlanScreen() {
                   </Button>
                 </>
               ) : permission === "denied" ? (
-                <Text className="text-[15px] text-muted-foreground">
+                <Text className="text-[16px] text-muted-foreground">
                   {Platform.OS === "web"
                     ? "Reminders are available once GridSense is installed on your phone."
                     : "Reminders need notifications, which are off for GridSense. Turn them on in your phone's settings to be told when the window starts."}
@@ -178,7 +178,7 @@ export default function PlanScreen() {
           ) : null}
 
           {best ? (
-            <View className="px-margin pt-stack">
+            <View className={short ? "px-margin pt-inline" : "px-margin pt-stack"}>
               <Button
                 variant="ghost"
                 onPress={() => {
@@ -194,14 +194,14 @@ export default function PlanScreen() {
 
           {others.length > 0 ? (
             <>
-              <Text className="px-margin pb-stack pt-group font-bold text-[22px]">{reminderSet ? "Other reminders" : "Reminders"}</Text>
+              <Text className="px-margin pb-stack pt-group font-semi text-[20px]">{reminderSet ? "Other reminders" : "Reminders"}</Text>
               <View className="px-margin">
                 {others.map((r, i) => (
                   <View key={r.id} className={`min-h-[56px] flex-row items-center gap-item ${i > 0 ? "border-t-hairline border-border" : ""}`}>
                     <SymbolView {...symbolProps("bell.fill", { android: "notifications" })} size={18} tintColor={c.primary} />
                     <View className="flex-1 py-stack">
                       <Text className="text-[17px]">{r.applianceName}</Text>
-                      <Text className="text-[15px] text-muted-foreground">{`${dayWord(r.at, nowMs)} at ${clock(r.at)}`}</Text>
+                      <Text className="text-[16px] text-muted-foreground">{`${dayWord(r.at, nowMs)} at ${clock(r.at)}`}</Text>
                     </View>
                     <Pressable
                       accessibilityRole="button"
@@ -221,7 +221,7 @@ export default function PlanScreen() {
             </>
           ) : null}
 
-          <Text className="px-margin pb-stack pt-group font-bold text-[22px]">What are you running?</Text>
+          <Text className="px-margin pb-stack pt-group font-semi text-[20px]">What are you running?</Text>
           <View className="px-margin">
             {[...APPLIANCES, { id: CUSTOM_ID, name: "Custom length", halfHours: planChoice(CUSTOM_ID, customHalfHours).halfHours }].map((a, i) => {
               const selected = a.id === chosen.id;
@@ -241,7 +241,7 @@ export default function PlanScreen() {
                       {selected ? <SymbolView {...symbolProps("checkmark")} size={18} tintColor={c.primary} /> : null}
                     </View>
                     <Text className={selected ? "flex-1 font-semi text-[17px]" : "flex-1 text-[17px]"}>{a.name}</Text>
-                    <Text className="text-[15px] text-muted-foreground">{durationLabel(a.halfHours)}</Text>
+                    <Text className="text-[16px] text-muted-foreground">{durationLabel(a.halfHours)}</Text>
                   </Pressable>
                 </View>
               );
@@ -260,7 +260,7 @@ export default function PlanScreen() {
             ) : null}
           </View>
 
-          <Text className="px-margin pb-stack pt-group font-bold text-[22px]">Finish by</Text>
+          <Text className="px-margin pb-stack pt-group font-semi text-[20px]">Finish by</Text>
           <View className="gap-stack px-margin">
             <Toggle
               label="Set a finish time"

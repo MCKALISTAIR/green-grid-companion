@@ -219,7 +219,7 @@ export function NotificationSettings({ onClose: _onClose }: NotificationSettings
               step={1}
               className="w-full"
             />
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-[12px] text-muted-foreground leading-relaxed">
               You'll be notified <span className="font-medium text-foreground">once</span> when
               intensity drops below {localThreshold} gCO₂/kWh, and{' '}
               <span className="font-medium text-foreground">once</span> when it rises back above.
@@ -229,7 +229,7 @@ export function NotificationSettings({ onClose: _onClose }: NotificationSettings
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5 pr-4">
                   <div className="text-sm font-medium">Live Accuracy Mode</div>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-[12px] text-muted-foreground">
                     Checks the grid live instead of scheduling alerts in advance.
                     {isNative
                       ? ' (Background Fetch, which may use slightly more battery.)'
@@ -245,7 +245,7 @@ export function NotificationSettings({ onClose: _onClose }: NotificationSettings
               </div>
             </div>
             {prefs.useBackgroundFetch && (
-              <p className="text-[10px] text-amber-500/80 pt-2 flex items-center gap-1">
+              <p className="text-[12px] text-amber-500/80 pt-2 flex items-center gap-1">
                 <Zap className="w-3 h-3" />{' '}
                 {isNative
                   ? 'May use slightly more battery.'
@@ -293,7 +293,7 @@ export function NotificationSettings({ onClose: _onClose }: NotificationSettings
               step={1}
               className="w-full"
             />
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-[12px] text-muted-foreground leading-relaxed">
               You'll be notified <span className="font-medium text-foreground">once</span> when
               intensity rises above {localHighThreshold} gCO₂/kWh, and{' '}
               <span className="font-medium text-foreground">once</span> when it drops back below.

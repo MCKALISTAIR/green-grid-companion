@@ -105,7 +105,7 @@ export function EnergyFactBubble({
               ${
                 variant === 'bubble'
                   ? 'rounded-2xl text-xs md:text-sm font-medium p-3 shadow-lg backdrop-blur-md border border-white/20'
-                  : 'rounded-none py-2.5 px-1 bg-transparent border-0 mx-auto w-fit max-w-[92%] font-sans italic text-[15px] sm:text-base font-medium leading-snug'
+                  : 'rounded-none py-2.5 px-1 bg-transparent border-0 mx-auto w-fit max-w-[92%] font-sans italic text-[16px] sm:text-base font-medium leading-snug'
               }
               ${
                 variant === 'bubble' && tone === 'cheeky'
@@ -164,7 +164,7 @@ export function EnergyFactBubble({
                   </motion.p>
                 </AnimatePresence>
                 {variant === 'bubble' && (
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal self-end mt-1 block">
+                  <span className="text-[12px] text-slate-500 dark:text-slate-400 font-normal self-end mt-1 block">
                     ↻ tap for another
                   </span>
                 )}

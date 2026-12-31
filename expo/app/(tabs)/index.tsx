@@ -132,7 +132,7 @@ export default function NowScreen() {
                   </RNText>
                   <RNText style={{ fontFamily: fonts.semi, fontSize: 17, color: onBand.soft }}>gCO₂/kWh</RNText>
                 </View>
-                <RNText style={{ fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.5, color: onBand.ink }}>{bandLabel(band)}</RNText>
+                <RNText style={{ fontFamily: fonts.semi, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, color: onBand.ink }}>{bandLabel(band)}</RNText>
                 <RNText style={{ fontFamily: fonts.body, fontSize: 17, lineHeight: 24, color: onBand.soft, marginTop: space.stack }}>
                   {bandAdvice(band)}
                 </RNText>
@@ -177,7 +177,7 @@ export default function NowScreen() {
           {unavailable ? <LoadFailed what="the grid reading" kind={now.failure} onRetry={retryAll} retrying={now.retrying} /> : null}
 
           {unavailable && day.length === 0 ? null : (
-            <Text className={`px-margin pb-item font-bold text-[22px] ${short ? "pt-item" : "pt-group"}`}>{forecastHeading(day, nowMs)}</Text>
+            <Text className={`px-margin pb-item font-semi text-[20px] ${short ? "pt-item" : "pt-group"}`}>{forecastHeading(day, nowMs)}</Text>
           )}
           {day.length > 0 ? (
             <Tape
@@ -213,7 +213,7 @@ export default function NowScreen() {
 
           {unavailable ? null : (
             <>
-              <Text className="px-margin pb-stack pt-group font-bold text-[22px]">Where the power comes from</Text>
+              <Text className="px-margin pb-stack pt-group font-semi text-[20px]">Where the power comes from</Text>
               {reading ? <Mix mix={reading.mix} /> : <MixSkeleton />}
             </>
           )}

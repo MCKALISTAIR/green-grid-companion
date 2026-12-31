@@ -101,7 +101,7 @@ export function AreaEntry({ onChosen, quiet }: AreaEntryProps) {
         className="min-h-[52px] text-[17px]"
       />
       {problem ? (
-        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-[15px] text-destructive">
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-[16px] text-destructive">
           {problem}
         </Text>
       ) : null}

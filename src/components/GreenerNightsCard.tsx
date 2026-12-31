@@ -53,7 +53,7 @@ export function GreenerNightsCard() {
                     className="bg-accent/20 text-accent-foreground border-accent/30 gap-1"
                   >
                     <Crown className="w-3 h-3" />
-                    <span className="text-[10px]">Best</span>
+                    <span className="text-[12px]">Best</span>
                   </Badge>
                 )}
 

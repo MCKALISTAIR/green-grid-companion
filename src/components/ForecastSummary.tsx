@@ -114,7 +114,7 @@ export function ForecastSummary({
                 <div className="flex items-center justify-between mb-3 pb-2 border-b border-border/50">
                   <h4 className="font-semibold text-sm text-foreground/90">{day.label}</h4>
                   {day.hasActuals && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-secondary/20 text-secondary-foreground font-medium transition-colors hover:bg-secondary/30">
+                    <span className="text-[12px] px-1.5 py-0.5 rounded-full bg-secondary/20 text-secondary-foreground font-medium transition-colors hover:bg-secondary/30">
                       {day.actualsEstimated ? 'GridSense estimates' : 'Actuals Available'}
                     </span>
                   )}
@@ -147,7 +147,7 @@ export function ForecastSummary({
                             <ColumnLabel
                               short="Pred"
                               full="Forecast"
-                              className="text-[9px] text-muted-foreground uppercase scale-90"
+                              className="text-[12px] text-muted-foreground uppercase"
                             />
                           </div>
                           <div className="flex flex-col border-l border-border/30">
@@ -158,11 +158,11 @@ export function ForecastSummary({
                             <ColumnLabel
                               short={day.actualsEstimated ? 'Est' : 'Act'}
                               full={day.actualsEstimated ? 'GridSense estimate' : 'Actual'}
-                              className="text-[9px] text-primary uppercase scale-90"
+                              className="text-[12px] text-primary uppercase"
                             />
                           </div>
                         </div>
-                        <span className="text-[10px] text-muted-foreground uppercase font-medium mt-1">
+                        <span className="text-[12px] text-muted-foreground uppercase font-medium mt-1">
                           Low
                         </span>
                       </div>
@@ -184,7 +184,7 @@ export function ForecastSummary({
                             <ColumnLabel
                               short="Pred"
                               full="Forecast"
-                              className="text-[9px] text-muted-foreground uppercase scale-90"
+                              className="text-[12px] text-muted-foreground uppercase"
                             />
                           </div>
                           <div className="flex flex-col border-l border-border/30">
@@ -195,11 +195,11 @@ export function ForecastSummary({
                             <ColumnLabel
                               short={day.actualsEstimated ? 'Est' : 'Act'}
                               full={day.actualsEstimated ? 'GridSense estimate' : 'Actual'}
-                              className="text-[9px] text-primary uppercase scale-90"
+                              className="text-[12px] text-primary uppercase"
                             />
                           </div>
                         </div>
-                        <span className="text-[10px] text-muted-foreground uppercase font-medium mt-1">
+                        <span className="text-[12px] text-muted-foreground uppercase font-medium mt-1">
                           Avg
                         </span>
                       </div>
@@ -221,7 +221,7 @@ export function ForecastSummary({
                             <ColumnLabel
                               short="Pred"
                               full="Forecast"
-                              className="text-[9px] text-muted-foreground uppercase scale-90"
+                              className="text-[12px] text-muted-foreground uppercase"
                             />
                           </div>
                           <div className="flex flex-col border-l border-border/30">
@@ -232,18 +232,18 @@ export function ForecastSummary({
                             <ColumnLabel
                               short={day.actualsEstimated ? 'Est' : 'Act'}
                               full={day.actualsEstimated ? 'GridSense estimate' : 'Actual'}
-                              className="text-[9px] text-primary uppercase scale-90"
+                              className="text-[12px] text-primary uppercase"
                             />
                           </div>
                         </div>
-                        <span className="text-[10px] text-muted-foreground uppercase font-medium mt-1">
+                        <span className="text-[12px] text-muted-foreground uppercase font-medium mt-1">
                           High
                         </span>
                       </div>
                     </div>
                     {day.actualsEstimated && (
                       <p
-                        className="mt-2 text-center text-[10px] text-muted-foreground"
+                        className="mt-2 text-center text-[12px] text-muted-foreground"
                         data-testid="forecast-est-legend"
                       >
                         Est = our estimate
@@ -261,7 +261,7 @@ export function ForecastSummary({
                         <TrendingDown className="w-4 h-4 text-intensity-very-low-text" />
                       </motion.div>
                       <Value value={day.min} className="text-sm font-bold text-foreground" />
-                      <span className="text-[10px] text-muted-foreground uppercase">Low</span>
+                      <span className="text-[12px] text-muted-foreground uppercase">Low</span>
                     </div>
 
                     {/* Average */}
@@ -273,7 +273,7 @@ export function ForecastSummary({
                         <Activity className="w-4 h-4 text-intensity-moderate-text" />
                       </motion.div>
                       <Value value={day.avg} className="text-sm font-bold text-foreground" />
-                      <span className="text-[10px] text-muted-foreground uppercase">Avg</span>
+                      <span className="text-[12px] text-muted-foreground uppercase">Avg</span>
                     </div>
 
                     {/* Highest */}
@@ -285,7 +285,7 @@ export function ForecastSummary({
                         <TrendingUp className="w-4 h-4 text-intensity-very-high-text" />
                       </motion.div>
                       <Value value={day.max} className="text-sm font-bold text-foreground" />
-                      <span className="text-[10px] text-muted-foreground uppercase">High</span>
+                      <span className="text-[12px] text-muted-foreground uppercase">High</span>
                     </div>
                   </div>
                 )}

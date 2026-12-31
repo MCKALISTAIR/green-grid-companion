@@ -152,6 +152,6 @@ const styles = StyleSheet.create({
   center: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, alignItems: "center", justifyContent: "center" },
   value: { fontWeight: "700", fontVariant: ["tabular-nums"], letterSpacing: -1 },
   small: { fontSize: 13, fontWeight: "600", fontVariant: ["tabular-nums"] },
-  caption: { fontSize: 15, fontWeight: "500", textAlign: "center" },
-  next: { fontSize: 15, lineHeight: 20, fontWeight: "600", textAlign: "center" },
+  caption: { fontSize: 16, fontWeight: "500", textAlign: "center" },
+  next: { fontSize: 16, lineHeight: 20, fontWeight: "600", textAlign: "center" },
 });

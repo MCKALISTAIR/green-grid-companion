@@ -46,7 +46,7 @@ export function WorstTimeSlot({ forecast, intensity, lastUpdated = null }: BestT
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-sm font-medium text-foreground">{title}</span>
               {isNow && (
-                <span className="flex items-center gap-1.5 bg-intensity-high/20 text-intensity-high-text px-1.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider">
+                <span className="flex items-center gap-1.5 bg-intensity-high/20 text-intensity-high-text px-1.5 py-0.5 rounded-full text-[12px] font-semibold uppercase tracking-wider">
                   <span className="relative flex h-1.5 w-1.5">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-intensity-high opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-intensity-high"></span>
@@ -55,7 +55,7 @@ export function WorstTimeSlot({ forecast, intensity, lastUpdated = null }: BestT
                 </span>
               )}
               {!isNow && countdown && (
-                <span className="text-[10px] font-semibold bg-intensity-high/15 text-intensity-high-text px-1.5 py-0.5 rounded-full tabular-nums">
+                <span className="text-[12px] font-semibold bg-intensity-high/15 text-intensity-high-text px-1.5 py-0.5 rounded-full tabular-nums">
                   {countdown}
                 </span>
               )}

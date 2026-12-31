@@ -88,7 +88,7 @@ export default function RegionScreen() {
               </View>
               <View className="flex-row items-center gap-stack">
                 <View style={{ width: 8, height: 22, borderRadius: 4, backgroundColor: bandColors[band].fill }} />
-                <Text className="font-bold text-[22px]">{bandLabel(band)}</Text>
+                <Text className="font-semi text-[22px]">{bandLabel(band)}</Text>
               </View>
             </View>
           ) : unavailable ? (
@@ -115,7 +115,7 @@ export default function RegionScreen() {
 
           {unavailable && day.length === 0 ? null : (
             <>
-              <Text className="px-margin pb-item pt-group font-bold text-[22px]">{forecastHeading(day, nowMs)}</Text>
+              <Text className="px-margin pb-item pt-group font-semi text-[20px]">{forecastHeading(day, nowMs)}</Text>
               {day.length > 0 ? (
                 <Tape slots={day} accessibilityLabel={forecastTapeLabel(day, nowMs, name)} />
               ) : forecast.failed ? (
@@ -128,7 +128,7 @@ export default function RegionScreen() {
 
           {unavailable ? null : (
             <>
-              <Text className="px-margin pb-stack pt-group font-bold text-[22px]">Where the power comes from</Text>
+              <Text className="px-margin pb-stack pt-group font-semi text-[20px]">Where the power comes from</Text>
               {reading ? <Mix mix={reading.mix} /> : <MixSkeleton />}
             </>
           )}

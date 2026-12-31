@@ -13,10 +13,12 @@ interface PlaceRowsProps {
   onPicked?: () => void;
   /** Show the remove button on saved places. */
   editable?: boolean;
+  /** Tighter rows on a short screen, so the Alerts heading stays above the tab bar. */
+  compact?: boolean;
 }
 
 /** The Great Britain average and every saved place; the one on show is ticked. */
-export function PlaceRows({ onPicked, editable }: PlaceRowsProps) {
+export function PlaceRows({ onPicked, editable, compact = false }: PlaceRowsProps) {
   const c = useThemeColors();
   const toast = useToast();
   const { area, places } = useSaved();
@@ -26,7 +28,7 @@ export function PlaceRows({ onPicked, editable }: PlaceRowsProps) {
     <View>
       {rows.map((place, i) => {
         const selected = sameArea(place, area);
-        const detail = place.regionId === 0 ? "The average for the whole of Great Britain" : place.postcode ? `Postcode ${place.postcode}` : "Chosen from the regions list";
+        const detail = place.regionId === 0 ? "The GB-wide average" : place.postcode ? `Postcode ${place.postcode}` : "Chosen from the regions list";
         return (
           <View key={`${place.regionId}.${place.postcode ?? ""}`} className={`flex-row items-center ${i > 0 ? "border-t-hairline border-border" : ""}`}>
             <Pressable
@@ -45,9 +47,9 @@ export function PlaceRows({ onPicked, editable }: PlaceRowsProps) {
               <View className="w-[24px] items-center">
                 {selected ? <SymbolView {...symbolProps("checkmark")} size={18} tintColor={c.primary} /> : null}
               </View>
-              <View className="flex-1 py-stack">
+              <View className={compact ? "flex-1 py-inline" : "flex-1 py-stack"}>
                 <Text className={selected ? "font-semi text-[17px]" : "text-[17px]"}>{place.regionName}</Text>
-                <Text className="text-[15px] text-muted-foreground">{detail}</Text>
+                <Text className="text-[16px] text-muted-foreground">{detail}</Text>
               </View>
             </Pressable>
             {editable && place.regionId !== 0 ? (

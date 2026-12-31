@@ -279,7 +279,7 @@ function ChargingHistory() {
                                     {durationStr}
                                   </span>
                                   {session.source && (
-                                    <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                                    <Badge variant="outline" className="text-[12px] px-1.5 py-0">
                                       {session.source}
                                     </Badge>
                                   )}
@@ -293,7 +293,7 @@ function ChargingHistory() {
                                         : `${Math.round(session.carbon_saved_g)} g CO₂ saved`}
                                     </span>
                                     {session.avg_intensity_gco2 != null && (
-                                      <span className="text-[10px] text-muted-foreground">
+                                      <span className="text-[12px] text-muted-foreground">
                                         ({session.avg_intensity_gco2} gCO₂/kWh)
                                       </span>
                                     )}

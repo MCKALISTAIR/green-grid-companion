@@ -35,8 +35,8 @@ export function Meter({ value = 0, min = 0, max = 1, label, valueText, kind = "b
     >
       {bare ? null : (
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-          <Text style={{ fontSize: 15, fontWeight: "600", color: c.foreground }}>{label}</Text>
-          <Text style={{ fontSize: 15, color: c.mutedForeground, fontVariant: ["tabular-nums"] }}>{ringText ?? shown}</Text>
+          <Text style={{ fontSize: 16, fontWeight: "600", color: c.foreground }}>{label}</Text>
+          <Text style={{ fontSize: 16, color: c.mutedForeground, fontVariant: ["tabular-nums"] }}>{ringText ?? shown}</Text>
         </View>
       )}
       <View style={{ height: thick, borderRadius: thick / 2, backgroundColor: track, overflow: "hidden" }}>

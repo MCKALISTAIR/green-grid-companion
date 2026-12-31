@@ -103,7 +103,7 @@ export function BottomNav({ onHomeClick }: BottomNavProps) {
                     aria-hidden="true"
                   />
                 )}
-                <span className="text-[10px] font-semibold tracking-wide">
+                <span className="text-[12px] font-semibold tracking-wide">
                   {label}
                   {id === 'rank' && unseenBadge && <span className="sr-only"> (new badge)</span>}
                 </span>
