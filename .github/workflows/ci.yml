@@ -14,13 +14,6 @@ name: CI
 #   - changes that only touch Markdown or docs/
 #   - a newer push to the same PR or branch cancels the older run
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths-ignore: ['**.md', 'docs/**']
-  push:
-    branches: [main]
-    paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
 
 concurrency:

@@ -22,3 +22,12 @@ export function useColumns(minWidth: number, gap: number = space.item, margin: n
   const columns = Math.max(1, Math.floor((inner + gap) / (minWidth + gap)));
   return { columns, width: (inner - gap * (columns - 1)) / columns };
 }
+
+/**
+ * A short window, such as the folded iPhone Duo (382x618): tab screens tighten their vertical
+ * rhythm so the next content stays above the floating tab bar.
+ */
+export function useShortScreen(): boolean {
+  const { height } = useWindowDimensions();
+  return height > 0 && height < 700;
+}

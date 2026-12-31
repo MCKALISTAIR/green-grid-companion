@@ -29,9 +29,8 @@ import { useTimeOfDay } from '@/hooks/useTimeOfDay';
 import { getCleanlinessBand } from '@/hooks/useCleanlinessBand';
 import type { GenerationMix } from '@/lib/carbonApi';
 import { CompactDataAttribution } from '@/components/attribution/DataAttribution';
-import { getHeroTextTone, isReadingFresh, shouldCelebrateZeroCarbon } from '@/lib/sceneUtils';
+import { getHeroTextTone, isReadingFresh } from '@/lib/sceneUtils';
 import { useWeatherData } from '@/hooks/useWeatherData';
-import { ZeroCarbonBadge } from '@/components/scene/NetZeroCelebration';
 import { GB_ESTIMATE_COPY, heroErrorTitle } from '@/lib/voice/errorStatesCopy';
 
 interface IntensityHeroOverlayProps {
@@ -152,7 +151,6 @@ export function IntensityHeroOverlay({
   const shortHero = useShortHero();
   const offlineWithoutReading = isLoading && isOffline;
   const showFetchSpinner = isBackgroundFetching && !isOffline;
-  const showZeroCarbonBadge = shouldCelebrateZeroCarbon(intensity, hasFreshReading);
   const conditionLabel = getConditionLabel(index, tone, region ?? postcode);
 
   const nextUpdateLabel = (() => {
@@ -588,12 +586,6 @@ export function IntensityHeroOverlay({
               )}
               {shortHero && heroMeta && (
                 <div className="basis-full flex justify-center">{heroMeta}</div>
-              )}
-              {showZeroCarbonBadge && (
-                <ZeroCarbonBadge
-                  tone={tone}
-                  isRegional={!!postcode && region !== 'National' && !region?.startsWith('GB')}
-                />
               )}
             </div>
 

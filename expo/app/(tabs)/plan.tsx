@@ -32,7 +32,7 @@ import {
   upcoming,
 } from "@/lib/grid";
 import { success, tick } from "@/lib/haptics";
-import { readable } from "@/lib/layout";
+import { readable, useShortScreen } from "@/lib/layout";
 import { useNotificationPermission } from "@/lib/os/notifications";
 import { shareText } from "@/lib/share";
 import { cancelReminder, setAppliance, setCustomHalfHours, setFinishBy, setReminder, useSaved } from "@/lib/store";
@@ -45,6 +45,7 @@ import { useScreenInsets } from "@/lib/useScreenInsets";
 export default function PlanScreen() {
   const c = useThemeColors();
   const insets = useScreenInsets();
+  const short = useShortScreen();
   const toast = useToast();
   const { area, appliance, customHalfHours, finishBy, reminders } = useSaved();
   const nowMs = useNow("minute").getTime();
@@ -102,9 +103,9 @@ export default function PlanScreen() {
           ) : null}
 
           {best ? (
-            <View className="px-margin pt-group" accessible accessibilityLabel={`Start ${startsNow ? "now" : `${dayInSentence(best.start, nowMs)} at ${clock(best.start)}`}. Finishes at ${clock(best.end)}.`}>
+            <View className={`px-margin ${short ? "pt-inset" : "pt-group"}`} accessible accessibilityLabel={`Start ${startsNow ? "now" : `${dayInSentence(best.start, nowMs)} at ${clock(best.start)}`}. Finishes at ${clock(best.end)}.`}>
               <RNText style={{ fontFamily: fonts.semi, fontSize: 17, color: c.primary }}>{startsNow ? "Start now" : `Start ${dayInSentence(best.start, nowMs)} at`}</RNText>
-              <RNText style={{ fontFamily: fonts.display, fontSize: 96, lineHeight: 112, letterSpacing: -4, color: c.foreground, fontVariant: ["tabular-nums"] }}>
+              <RNText style={{ fontFamily: fonts.display, fontSize: short ? 72 : 96, lineHeight: short ? 84 : 112, letterSpacing: -4, color: c.foreground, fontVariant: ["tabular-nums"] }}>
                 {clock(best.start)}
               </RNText>
               <Text className="font-medium text-[17px]">{`Finishes at ${clock(best.end)}, averaging ${Math.round(best.average)} g`}</Text>
@@ -132,9 +133,10 @@ export default function PlanScreen() {
             </View>
           )}
 
-          <View className="pt-group">
+          <View className={short ? "pt-inset" : "pt-group"}>
             {best ? (
               <Tape
+                compact={short}
                 slots={slots.slice(0, Math.max(48, best.startIndex + best.halfHours + 6))}
                 highlight={best}
                 accessibilityLabel={`Forecast with the cleanest ${durationLabel(best.halfHours)} picked out.`}
