@@ -2,7 +2,7 @@
  * Primary bottom/side nav paths in left→right dock order.
  * Used for directional page slides — keep in sync with BottomNav / SideNav.
  */
-export const MAIN_TAB_PATHS = ['/', '/planner', '/history', '/map', '/settings'] as const;
+export const MAIN_TAB_PATHS = ['/', '/planner', '/regions'] as const;
 
 export type MainTabPath = (typeof MAIN_TAB_PATHS)[number];
 

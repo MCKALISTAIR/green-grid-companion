@@ -1,3 +1,4 @@
+import { Redirect, router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
@@ -21,10 +22,11 @@ import {
   WARN_ABOVE_START,
   WARN_ABOVE_STEP,
 } from "@/lib/grid";
+import { settingsFirstRunPending, settingsFirstRunRedirect } from "@/lib/firstRun";
 import { readable, useShortScreen } from "@/lib/layout";
 import { appVersion } from "@/lib/lovable-api";
 import { useNotificationPermission } from "@/lib/os/notifications";
-import { setAlertBelow, setCleanAlerts, setHighCarbonWarnings, setOutlookAt, setWarnAbove, useSaved } from "@/lib/store";
+import { setAlertBelow, setCleanAlerts, setHighCarbonWarnings, setOutlookAt, setWarnAbove, useSaved, useSavedReady } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { useGridData } from "@/lib/useGridData";
@@ -58,7 +60,8 @@ export default function SettingsScreen() {
   const c = useThemeColors();
   const insets = useScreenInsets();
   const short = useShortScreen();
-  const { area, cleanAlerts, alertBelow, alertPlan, highCarbonWarnings, warnAbove, warningPlan, outlookAt, outlookPlan } = useSaved();
+  const ready = useSavedReady();
+  const { welcomed, area, cleanAlerts, alertBelow, alertPlan, highCarbonWarnings, warnAbove, warningPlan, outlookAt, outlookPlan } = useSaved();
   const notifications = useNotificationPermission();
   const nowMs = useNow("minute").getTime();
   const [priming, setPriming] = useState<Priming | null>(null);
@@ -83,6 +86,11 @@ export default function SettingsScreen() {
     { label: "Terms", url: links.data?.terms },
   ];
 
+  // Settings left the tabs, so it repeats the tabs' first-run check.
+  if (settingsFirstRunPending(ready)) return null;
+  const firstRun = settingsFirstRunRedirect(ready, welcomed);
+  if (firstRun) return <Redirect href={firstRun} />;
+
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView
@@ -97,6 +105,15 @@ export default function SettingsScreen() {
         }}
       >
         <View style={readable}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+            className="mx-margin min-h-[44px] min-w-[44px] flex-row items-center gap-inline self-start active:opacity-70"
+          >
+            <SymbolView {...symbolProps("chevron.left")} size={18} tintColor={c.primary} />
+            <Text className="text-[17px] text-primary">Back</Text>
+          </Pressable>
           <Text className="px-margin font-semi text-[28px] leading-[34px]">Settings</Text>
 
           <Text className="px-margin pb-stack pt-group font-semi text-[20px]">Your places</Text>
