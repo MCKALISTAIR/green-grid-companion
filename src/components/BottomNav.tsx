@@ -1,6 +1,6 @@
 import { useLocation } from '@/lib/router-compat';
 import { useTransitionNavigate } from '@/hooks/useTransitionNavigate';
-import { Home, Trophy, CalendarDays, History } from 'lucide-react';
+import { Home, Map, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, type Transition } from 'framer-motion';
 import { useHaptics } from '@/hooks/useHaptics';
@@ -25,12 +25,11 @@ type TabDef = {
 };
 
 /** One active accent (primary green) — art direction: no rainbow Lucide docks. */
-// History and Rank stay until Alistair decides. Drop either one by deleting its line.
+// Option A: Now, Plan and Regions. History opens from the profile menu.
 const TABS: TabDef[] = [
-  { id: 'home', path: '/', label: 'Home', Icon: Home },
+  { id: 'home', path: '/', label: 'Now', Icon: Home },
   { id: 'plan', path: '/planner', label: 'Plan', Icon: CalendarDays, tour: 'nav-plan' },
-  { id: 'history', path: '/history', label: 'History', Icon: History, tour: 'nav-history' },
-  { id: 'rank', path: '/map', label: 'Rank', Icon: Trophy, tour: 'nav-rank' },
+  { id: 'regions', path: '/regions', label: 'Regions', Icon: Map, tour: 'nav-rank' },
 ];
 
 export function BottomNav({ onHomeClick }: BottomNavProps) {

@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { Link } from '@/lib/router-compat';
+import { Button } from '@/components/ui/button';
 import { londonDateKey } from '@/lib/londonTime';
 import { motion } from 'framer-motion';
 import { NotificationSettings } from '@/components/NotificationSettings';
@@ -89,7 +92,16 @@ export default function Settings() {
         animate="show"
       >
         <motion.div variants={settingsItemVariants}>
-          <PageHeader title="Settings" />
+          <div className="flex items-start gap-2">
+            <Button asChild variant="ghost" size="icon" className="mt-0.5 h-11 w-11 shrink-0">
+              <Link to="/" aria-label="Back">
+                <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+              </Link>
+            </Button>
+            <div className="min-w-0 flex-1">
+              <PageHeader title="Settings" />
+            </div>
+          </div>
         </motion.div>
 
         <motion.div variants={settingsItemVariants} className="space-y-4">

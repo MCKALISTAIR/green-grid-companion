@@ -78,10 +78,9 @@ export function SideNav() {
 
       {/* Navigation */}
       <nav className="flex-1 space-y-1">
-        <NavItem path="/" icon={Home} label="Home" />
+        <NavItem path="/" icon={Home} label="Now" />
         <NavItem path="/planner" icon={Calendar} label="Plan" dataTour="nav-plan" />
-        <NavItem path="/history" icon={Clock} label="History" dataTour="nav-history" />
-        <NavItem path="/map" icon={ListOrdered} label="Rank" dataTour="nav-rank" />
+        <NavItem path="/regions" icon={ListOrdered} label="Regions" dataTour="nav-rank" />
       </nav>
 
       {/* Footer / Settings */}

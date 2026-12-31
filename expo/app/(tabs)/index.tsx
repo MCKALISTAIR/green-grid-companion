@@ -107,7 +107,6 @@ export default function NowScreen() {
                 <SymbolView {...symbolProps("chevron.down")} size={14} tintColor={band ? onBand.soft : c.mutedForeground} />
               </Pressable>
               <View className="flex-1" />
-              <ProfileButton tint={band ? onBand.ink : undefined} />
               {reading && band && !estimate ? (
                 <Pressable
                   accessibilityRole="button"
@@ -122,6 +121,7 @@ export default function NowScreen() {
                   <SymbolView {...symbolProps("square.and.arrow.up")} size={20} tintColor={onBand.ink} />
                 </Pressable>
               ) : null}
+              <ProfileButton tint={band ? onBand.ink : undefined} />
             </View>
 
             {reading && band ? (

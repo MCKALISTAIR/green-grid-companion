@@ -1,6 +1,5 @@
 import { useLocation } from '@/lib/router-compat';
 import { BottomNav } from '@/components/BottomNav';
-import { ProfileButton } from '@/components/ProfileButton';
 import { SideNav } from './SideNav';
 import { AnimatedOutlet } from './AnimatedOutlet';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -42,7 +41,6 @@ export function AppLayout() {
             <BottomNav onHomeClick={handleScrollToTop} />
           </div>
         )}
-        {!hideChrome && pathname !== '/settings' && <ProfileButton />}
       </div>
     </div>
   );

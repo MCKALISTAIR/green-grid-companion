@@ -11,7 +11,7 @@ export const TROPHY_SEEN_KEY = 'gridsense-trophy-seen-at';
 const ACHIEVEMENTS_KEY = 'gridgreen-achievements-v1';
 const EVENT = 'gridsense-badges-changed';
 /** Routes that count as having seen your badges. */
-export const BADGE_SEEN_PATHS = ['/achievements', '/map'];
+export const BADGE_SEEN_PATHS = ['/achievements', '/regions', '/map'];
 
 type Unlock = { unlocked: boolean; unlockedAt?: string | undefined };
 
