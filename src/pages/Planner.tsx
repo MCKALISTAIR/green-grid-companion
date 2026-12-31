@@ -606,6 +606,8 @@ export default function Planner() {
                   </div>,
                   document.body,
                 )}
+                {/* Room under the fixed short-screen Retry, so the last content can scroll clear of it. */}
+                <div aria-hidden="true" className="h-[54px] [@media(min-height:701px)]:hidden" />
               </motion.div>
             ) : startNow ? (
               <motion.div

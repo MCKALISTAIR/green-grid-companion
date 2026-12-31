@@ -3,6 +3,7 @@ import { SymbolView } from "expo-symbols";
 import { FlatList, Pressable, RefreshControl, View } from "react-native";
 
 import { LoadFailed } from "@/components/grid/LoadFailed";
+import { ProfileButton } from "@/components/grid/ProfileButton";
 import { SavedNotice } from "@/components/grid/SavedNotice";
 import { useNow } from "@/components/native";
 import { hasRegions } from "@/lib/gridStatus";
@@ -43,8 +44,13 @@ export default function RegionsScreen() {
       refreshControl={<RefreshControl refreshing={ranking.refreshing} onRefresh={() => void ranking.refresh()} tintColor={c.mutedForeground} />}
       ListHeaderComponent={
         <View className="px-margin pb-group">
-          <Text className="font-semi text-[28px] leading-[34px]">Regions</Text>
-          <Text className="text-[16px] text-muted-foreground">Great Britain right now, cleanest first</Text>
+          <View className="flex-row items-start">
+            <View className="flex-1">
+              <Text className="font-semi text-[28px] leading-[34px]">Regions</Text>
+              <Text className="text-[16px] text-muted-foreground">Great Britain right now, cleanest first</Text>
+            </View>
+            <ProfileButton />
+          </View>
           {ranking.stale ? (
             <View className="-mx-margin">
               <SavedNotice kind={ranking.failure} savedAt={ranking.savedAt} nowMs={nowMs} onRetry={ranking.retry} retrying={ranking.retrying} />

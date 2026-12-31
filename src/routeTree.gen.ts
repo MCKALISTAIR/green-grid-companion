@@ -23,6 +23,8 @@ import { Route as MapRouteImport } from './routes/map'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PlannerRouteImport } from './routes/planner'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RankRouteImport } from './routes/rank'
+import { Route as RegionsRouteImport } from './routes/regions'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -106,6 +108,16 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RankRoute = RankRouteImport.update({
+  id: '/rank',
+  path: '/rank',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegionsRoute = RegionsRouteImport.update({
+  id: '/regions',
+  path: '/regions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -182,6 +194,8 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/planner': typeof PlannerRoute
   '/privacy': typeof PrivacyRoute
+  '/rank': typeof RankRoute
+  '/regions': typeof RegionsRoute
   '/settings': typeof SettingsRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
@@ -210,6 +224,8 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/planner': typeof PlannerRoute
   '/privacy': typeof PrivacyRoute
+  '/rank': typeof RankRoute
+  '/regions': typeof RegionsRoute
   '/settings': typeof SettingsRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
@@ -239,6 +255,8 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/planner': typeof PlannerRoute
   '/privacy': typeof PrivacyRoute
+  '/rank': typeof RankRoute
+  '/regions': typeof RegionsRoute
   '/settings': typeof SettingsRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
@@ -269,6 +287,8 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/planner'
     | '/privacy'
+    | '/rank'
+    | '/regions'
     | '/settings'
     | '/support'
     | '/terms'
@@ -297,6 +317,8 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/planner'
     | '/privacy'
+    | '/rank'
+    | '/regions'
     | '/settings'
     | '/support'
     | '/terms'
@@ -325,6 +347,8 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/planner'
     | '/privacy'
+    | '/rank'
+    | '/regions'
     | '/settings'
     | '/support'
     | '/terms'
@@ -354,6 +378,8 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   PlannerRoute: typeof PlannerRoute
   PrivacyRoute: typeof PrivacyRoute
+  RankRoute: typeof RankRoute
+  RegionsRoute: typeof RegionsRoute
   SettingsRoute: typeof SettingsRoute
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
@@ -468,6 +494,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rank': {
+      id: '/rank'
+      path: '/rank'
+      fullPath: '/rank'
+      preLoaderRoute: typeof RankRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/regions': {
+      id: '/regions'
+      path: '/regions'
+      fullPath: '/regions'
+      preLoaderRoute: typeof RegionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -570,6 +610,8 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   PlannerRoute: PlannerRoute,
   PrivacyRoute: PrivacyRoute,
+  RankRoute: RankRoute,
+  RegionsRoute: RegionsRoute,
   SettingsRoute: SettingsRoute,
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,

@@ -1,7 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router';
-import MapPage from '@/pages/Map';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
-// Primary tabs are eager so dock/side-nav switches never suspend mid-slide.
 export const Route = createFileRoute('/map')({
-  component: MapPage,
+  beforeLoad: () => {
+    throw redirect({ to: '/regions' });
+  },
 });

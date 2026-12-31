@@ -36,7 +36,7 @@ describe('Rank map empty state (Design state 5)', () => {
     expect(
       screen.getByText("NESO hasn't sent regional data yet. National figures are still on Home."),
     ).toBeInTheDocument();
-    expect(screen.getByText('Rank')).toBeInTheDocument();
+    expect(screen.getByText('Regions')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(getAllRegions).toHaveBeenCalledTimes(2);
   });
