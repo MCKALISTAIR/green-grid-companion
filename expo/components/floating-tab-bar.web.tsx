@@ -57,7 +57,7 @@ export function FloatingTabBar({
   });
   return (
     <>
-      {/* The scroll edge under the bar: content fades into the ground, so a row never reads through the capsule. */}
+      {/* Short fade from 28pt above the bar to the page background at the bar's top, so content scrolling under it does not look cut off. */}
       <View
         pointerEvents="none"
         style={
@@ -66,8 +66,8 @@ export function FloatingTabBar({
             left: 0,
             right: 0,
             bottom: 0,
-            height: BAR_HEIGHT + BAR_GAP * 2 + insets.bottom + 28,
-            backgroundImage: `linear-gradient(to bottom, transparent, ${colors.background} 62%)`,
+            height: BAR_HEIGHT + BAR_GAP + insets.bottom + 28,
+            backgroundImage: `linear-gradient(to bottom, transparent, ${colors.background} 28px, ${colors.background})`,
           } as object
         }
       />
