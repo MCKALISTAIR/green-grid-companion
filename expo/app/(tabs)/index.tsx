@@ -31,7 +31,7 @@ import {
   upcoming,
 } from "@/lib/grid";
 import { ESTIMATE_COPY, hasReading, hasSlots, isGbEstimate, SAVED_COPY } from "@/lib/gridStatus";
-import { readable } from "@/lib/layout";
+import { readable, useShortScreen } from "@/lib/layout";
 import { shareText } from "@/lib/share";
 import { useSaved } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
@@ -43,6 +43,7 @@ import { useScreenInsets } from "@/lib/useScreenInsets";
 export default function NowScreen() {
   const c = useThemeColors();
   const insets = useScreenInsets(true);
+  const short = useShortScreen();
   const focused = useIsFocused();
   const toast = useToast();
   const { area, appliance, customHalfHours, finishBy } = useSaved();
@@ -93,7 +94,7 @@ export default function NowScreen() {
         {/* The hero is the colour of the grid right now; the strip above it keeps that colour when the list is pulled. */}
         <View style={{ backgroundColor: ground }}>
           <View style={{ position: "absolute", left: 0, right: 0, top: -800, height: 800, backgroundColor: ground }} />
-          <View style={[readable, { paddingTop: insets.top + space.item, paddingHorizontal: space.margin, paddingBottom: space.group }]}>
+          <View style={[readable, { paddingTop: insets.top + space.item, paddingHorizontal: space.margin, paddingBottom: short ? space.item : space.group }]}>
             <View className="flex-row items-center">
               <Pressable
                 accessibilityRole="button"
@@ -125,7 +126,7 @@ export default function NowScreen() {
               <View accessible accessibilityLabel={`${Math.round(reading.intensity)} grams of carbon dioxide per kilowatt hour. ${bandLabel(band)}.`}>
                 <View style={{ flexDirection: "row", alignItems: "baseline", gap: space.stack }}>
                   <RNText
-                    style={{ fontFamily: fonts.display, fontSize: 120, lineHeight: 140, letterSpacing: -5, color: onBand.ink, fontVariant: ["tabular-nums"] }}
+                    style={{ fontFamily: fonts.display, fontSize: short ? 88 : 120, lineHeight: short ? 100 : 140, letterSpacing: -5, color: onBand.ink, fontVariant: ["tabular-nums"] }}
                   >
                     {Math.round(reading.intensity)}
                   </RNText>
@@ -176,7 +177,7 @@ export default function NowScreen() {
           {unavailable ? <LoadFailed what="the grid reading" kind={now.failure} onRetry={retryAll} retrying={now.retrying} /> : null}
 
           {unavailable && day.length === 0 ? null : (
-            <Text className="px-margin pb-item pt-group font-bold text-[22px]">{forecastHeading(day, nowMs)}</Text>
+            <Text className={`px-margin pb-item font-bold text-[22px] ${short ? "pt-item" : "pt-group"}`}>{forecastHeading(day, nowMs)}</Text>
           )}
           {day.length > 0 ? (
             <Tape
@@ -184,6 +185,7 @@ export default function NowScreen() {
               accessibilityLabel={
                 cleanest ? `${forecastTapeLabel(day, nowMs)} Cleanest from ${dayInSentence(cleanest.start, nowMs)} ${clock(cleanest.start)}.` : forecastTapeLabel(day, nowMs)
               }
+              compact={short}
             />
           ) : unavailable ? null : forecast.failed ? (
             <LoadFailed what="the forecast" kind={forecast.failure} onRetry={forecast.retry} retrying={forecast.retrying} />

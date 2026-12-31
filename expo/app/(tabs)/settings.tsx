@@ -21,7 +21,7 @@ import {
   WARN_ABOVE_START,
   WARN_ABOVE_STEP,
 } from "@/lib/grid";
-import { readable } from "@/lib/layout";
+import { readable, useShortScreen } from "@/lib/layout";
 import { appVersion } from "@/lib/lovable-api";
 import { useNotificationPermission } from "@/lib/os/notifications";
 import { setAlertBelow, setCleanAlerts, setHighCarbonWarnings, setOutlookAt, setWarnAbove, useSaved } from "@/lib/store";
@@ -57,6 +57,7 @@ function switchOn(which: Priming) {
 export default function SettingsScreen() {
   const c = useThemeColors();
   const insets = useScreenInsets();
+  const short = useShortScreen();
   const { area, cleanAlerts, alertBelow, alertPlan, highCarbonWarnings, warnAbove, warningPlan, outlookAt, outlookPlan } = useSaved();
   const notifications = useNotificationPermission();
   const nowMs = useNow("minute").getTime();
@@ -98,17 +99,17 @@ export default function SettingsScreen() {
         <View style={readable}>
           <Text className="px-margin font-display text-[34px] leading-[41px]">Settings</Text>
 
-          <Text className="px-margin pb-stack pt-group font-bold text-[22px]">Your places</Text>
+          <Text className={`px-margin pb-stack ${short ? "pt-inset" : "pt-group"} font-bold text-[22px]"}`}>Your places</Text>
           <View className="px-margin">
             <PlaceRows editable />
           </View>
 
-          <Text className="px-margin pb-item pt-group font-bold text-[22px]">Add a place</Text>
+          <Text className={`px-margin pb-item ${short ? "pt-inset" : "pt-group"} font-bold text-[22px]"}`}>Add a place</Text>
           <View className="px-margin">
             <AreaEntry />
           </View>
 
-          <Text className="px-margin pb-stack pt-group font-bold text-[22px]">Alerts</Text>
+          <Text className={`px-margin pb-stack ${short ? "pt-inset" : "pt-group"} font-bold text-[22px]"}`}>Alerts</Text>
           <View className="gap-stack px-margin">
             <Toggle
               label="Clean power alerts"

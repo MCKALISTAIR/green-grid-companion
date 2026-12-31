@@ -6,6 +6,7 @@ import { bandColors, fonts, space, useThemeColors } from "@/lib/theme";
 const BAR = 8;
 const GAP = 3;
 const HEIGHT = 96;
+const COMPACT_HEIGHT = 44;
 const MIN = 6;
 
 interface TapeProps {
@@ -14,13 +15,16 @@ interface TapeProps {
   /** A run of slots to pick out; the rest are dimmed. */
   highlight?: { startIndex: number; halfHours: number } | undefined;
   accessibilityLabel: string;
+  /** Shorter bars on a short screen, so the content under the tape stays above the tab bar. */
+  compact?: boolean;
 }
 
 /** The half-hour tape: one bar per half hour, coloured by carbon band. It runs off the right edge and scrolls. */
-export function Tape({ slots, highlight, accessibilityLabel }: TapeProps) {
+export function Tape({ slots, highlight, accessibilityLabel, compact = false }: TapeProps) {
   const c = useThemeColors();
   const top = Math.max(150, ...slots.map((s) => s.intensity));
   const width = slots.length * (BAR + GAP);
+  const height = compact ? COMPACT_HEIGHT : HEIGHT;
   return (
     <ScrollView
       horizontal
@@ -31,7 +35,7 @@ export function Tape({ slots, highlight, accessibilityLabel }: TapeProps) {
       contentContainerStyle={{ paddingHorizontal: space.margin }}
     >
       <View style={{ width }}>
-        <View style={{ height: HEIGHT, flexDirection: "row", alignItems: "flex-end", gap: GAP }}>
+        <View style={{ height, flexDirection: "row", alignItems: "flex-end", gap: GAP }}>
           {slots.map((s, i) => {
             const on = !highlight || (i >= highlight.startIndex && i < highlight.startIndex + highlight.halfHours);
             return (
@@ -39,7 +43,7 @@ export function Tape({ slots, highlight, accessibilityLabel }: TapeProps) {
                 key={s.from}
                 style={{
                   width: BAR,
-                  height: MIN + (Math.max(0, s.intensity) / top) * (HEIGHT - MIN),
+                  height: MIN + (Math.max(0, s.intensity) / top) * (height - MIN),
                   borderRadius: BAR / 2,
                   backgroundColor: bandColors[toBand(s.band)].fill,
                   opacity: on ? 1 : 0.28,
