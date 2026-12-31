@@ -12,12 +12,6 @@ on:
       days:
         description: 'Backtest window in days (1-30)'
         default: '14'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'src/lib/carbonApi.ts'
-      - 'scripts/audit-neso-accuracy.mjs'
-      - '.github/workflows/neso-audit.yml'
 
 concurrency:
   group: neso-audit-${{ github.ref }}
