@@ -1,3 +1,4 @@
+import { ProfileButton } from '@/components/ProfileButton';
 import { AlertTriangle, ChevronDown, Info, Leaf, MapPin, RefreshCw, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from '@/lib/router-compat';
@@ -260,6 +261,7 @@ export function IntensityHeroOverlay({
       data-compact-scene={hideGauge ? 'true' : undefined}
     >
       <ComponentErrorBoundary name="Scene">
+        <ProfileButton tone="hero" />
         <div
           className="absolute top-6 left-6 z-30 hidden lg:flex items-center max-w-[calc(50%-13rem)]"
           data-testid="hero-location-desktop"

@@ -5,6 +5,7 @@ import { Pressable, RefreshControl, ScrollView, Text as RNText, View } from "rea
 
 import { GbEstimateNotice } from "@/components/grid/GbEstimateNotice";
 import { LoadFailed } from "@/components/grid/LoadFailed";
+import { ProfileButton } from "@/components/grid/ProfileButton";
 import { Mix, MixSkeleton } from "@/components/grid/Mix";
 import { SavedNotice } from "@/components/grid/SavedNotice";
 import { Tape, TapeSkeleton } from "@/components/grid/Tape";
@@ -120,6 +121,7 @@ export default function NowScreen() {
                   <SymbolView {...symbolProps("square.and.arrow.up")} size={20} tintColor={onBand.ink} />
                 </Pressable>
               ) : null}
+              <ProfileButton tint={band ? onBand.ink : undefined} />
             </View>
 
             {reading && band ? (

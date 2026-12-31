@@ -1,3 +1,4 @@
+import { ProfileButton } from '@/components/ProfileButton';
 import { cn } from '@/lib/utils';
 
 interface PageHeaderProps {
@@ -26,7 +27,13 @@ export function PageHeader({ title, description, className, actions }: PageHeade
       </div>
       {/* Keep actions on the title row at all widths so icon controls (e.g. Hide map)
           don't drop under the subtitle and read as an orphaned close. */}
-      {actions && <div className="flex items-center gap-2 shrink-0 pt-0.5">{actions}</div>}
+      <div
+        className="flex items-center gap-2 shrink-0 pt-0.5"
+        style={{ paddingRight: 'env(safe-area-inset-right, 0px)' }}
+      >
+        {actions}
+        <ProfileButton />
+      </div>
     </div>
   );
 }

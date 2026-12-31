@@ -1,6 +1,6 @@
 import { useLocation } from '@/lib/router-compat';
 import { useTransitionNavigate } from '@/hooks/useTransitionNavigate';
-import { Home, Trophy, CalendarDays, Settings2, History } from 'lucide-react';
+import { Home, Map, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, type Transition } from 'framer-motion';
 import { useHaptics } from '@/hooks/useHaptics';
@@ -25,12 +25,11 @@ type TabDef = {
 };
 
 /** One active accent (primary green) — art direction: no rainbow Lucide docks. */
+// Option A: Now, Plan and Regions. History opens from the profile menu.
 const TABS: TabDef[] = [
-  { id: 'home', path: '/', label: 'Home', Icon: Home },
+  { id: 'home', path: '/', label: 'Now', Icon: Home },
   { id: 'plan', path: '/planner', label: 'Plan', Icon: CalendarDays, tour: 'nav-plan' },
-  { id: 'history', path: '/history', label: 'History', Icon: History, tour: 'nav-history' },
-  { id: 'rank', path: '/map', label: 'Rank', Icon: Trophy, tour: 'nav-rank' },
-  { id: 'settings', path: '/settings', label: 'Settings', Icon: Settings2 },
+  { id: 'regions', path: '/regions', label: 'Regions', Icon: Map, tour: 'nav-rank' },
 ];
 
 export function BottomNav({ onHomeClick }: BottomNavProps) {
@@ -59,8 +58,22 @@ export function BottomNav({ onHomeClick }: BottomNavProps) {
 
   return (
     <div id="bottom-nav" className="fixed bottom-0 left-0 right-0 z-50 pointer-events-none">
+      {/* Short fade from 28px above the dock to the page background at the dock's top, so content scrolling under it does not look cut off. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0"
+        style={{
+          height:
+            'calc(var(--bottom-nav-height) + var(--bottom-nav-gap) + var(--bottom-safe-area) + 28px)',
+          background:
+            'linear-gradient(to bottom, transparent, hsl(var(--background)) 28px, hsl(var(--background)))',
+        }}
+      />
       <div className="pointer-events-auto nav-dock max-w-md mx-auto" data-testid="bottom-nav">
-        <div className="grid grid-cols-5 h-[3.85rem] px-1.5">
+        <div
+          className="grid h-[3.85rem] px-1.5"
+          style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}
+        >
           {TABS.map(({ id, path, label, Icon, tour }) => {
             const active = isActive(path);
             return (

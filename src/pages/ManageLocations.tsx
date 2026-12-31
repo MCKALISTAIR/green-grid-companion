@@ -1,3 +1,4 @@
+import { ProfileButton } from '@/components/ProfileButton';
 import { useState } from 'react';
 import { Link } from '@/lib/router-compat';
 import { ArrowLeft, MapPin, Star, Trash2, Pencil, Check, X, Clock } from 'lucide-react';
@@ -98,6 +99,9 @@ export default function ManageLocations() {
           <div>
             <h1 className="text-2xl font-bold">Manage Locations</h1>
             <p className="text-muted-foreground text-sm">Edit names and delete saved locations</p>
+          </div>
+          <div className="ml-auto">
+            <ProfileButton />
           </div>
         </div>
 

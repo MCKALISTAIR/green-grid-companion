@@ -592,7 +592,7 @@ export default function Planner() {
                     data-testid="planner-error-sticky"
                     style={{
                       bottom:
-                        'calc(var(--bottom-nav-height) + var(--bottom-nav-gap) + var(--bottom-safe-area) + 8px)',
+                        'calc(var(--bottom-nav-height) + var(--bottom-nav-gap) + var(--bottom-safe-area) + 28px + 8px)',
                     }}
                     className="fixed inset-x-4 z-30 flex items-center justify-between gap-3 rounded-[20px] border border-border/60 bg-white p-2 pl-4 shadow-lg dark:bg-card [@media(min-height:701px)]:hidden"
                   >
@@ -606,6 +606,8 @@ export default function Planner() {
                   </div>,
                   document.body,
                 )}
+                {/* Room under the fixed short-screen Retry, so the last content can scroll clear of it. */}
+                <div aria-hidden="true" className="h-[54px] [@media(min-height:701px)]:hidden" />
               </motion.div>
             ) : startNow ? (
               <motion.div
