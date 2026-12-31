@@ -37,10 +37,10 @@ export function DateField({ label, value, onChange, mode = "date" }: DateFieldPr
             value: field,
             "aria-label": label,
             onChange: (e: { target: { value: string } }) => pick(e.target.value),
-            style: { font: "inherit", fontSize: 15, color: c.foreground, background: "transparent", border: 0, padding: 0, colorScheme: scheme },
+            style: { font: "inherit", fontSize: 16, color: c.foreground, background: "transparent", border: 0, padding: 0, colorScheme: scheme },
           })
         ) : (
-          <Text className="text-[15px]">{shown}</Text>
+          <Text className="text-[16px]">{shown}</Text>
         )}
       </View>
     </View>

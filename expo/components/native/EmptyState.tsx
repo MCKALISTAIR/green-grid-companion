@@ -12,7 +12,7 @@ export function EmptyState({ title, description, action }: EmptyStateProps) {
       <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: "700", color: c.foreground, textAlign: "center" }}>
         {title}
       </Text>
-      {description ? <Text style={{ fontSize: 15, color: c.mutedForeground, textAlign: "center" }}>{description}</Text> : null}
+      {description ? <Text style={{ fontSize: 16, color: c.mutedForeground, textAlign: "center" }}>{description}</Text> : null}
       {action ? (
         <Button className="mt-item" onPress={action.onPress}>
           {action.label}

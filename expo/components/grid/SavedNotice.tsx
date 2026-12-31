@@ -38,7 +38,7 @@ export function SavedNotice({
           <Text accessibilityRole="header" className="font-semi text-[17px] leading-[22px]">
             {SAVED_COPY.title}
           </Text>
-          <Text className="text-[15px] leading-[21px] text-muted-foreground">{savedNoticeBody(kind, savedAt, nowMs)}</Text>
+          <Text className="text-[16px] leading-[21px] text-muted-foreground">{savedNoticeBody(kind, savedAt, nowMs)}</Text>
         </View>
       </View>
       <View className="items-start pl-[44px]">

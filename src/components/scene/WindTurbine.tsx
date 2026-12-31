@@ -89,7 +89,7 @@ export function WindTurbine({ scale = 1, speed = 4, onClick }: WindTurbineProps)
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={!shouldReduceMotion ? { opacity: 0, scale: 0.8 } : { opacity: 0 }}
             transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-            className="absolute -top-10 left-1/2 -translate-x-1/2 bg-slate-900/95 dark:bg-slate-100/95 text-white dark:text-slate-900 border border-slate-700/30 text-[9px] font-bold py-1 px-2.5 rounded-full shadow-lg pointer-events-none whitespace-nowrap z-50"
+            className="absolute -top-10 left-1/2 -translate-x-1/2 bg-slate-900/95 dark:bg-slate-100/95 text-white dark:text-slate-900 border border-slate-700/30 text-[12px] font-bold py-1 px-2.5 rounded-full shadow-lg pointer-events-none whitespace-nowrap z-50"
           >
             {bubbleText}
             {/* Small tail pointing down */}

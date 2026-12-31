@@ -100,7 +100,7 @@ export function CleanScheduleCard({ runs, summary, onComplete, onRemove }: Clean
                         </span>
                         <Badge
                           variant={phase === 'ready' ? 'default' : 'secondary'}
-                          className="text-[10px] px-2 py-0"
+                          className="text-[12px] px-2 py-0"
                         >
                           {phase === 'active'
                             ? 'Running now'

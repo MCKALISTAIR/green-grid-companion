@@ -224,7 +224,7 @@ export function IntensityHeroOverlay({
         lastUpdated && (
           <div
             className={cn(
-              'flex items-center gap-1.5 text-[11px] font-medium',
+              'flex items-center gap-1.5 text-[12px] font-medium',
               isInk ? 'text-hero-ink' : 'text-white drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)]',
             )}
           >
@@ -313,7 +313,7 @@ export function IntensityHeroOverlay({
                 <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span
                   aria-hidden="true"
-                  className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#d93a2b] px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white"
+                  className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#d93a2b] px-1 text-[12px] font-bold leading-none text-white ring-2 ring-white"
                 >
                   {unseenBadges > 9 ? '9+' : unseenBadges}
                 </span>
@@ -475,7 +475,7 @@ export function IntensityHeroOverlay({
                     <span className="text-white text-sm sm:text-base font-semibold leading-none tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]">
                       gCO₂
                     </span>
-                    <span className="text-white/85 text-[11px] sm:text-xs font-medium leading-none drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)]">
+                    <span className="text-white/85 text-[12px] sm:text-xs font-medium leading-none drop-shadow-[0_1px_8px_rgba(0,0,0,0.65)]">
                       /kWh
                     </span>
                   </div>

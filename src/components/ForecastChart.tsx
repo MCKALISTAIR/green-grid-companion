@@ -258,7 +258,7 @@ export function ForecastChart({
               </div>
               <p className="font-mono text-sm font-semibold tabular-nums text-foreground">
                 {insight.value}
-                <span className="text-[10px] font-sans font-medium text-muted-foreground ml-1">
+                <span className="text-[12px] font-sans font-medium text-muted-foreground ml-1">
                   gCO₂/kWh
                 </span>
               </p>
@@ -424,7 +424,7 @@ export function ForecastChart({
                 {showSeparator && (
                   <div className="flex flex-col items-center justify-end w-6 border-l border-dashed border-border/40 pl-2 opacity-70">
                     <span
-                      className="sideways-text text-[10px] font-medium tracking-widest text-muted-foreground uppercase mb-8"
+                      className="sideways-text text-[12px] font-medium tracking-widest text-muted-foreground uppercase mb-8"
                       style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
                     >
                       {dateLabel}
@@ -507,7 +507,7 @@ export function ForecastChart({
                   {showDifference && (
                     <div
                       className={cn(
-                        'flex items-center gap-0.5 text-[9px] font-medium',
+                        'flex items-center gap-0.5 text-[12px] font-medium',
                         difference > 0 ? 'text-destructive' : 'text-primary',
                       )}
                     >
@@ -522,7 +522,7 @@ export function ForecastChart({
 
                   <span
                     className={cn(
-                      'text-[10px] whitespace-nowrap',
+                      'text-[12px] whitespace-nowrap',
                       isSelected || isCurrentHour
                         ? 'text-primary-on-tint font-bold dark:text-foreground'
                         : 'text-muted-foreground dark:text-[#8a9ba1]',

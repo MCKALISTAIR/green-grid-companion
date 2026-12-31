@@ -165,14 +165,14 @@ export function OctopusIntegration() {
                   <Badge
                     variant="outline"
                     data-testid="octopus-needs-relink-badge"
-                    className="whitespace-nowrap bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 px-1.5 py-0 h-5 text-[10px]"
+                    className="whitespace-nowrap bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 px-1.5 py-0 h-5 text-[12px]"
                   >
                     {REJECTED.badge}
                   </Badge>
                 ) : isLinked ? (
                   <Badge
                     variant="outline"
-                    className="bg-green-500/10 text-green-600 border-green-500/20 px-1.5 py-0 h-5 text-[10px]"
+                    className="bg-green-500/10 text-green-600 border-green-500/20 px-1.5 py-0 h-5 text-[12px]"
                   >
                     <Check className="w-3 h-3 mr-1" />
                     {LINKED.badge}
@@ -180,7 +180,7 @@ export function OctopusIntegration() {
                 ) : hasCredentials ? (
                   <Badge
                     variant="outline"
-                    className="whitespace-nowrap bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 px-1.5 py-0 h-5 text-[10px]"
+                    className="whitespace-nowrap bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20 px-1.5 py-0 h-5 text-[12px]"
                   >
                     {NOT_LINKED.badge}
                   </Badge>
@@ -190,7 +190,7 @@ export function OctopusIntegration() {
                 {isLinked ? LINKED.line : NOT_LINKED.line}
               </p>
               {hasCredentials && apiKeyHint && (
-                <p className="text-[11px] text-muted-foreground mt-1">
+                <p className="text-[12px] text-muted-foreground mt-1">
                   {NOT_LINKED.keyEnding} <span className="font-mono">••••{apiKeyHint}</span>
                 </p>
               )}
@@ -312,7 +312,7 @@ export function OctopusIntegration() {
                     {meter.meter_type === 'export' && (
                       <Badge
                         variant="outline"
-                        className="ml-1.5 text-[9px] h-4 px-1 bg-primary/10 text-primary border-primary/20"
+                        className="ml-1.5 text-[12px] h-4 px-1 bg-primary/10 text-primary border-primary/20"
                       >
                         Export
                       </Badge>

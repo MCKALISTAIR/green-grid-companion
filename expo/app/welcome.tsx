@@ -71,7 +71,7 @@ export default function WelcomeScreen() {
         }}
       >
         <View style={readable} className="px-margin">
-          <Text className="font-display text-[34px] leading-[41px]">Where do you use power?</Text>
+          <Text className="font-semi text-[28px] leading-[34px]">Where do you use power?</Text>
           <Text className="pb-group pt-stack text-[17px] leading-[24px] text-muted-foreground">
             {missed
               ? "Your places from the last version couldn't be looked up just now. Enter a postcode to carry on; you can add the others in Settings."

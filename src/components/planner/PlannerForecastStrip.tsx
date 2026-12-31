@@ -67,7 +67,7 @@ export function PlannerForecastStrip({
       className="rounded-xl bg-background/60 border border-border/50 p-3 space-y-1.5"
       data-testid="planner-forecast-strip"
     >
-      <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+      <div className="flex items-center justify-between text-[12px] text-muted-foreground">
         <span>Forecast intensity</span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-xs bg-primary/30 border border-primary inline-block" />

@@ -620,7 +620,7 @@ export function FootprintView() {
                     {meter.meter_type === 'export' && (
                       <Badge
                         variant="outline"
-                        className="ml-1.5 text-[9px] h-4 px-1 bg-primary/10 text-primary border-primary/20"
+                        className="ml-1.5 text-[12px] h-4 px-1 bg-primary/10 text-primary border-primary/20"
                       >
                         Export
                       </Badge>
@@ -869,7 +869,7 @@ export function FootprintView() {
                     {insights.comparison.isEfficient ? '-' : '+'}
                     {insights.comparison.percent.toFixed(0)}%
                   </p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-[12px] text-muted-foreground">
                     {insights.comparison.diff > 0 ? 'More' : 'Less'} energy used
                   </p>
                 </div>
@@ -921,7 +921,7 @@ export function FootprintView() {
                           <p className="text-lg font-bold font-mono tabular-nums text-foreground">
                             {insights.impact.milesDriven}
                           </p>
-                          <p className="text-[10px] text-muted-foreground uppercase tracking-wide">
+                          <p className="text-[12px] text-muted-foreground uppercase tracking-wide">
                             Miles Driven
                           </p>
                         </div>
@@ -932,7 +932,7 @@ export function FootprintView() {
                         Equivalent to driving an average petrol car for{' '}
                         <strong>{insights.impact.milesDriven} miles</strong>.
                       </p>
-                      <p className="text-[10px] text-muted-foreground mt-1 text-right">
+                      <p className="text-[12px] text-muted-foreground mt-1 text-right">
                         Source:{' '}
                         <a href={DESNZ_2025_SOURCE_URL} target="_blank" rel="noopener noreferrer">
                           DESNZ/DEFRA 2025, average petrol car: 0.26187 kg CO₂e/mile
@@ -954,7 +954,7 @@ export function FootprintView() {
                           <p className="text-lg font-bold font-mono tabular-nums text-foreground">
                             {insights.impact.smartphonesCharged}
                           </p>
-                          <p className="text-[10px] text-muted-foreground uppercase tracking-wide">
+                          <p className="text-[12px] text-muted-foreground uppercase tracking-wide">
                             Phone Charges
                           </p>
                         </div>
@@ -981,7 +981,7 @@ export function FootprintView() {
                           <p className="text-lg font-bold font-mono tabular-nums text-foreground">
                             {insights.impact.kettlesBoiled}
                           </p>
-                          <p className="text-[10px] text-muted-foreground uppercase tracking-wide">
+                          <p className="text-[12px] text-muted-foreground uppercase tracking-wide">
                             Kettles Boiled
                           </p>
                         </div>

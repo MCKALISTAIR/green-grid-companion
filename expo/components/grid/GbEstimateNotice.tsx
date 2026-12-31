@@ -43,7 +43,7 @@ export function GbEstimateNotice({
           <Text accessibilityRole="header" className="font-semi text-[17px] leading-[22px]">
             {ESTIMATE_COPY.title}
           </Text>
-          <Text className="text-[15px] leading-[21px] text-muted-foreground">{ESTIMATE_COPY.body(asOf, regional)}</Text>
+          <Text className="text-[16px] leading-[21px] text-muted-foreground">{ESTIMATE_COPY.body(asOf, regional)}</Text>
           <Text className="text-[12px] leading-[17px] text-muted-foreground">{ESTIMATE_COPY.attribution(new Date(asOf).getFullYear())}</Text>
         </View>
       </View>

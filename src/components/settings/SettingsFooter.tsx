@@ -95,7 +95,7 @@ export function SettingsFooter({ isLinked, unlocked, onVersionClick }: SettingsF
         {unlocked && (
           <Badge
             variant="outline"
-            className="text-[10px] border-amber-500 text-amber-500 gap-1 mt-1 animate-in fade-in zoom-in"
+            className="text-[12px] border-amber-500 text-amber-500 gap-1 mt-1 animate-in fade-in zoom-in"
           >
             <Construction className="w-3 h-3" />
             Director mode

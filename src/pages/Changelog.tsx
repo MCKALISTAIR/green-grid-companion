@@ -254,7 +254,7 @@ export default function Changelog() {
                       {index === 0 && (
                         <Badge
                           variant="outline"
-                          className="bg-primary/10 text-primary border-primary/20 text-[10px]"
+                          className="bg-primary/10 text-primary border-primary/20 text-[12px]"
                         >
                           Latest
                         </Badge>
@@ -274,7 +274,7 @@ export default function Changelog() {
                         <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                           <Badge
                             variant="outline"
-                            className={`${config.color} text-[10px] px-1.5 py-0 h-5 shrink-0 mt-0.5`}
+                            className={`${config.color} text-[12px] px-1.5 py-0 h-5 shrink-0 mt-0.5`}
                           >
                             <Icon className="w-3 h-3 mr-1" />
                             {config.label}

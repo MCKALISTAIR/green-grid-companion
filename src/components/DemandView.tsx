@@ -241,7 +241,7 @@ export function DemandView() {
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-medium text-muted-foreground">Grid Frequency</p>
                       {typeof gridFrequency === 'number' && !isNaN(gridFrequency) && (
-                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-primary/10 text-primary">
+                        <span className="text-[12px] font-medium px-1.5 py-0.5 rounded-md bg-primary/10 text-primary">
                           LIVE
                         </span>
                       )}
@@ -406,7 +406,7 @@ export function DemandView() {
                           </div>
                           {categoryLabel && !isZero && (
                             <div className="flex items-center gap-1">
-                              <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                              <span className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
                                 {categoryLabel}
                               </span>
                             </div>
@@ -430,7 +430,7 @@ export function DemandView() {
                             source.trend &&
                             source.trend !== 'stable' && (
                               <span
-                                className={`text-[10px] tabular-nums ${source.trend === 'up' ? 'text-primary' : 'text-destructive'}`}
+                                className={`text-[12px] tabular-nums ${source.trend === 'up' ? 'text-primary' : 'text-destructive'}`}
                               >
                                 ({source.trend === 'up' ? '+' : ''}
                                 {(source.perc - source.previousPerc).toFixed(1)})

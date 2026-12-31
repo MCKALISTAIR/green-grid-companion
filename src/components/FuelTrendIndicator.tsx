@@ -40,7 +40,7 @@ export function FuelTrendIndicator({
 
   const diff = Math.abs(currentPerc - previousPerc).toFixed(1);
   const iconSize = size === 'sm' ? 'w-3 h-3' : 'w-4 h-4';
-  const textSize = size === 'sm' ? 'text-[10px]' : 'text-xs';
+  const textSize = size === 'sm' ? 'text-[12px]' : 'text-xs';
 
   return (
     <AnimatePresence>

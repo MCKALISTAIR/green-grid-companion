@@ -168,13 +168,13 @@ export function NowOrWaitDecision({ intensity, forecast, lastUpdated }: NowOrWai
               {voiced.headline}
             </h2>
             {isUseNow && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-intensity-very-low/20 text-intensity-very-low-text">
+              <span className="inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-intensity-very-low/20 text-intensity-very-low-text">
                 <Leaf className="w-3 h-3" />
                 {isAnyTimePlan(decision) ? 'Any time' : 'Now'}
               </span>
             )}
             {!isUseNow && countdown && (
-              <span className="text-[10px] font-semibold tabular-nums px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
+              <span className="text-[12px] font-semibold tabular-nums px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground">
                 {countdown}
               </span>
             )}

@@ -46,7 +46,7 @@ export function SettingsDataSyncSection({
               {isOffline && (
                 <Badge
                   variant="secondary"
-                  className="text-[10px] bg-amber-100 text-amber-800 border-amber-200"
+                  className="text-[12px] bg-amber-100 text-amber-800 border-amber-200"
                 >
                   Offline
                 </Badge>

@@ -326,5 +326,5 @@ const styles = StyleSheet.create({
   },
   labelLeft: { left: space.margin },
   labelRight: { right: space.margin },
-  labelText: { fontSize: 15, fontWeight: "600" },
+  labelText: { fontSize: 16, fontWeight: "600" },
 });

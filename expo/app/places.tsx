@@ -25,7 +25,7 @@ export default function PlacesScreen() {
     >
       <View style={readable} className="px-margin">
         <View className="flex-row items-center pb-item">
-          <Text className="flex-1 font-display text-[28px] leading-[34px]">Your places</Text>
+          <Text className="flex-1 font-semi text-[28px] leading-[34px]">Your places</Text>
           <Button variant="ghost" onPress={() => router.back()}>
             Done
           </Button>

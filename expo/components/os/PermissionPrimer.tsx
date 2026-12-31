@@ -31,7 +31,7 @@ export function PermissionPrimer({ open, symbol, title, body, onContinue, onClos
         style={{ paddingBottom: insets.bottom + space.group, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderColor: c.border }}
       >
         <SymbolView {...symbolProps(symbol)} size={46} tintColor={c.primary} />
-        <Text className="text-center font-bold text-[22px]">{title}</Text>
+        <Text className="text-center font-semi text-[22px]">{title}</Text>
         <Text className="pb-item text-center text-[17px] leading-[24px] text-muted-foreground">{body}</Text>
         <Button
           className="min-h-[52px] self-stretch"

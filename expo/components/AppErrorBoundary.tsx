@@ -21,11 +21,11 @@ export function AppErrorBoundary({ error, retry }: ErrorBoundaryProps) {
     >
       <Text
         accessibilityRole="header"
-        style={{ fontSize: 22, fontWeight: '700', color: c.foreground, textAlign: 'center' }}
+        style={{ fontSize: 22, fontWeight: '600', color: c.foreground, textAlign: 'center' }}
       >
         Something went wrong
       </Text>
-      <Text style={{ fontSize: 15, color: c.mutedForeground, textAlign: 'center' }}>
+      <Text style={{ fontSize: 16, color: c.mutedForeground, textAlign: 'center' }}>
         GridSense hit a problem on this screen. You can try again.
       </Text>
       {__DEV__ ? (

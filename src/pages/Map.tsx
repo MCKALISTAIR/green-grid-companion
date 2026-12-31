@@ -309,7 +309,7 @@ export default function MapPage() {
                               </div>
                               <div>
                                 <h2 className="font-semibold text-sm">{region.shortname}</h2>
-                                <div className="relative overflow-hidden text-[10px] inline-flex items-center px-1.5 py-0.5 rounded-full mt-0.5">
+                                <div className="relative overflow-hidden text-[12px] inline-flex items-center px-1.5 py-0.5 rounded-full mt-0.5">
                                   <span
                                     aria-hidden="true"
                                     className={`absolute inset-0 ${getIntensityColor(region.intensity.index)} opacity-20`}
@@ -354,7 +354,7 @@ export default function MapPage() {
                                 <div className="text-xl font-bold font-mono tabular-nums">
                                   {region.intensity.forecast}
                                 </div>
-                                <div className="text-[10px] text-muted-foreground">gCO₂/kWh</div>
+                                <div className="text-[12px] text-muted-foreground">gCO₂/kWh</div>
                               </div>
                             </div>
                           </Card>
