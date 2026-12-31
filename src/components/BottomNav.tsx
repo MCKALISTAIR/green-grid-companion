@@ -1,6 +1,6 @@
 import { useLocation } from '@/lib/router-compat';
 import { useTransitionNavigate } from '@/hooks/useTransitionNavigate';
-import { Home, Trophy, CalendarDays, Settings2, History } from 'lucide-react';
+import { Home, Trophy, CalendarDays, History } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, type Transition } from 'framer-motion';
 import { useHaptics } from '@/hooks/useHaptics';
@@ -25,12 +25,12 @@ type TabDef = {
 };
 
 /** One active accent (primary green) — art direction: no rainbow Lucide docks. */
+// History and Rank stay until Alistair decides. Drop either one by deleting its line.
 const TABS: TabDef[] = [
   { id: 'home', path: '/', label: 'Home', Icon: Home },
   { id: 'plan', path: '/planner', label: 'Plan', Icon: CalendarDays, tour: 'nav-plan' },
   { id: 'history', path: '/history', label: 'History', Icon: History, tour: 'nav-history' },
   { id: 'rank', path: '/map', label: 'Rank', Icon: Trophy, tour: 'nav-rank' },
-  { id: 'settings', path: '/settings', label: 'Settings', Icon: Settings2 },
 ];
 
 export function BottomNav({ onHomeClick }: BottomNavProps) {
@@ -60,7 +60,10 @@ export function BottomNav({ onHomeClick }: BottomNavProps) {
   return (
     <div id="bottom-nav" className="fixed bottom-0 left-0 right-0 z-50 pointer-events-none">
       <div className="pointer-events-auto nav-dock max-w-md mx-auto" data-testid="bottom-nav">
-        <div className="grid grid-cols-5 h-[3.85rem] px-1.5">
+        <div
+          className="grid h-[3.85rem] px-1.5"
+          style={{ gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))` }}
+        >
           {TABS.map(({ id, path, label, Icon, tour }) => {
             const active = isActive(path);
             return (

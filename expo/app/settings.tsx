@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
@@ -97,6 +98,15 @@ export default function SettingsScreen() {
         }}
       >
         <View style={readable}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+            className="mx-margin min-h-[44px] min-w-[44px] flex-row items-center gap-inline self-start active:opacity-70"
+          >
+            <SymbolView {...symbolProps("chevron.left")} size={18} tintColor={c.primary} />
+            <Text className="text-[17px] text-primary">Back</Text>
+          </Pressable>
           <Text className="px-margin font-semi text-[28px] leading-[34px]">Settings</Text>
 
           <Text className="px-margin pb-stack pt-group font-semi text-[20px]">Your places</Text>

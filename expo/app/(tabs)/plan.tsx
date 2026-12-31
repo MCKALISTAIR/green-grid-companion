@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Platform, Pressable, RefreshControl, ScrollView, Text as RNText, View } from "react-native";
 
 import { LoadFailed } from "@/components/grid/LoadFailed";
+import { ProfileButton } from "@/components/grid/ProfileButton";
 import { SavedNotice } from "@/components/grid/SavedNotice";
 import { hasSlots } from "@/lib/gridStatus";
 import { Tape, TapeSkeleton } from "@/components/grid/Tape";
@@ -93,9 +94,12 @@ export default function PlanScreen() {
         refreshControl={<RefreshControl refreshing={forecast.refreshing} onRefresh={() => void forecast.refresh()} tintColor={c.mutedForeground} />}
       >
         <View style={readable}>
-          <View className="px-margin">
-            <Text className="font-semi text-[28px] leading-[34px]">Plan</Text>
-            <Text className="text-[16px] text-muted-foreground">{`Cleanest start for ${choicePhrase(chosen)} in ${area.regionName}${finishBy ? `, done by ${finishBy}` : ""}`}</Text>
+          <View className="flex-row items-start px-margin">
+            <View className="flex-1">
+              <Text className="font-semi text-[28px] leading-[34px]">Plan</Text>
+              <Text className="text-[16px] text-muted-foreground">{`Cleanest start for ${choicePhrase(chosen)} in ${area.regionName}${finishBy ? `, done by ${finishBy}` : ""}`}</Text>
+            </View>
+            <ProfileButton />
           </View>
 
           {forecast.stale && slots.length > 0 ? (

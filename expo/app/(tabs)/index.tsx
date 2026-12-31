@@ -5,6 +5,7 @@ import { Pressable, RefreshControl, ScrollView, Text as RNText, View } from "rea
 
 import { GbEstimateNotice } from "@/components/grid/GbEstimateNotice";
 import { LoadFailed } from "@/components/grid/LoadFailed";
+import { ProfileButton } from "@/components/grid/ProfileButton";
 import { Mix, MixSkeleton } from "@/components/grid/Mix";
 import { SavedNotice } from "@/components/grid/SavedNotice";
 import { Tape, TapeSkeleton } from "@/components/grid/Tape";
@@ -106,6 +107,7 @@ export default function NowScreen() {
                 <SymbolView {...symbolProps("chevron.down")} size={14} tintColor={band ? onBand.soft : c.mutedForeground} />
               </Pressable>
               <View className="flex-1" />
+              <ProfileButton tint={band ? onBand.ink : undefined} />
               {reading && band && !estimate ? (
                 <Pressable
                   accessibilityRole="button"
