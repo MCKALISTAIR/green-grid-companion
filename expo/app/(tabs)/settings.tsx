@@ -104,12 +104,12 @@ export default function SettingsScreen() {
             <PlaceRows editable compact={short} />
           </View>
 
-          <Text className={`px-margin pb-item ${short ? "pt-inline" : "pt-group"} font-semi text-[20px]`}>Add a place</Text>
+          <Text className={`px-margin pb-item pt-group font-semi text-[20px]`}>Add a place</Text>
           <View className="px-margin">
             <AreaEntry />
           </View>
 
-          <Text className={`px-margin pb-stack ${short ? "pt-inline" : "pt-group"} font-semi text-[20px]`}>Alerts</Text>
+          <Text className={`px-margin pb-stack pt-group font-semi text-[20px]`}>Alerts</Text>
           <View className="gap-stack px-margin">
             <Toggle
               label="Clean power alerts"
