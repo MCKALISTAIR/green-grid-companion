@@ -25,6 +25,7 @@ import {
   dayWord,
   deadlineAfter,
   durationLabel,
+  nothingCleanerCopy,
   planChoice,
   savingPercent,
   sharePlanText,
@@ -111,7 +112,7 @@ export default function PlanScreen() {
                 {startsNow
                   ? finishBy
                     ? `Nothing cleaner is forecast that finishes by ${finishBy}.`
-                    : "Nothing cleaner is forecast in the next two days."
+                    : nothingCleanerCopy(slots, nowMs)
                   : saving > 0
                     ? `${saving}% less carbon than starting now.`
                     : "About the same carbon as starting now."}

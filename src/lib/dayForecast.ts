@@ -1,5 +1,5 @@
 import type { ForecastData } from '@/lib/carbonApi';
-import { LONDON_TZ, londonDateKey } from '@/lib/londonTime';
+import { LONDON_TZ, londonDateKey, formatLondonTime, londonDayLabel } from '@/lib/londonTime';
 import { classifySpread, type SpreadKind } from '@/lib/forecastWindows';
 
 /**
@@ -160,4 +160,23 @@ export function getDailyStats(forecast: ForecastData[], now: Date = new Date()):
   });
 
   return result.sort((x, y) => x.date.localeCompare(y.date));
+}
+
+/**
+ * Heading for the overview cards. "48-Hour Overview" only when the forecast still ahead runs on for
+ * 48 hours from the half hour in progress; otherwise it names when the forecast runs out, such as
+ * "Forecast until 23:30". NESO's regional forecast can stop well short of 48 hours.
+ */
+export function overviewHeading(forecast: ForecastData[], now: Date = new Date()): string {
+  const nowMs = now.getTime();
+  const ahead = forecast.filter(
+    (s) => Number.isFinite(Date.parse(s.to)) && Date.parse(s.to) > nowMs,
+  );
+  if (ahead.length === 0) return '48-Hour Overview';
+  const start = Math.min(...ahead.map((s) => Date.parse(s.from)));
+  const end = Math.max(...ahead.map((s) => Date.parse(s.to)));
+  if (end - start >= 48 * 60 * 60_000) return '48-Hour Overview';
+  const endDate = new Date(end);
+  const day = londonDayLabel(endDate, now);
+  return `Forecast until ${day ? `${day} ` : ''}${formatLondonTime(endDate)}`;
 }

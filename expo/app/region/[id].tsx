@@ -13,7 +13,7 @@ import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { useNow } from "@/components/native";
 import { getGridForecast, getGridNow } from "@/lib/api.gen";
-import { bandLabel, toBand, upcoming } from "@/lib/grid";
+import { bandLabel, forecastHeading, forecastTapeLabel, toBand, upcoming } from "@/lib/grid";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { chooseArea, useSaved } from "@/lib/store";
@@ -115,9 +115,9 @@ export default function RegionScreen() {
 
           {unavailable && day.length === 0 ? null : (
             <>
-              <Text className="px-margin pb-item pt-group font-bold text-[22px]">Next 24 hours</Text>
+              <Text className="px-margin pb-item pt-group font-bold text-[22px]">{forecastHeading(day, nowMs)}</Text>
               {day.length > 0 ? (
-                <Tape slots={day} accessibilityLabel={`Forecast for ${name} over the next 24 hours.`} />
+                <Tape slots={day} accessibilityLabel={forecastTapeLabel(day, nowMs, name)} />
               ) : forecast.failed ? (
                 <LoadFailed what="the forecast" kind={forecast.failure} onRetry={forecast.retry} retrying={forecast.retrying} />
               ) : (

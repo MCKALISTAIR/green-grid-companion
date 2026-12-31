@@ -18,9 +18,12 @@ import {
   bestWindow,
   cleanestHourAhead,
   cleanestLabel,
+  cleanestNowCopy,
   clock,
   dayInSentence,
   dayWord,
+  forecastHeading,
+  forecastTapeLabel,
   deadlineAfter,
   planChoice,
   shareReadingText,
@@ -135,7 +138,7 @@ export default function NowScreen() {
                 {ahead && !estimate && !now.stale ? (
                   <RNText style={{ fontFamily: fonts.semi, fontSize: 17, lineHeight: 24, color: onBand.ink, marginTop: space.stack }}>
                     {ahead.startIndex === 0
-                      ? "This is the cleanest hour of the next 24."
+                      ? cleanestNowCopy(day, nowMs)
                       : `Cleanest hour ahead: ${dayInSentence(ahead.start, nowMs)} ${clock(ahead.start)} to ${clock(ahead.end)}`}
                   </RNText>
                 ) : null}
@@ -173,13 +176,13 @@ export default function NowScreen() {
           {unavailable ? <LoadFailed what="the grid reading" kind={now.failure} onRetry={retryAll} retrying={now.retrying} /> : null}
 
           {unavailable && day.length === 0 ? null : (
-            <Text className="px-margin pb-item pt-group font-bold text-[22px]">Next 24 hours</Text>
+            <Text className="px-margin pb-item pt-group font-bold text-[22px]">{forecastHeading(day, nowMs)}</Text>
           )}
           {day.length > 0 ? (
             <Tape
               slots={day}
               accessibilityLabel={
-                cleanest ? `Forecast for the next 24 hours. Cleanest from ${dayInSentence(cleanest.start, nowMs)} ${clock(cleanest.start)}.` : "Forecast for the next 24 hours."
+                cleanest ? `${forecastTapeLabel(day, nowMs)} Cleanest from ${dayInSentence(cleanest.start, nowMs)} ${clock(cleanest.start)}.` : forecastTapeLabel(day, nowMs)
               }
             />
           ) : unavailable ? null : forecast.failed ? (
