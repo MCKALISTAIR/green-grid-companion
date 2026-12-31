@@ -3,7 +3,7 @@ import { ForecastData } from '@/lib/carbonApi';
 import { Card } from '@/components/ui/card';
 import { TrendingDown, TrendingUp, Activity } from 'lucide-react';
 import { motion, type Variants } from 'framer-motion';
-import { getDailyStats } from '@/lib/dayForecast';
+import { getDailyStats, overviewHeading } from '@/lib/dayForecast';
 
 interface ForecastSummaryProps {
   forecast: ForecastData[];
@@ -95,7 +95,7 @@ export function ForecastSummary({
   return (
     <div className="space-y-3">
       <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
-        <span>📅</span> 48-Hour Overview
+        <span>📅</span> {overviewHeading(forecast)}
       </h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

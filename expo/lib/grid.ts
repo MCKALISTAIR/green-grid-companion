@@ -323,3 +323,62 @@ export function cleanestLabel(choice: PlanChoice): string {
   const length = `Cleanest ${durationLabel(choice.halfHours)}`;
   return choice.id === CUSTOM_ID ? length : `${length} for the ${choice.name.toLowerCase()}`;
 }
+
+const HOUR = 60 * 60 * 1000;
+
+/**
+ * When the forecast in hand runs out: the end of its last slot, or null when there are no slots.
+ * NESO's regional forecast can stop well short of 24 or 48 hours, so copy that names a window uses this.
+ */
+export function forecastEnd(slots: readonly Slot[]): string | null {
+  let end: string | null = null;
+  for (const s of slots) {
+    if (end === null || Date.parse(s.to) > Date.parse(end)) end = s.to;
+  }
+  return end;
+}
+
+/** True when the slots run on for at least `hours` from the first slot's start, so a "next N hours" claim holds. */
+export function forecastCoversHours(slots: readonly Slot[], hours: number): boolean {
+  const end = forecastEnd(slots);
+  if (end === null) return false;
+  let start = Infinity;
+  for (const s of slots) start = Math.min(start, Date.parse(s.from));
+  return Date.parse(end) - start >= hours * HOUR;
+}
+
+/** The forecast's end as it reads after "until": "23:30", "tomorrow 01:00" or "Friday 01:00". */
+export function forecastEndLabel(slots: readonly Slot[], nowMs: number): string | null {
+  const end = forecastEnd(slots);
+  if (end === null) return null;
+  const day = dayInSentence(end, nowMs);
+  return day === "today" ? clock(end) : `${day} ${clock(end)}`;
+}
+
+/** Plan, when starting now is best: names the two days only when the forecast really covers them. */
+export function nothingCleanerCopy(slots: readonly Slot[], nowMs: number): string {
+  const label = forecastEndLabel(slots, nowMs);
+  if (label === null || forecastCoversHours(slots, 48)) return "Nothing cleaner is forecast in the next two days.";
+  return `Nothing cleaner is forecast until ${label}.`;
+}
+
+/** Now, when this hour is the cleanest: names the next 24 hours only when the forecast really covers them. */
+export function cleanestNowCopy(daySlots: readonly Slot[], nowMs: number): string {
+  const label = forecastEndLabel(daySlots, nowMs);
+  if (label === null || forecastCoversHours(daySlots, 24)) return "This is the cleanest hour of the next 24.";
+  return `This is the cleanest hour until ${label}.`;
+}
+
+/** Heading over the forecast tape: "Next 24 hours", or "Forecast until 23:30" when the forecast stops sooner. */
+export function forecastHeading(daySlots: readonly Slot[], nowMs: number): string {
+  const label = forecastEndLabel(daySlots, nowMs);
+  if (label === null || forecastCoversHours(daySlots, 24)) return "Next 24 hours";
+  return `Forecast until ${label}`;
+}
+
+/** Spoken label for the forecast tape, matching `forecastHeading`. */
+export function forecastTapeLabel(daySlots: readonly Slot[], nowMs: number, subject?: string): string {
+  const heading = forecastHeading(daySlots, nowMs);
+  if (heading === "Next 24 hours") return subject ? `Forecast for ${subject} over the next 24 hours.` : "Forecast for the next 24 hours.";
+  return subject ? `Forecast for ${subject} until ${forecastEndLabel(daySlots, nowMs)}.` : `${heading}.`;
+}

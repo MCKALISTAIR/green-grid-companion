@@ -3,6 +3,7 @@ import type { ForecastData } from '@/lib/carbonApi';
 import { getRegionalHistoryAndForecast } from '@/lib/carbonApi';
 import {
   getDailyStats,
+  overviewHeading,
   londonDayBounds,
   londonWallTimeToInstant,
   SLOT_MS,
@@ -168,5 +169,45 @@ describe('London day bucketing and DST', () => {
       NOW,
     );
     expect(days.map((d) => d.date)).toEqual(['2026-03-29']);
+  });
+});
+
+describe('overviewHeading names only the window the forecast covers', () => {
+  const halfHours = (startIso: string, count: number): ForecastData[] =>
+    Array.from({ length: count }, (_, i) => {
+      const from = new Date(Date.parse(startIso) + i * SLOT_MS);
+      return {
+        from: from.toISOString(),
+        to: new Date(from.getTime() + SLOT_MS).toISOString(),
+        intensity: { forecast: 50, index: 'low' },
+      } as ForecastData;
+    });
+
+  it('keeps "48-Hour Overview" when the forecast ahead covers 48 hours', () => {
+    // 18:00 to 18:00 two days later: 96 half hours.
+    expect(
+      overviewHeading(halfHours('2026-12-31T18:00:00Z', 96), new Date('2026-12-31T18:10:00Z')),
+    ).toBe('48-Hour Overview');
+  });
+
+  it('names the end time when a regional forecast stops early', () => {
+    // 18:00 to 23:30, as South Scotland's forecast did on the evening of 31 Dec.
+    expect(
+      overviewHeading(halfHours('2026-12-31T18:00:00Z', 11), new Date('2026-12-31T18:10:00Z')),
+    ).toBe('Forecast until 23:30');
+  });
+
+  it('names the day when the forecast ends after midnight', () => {
+    expect(
+      overviewHeading(halfHours('2026-12-31T18:00:00Z', 16), new Date('2026-12-31T18:10:00Z')),
+    ).toBe('Forecast until tomorrow 02:00');
+  });
+
+  it('ignores past slots when measuring how far ahead the forecast runs', () => {
+    const past = halfHours('2026-12-30T18:00:00Z', 48);
+    const ahead = halfHours('2026-12-31T18:00:00Z', 11);
+    expect(overviewHeading([...past, ...ahead], new Date('2026-12-31T18:10:00Z'))).toBe(
+      'Forecast until 23:30',
+    );
   });
 });
