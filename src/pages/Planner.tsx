@@ -1,4 +1,3 @@
-import { createPortal } from 'react-dom';
 import { appStorage } from '@/lib/appStorage';
 import { useState, useEffect, useMemo } from 'react';
 import { useCarbonData } from '@/hooks/useCarbonData';
@@ -9,7 +8,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { createFadeUpVariants, easeOutExpo, stateTransition } from '@/lib/motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useHaptics } from '@/hooks/useHaptics';
-import { ErrorActionButton, ErrorStateCard } from '@/components/errors/ErrorStateCard';
 import { PLANNER_ERROR_COPY } from '@/lib/voice/errorStatesCopy';
 import { readTone } from '@/lib/tone';
 import {
@@ -22,16 +20,7 @@ import {
 } from '@/components/ui/responsive-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  AlertTriangle,
-  WashingMachine,
-  Car,
-  Utensils,
-  Zap,
-  Plus,
-  PenLine,
-  Leaf,
-} from 'lucide-react';
+import { WashingMachine, Car, Utensils, Zap, Plus, PenLine, Leaf } from 'lucide-react';
 import {} from '@/lib/carbonApi';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { cleanWindowReminderId } from '@/lib/notificationIds';
@@ -52,6 +41,7 @@ import {
 } from '@/lib/cleanSchedule';
 import { CleanScheduleCard } from '@/components/planner/CleanScheduleCard';
 import { PlannerForecastStrip } from '@/components/planner/PlannerForecastStrip';
+import { PlannerForecastError } from '@/components/planner/PlannerForecastError';
 import {
   planLoad,
   describeSpan,
@@ -575,39 +565,10 @@ export default function Planner() {
                 exit={{ opacity: 0 }}
                 transition={stateTransition}
               >
-                <ErrorStateCard
-                  testId="planner-error"
-                  role="alert"
-                  tint="amber"
-                  icon={AlertTriangle}
-                  title={PLANNER_ERROR_COPY.title}
+                <PlannerForecastError
                   body={PLANNER_ERROR_COPY.body(selectedAppliance!.name, readTone())}
-                  actions={[{ label: PLANNER_ERROR_COPY.action, onClick: () => void refetch() }]}
+                  onRetry={() => void refetch()}
                 />
-                {/* Short screens (320x568): a sticky Retry above the dock so the primary
-                    action is on screen without scrolling. Portalled: a transformed
-                    ancestor (pull-to-refresh) would otherwise trap position: fixed. */}
-                {createPortal(
-                  <div
-                    data-testid="planner-error-sticky"
-                    style={{
-                      bottom:
-                        'calc(var(--bottom-nav-height) + var(--bottom-nav-gap) + var(--bottom-safe-area) + 28px + 8px)',
-                    }}
-                    className="fixed inset-x-4 z-30 flex items-center justify-between gap-3 rounded-[20px] border border-border/60 bg-white p-2 pl-4 shadow-lg dark:bg-card [@media(min-height:701px)]:hidden"
-                  >
-                    <span className="text-sm font-bold text-foreground">
-                      {PLANNER_ERROR_COPY.title}
-                    </span>
-                    <ErrorActionButton
-                      label={PLANNER_ERROR_COPY.action}
-                      onClick={() => void refetch()}
-                    />
-                  </div>,
-                  document.body,
-                )}
-                {/* Room under the fixed short-screen Retry, so the last content can scroll clear of it. */}
-                <div aria-hidden="true" className="h-[54px] [@media(min-height:701px)]:hidden" />
               </motion.div>
             ) : startNow ? (
               <motion.div
