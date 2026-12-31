@@ -110,10 +110,10 @@ export function AreaEntry({ onChosen, quiet }: AreaEntryProps) {
         accessibilityState={{ disabled: !!busy || empty, busy: busy === "postcode" }}
         disabled={!!busy || empty}
         onPress={() => void submit()}
-        className={`min-h-[52px] flex-row items-center justify-center gap-stack rounded-control bg-primary px-4 active:opacity-80 ${empty ? "opacity-50" : ""}`}
+        className={`min-h-[52px] flex-row items-center justify-center gap-stack rounded-control bg-primary px-4 active:opacity-80 ${empty ? "opacity-50 dark:bg-secondary dark:opacity-100" : ""}`}
       >
         {busy === "postcode" ? <ActivityIndicator color={c.primaryForeground} /> : null}
-        <Text className="font-semi text-[17px] text-primary-foreground">{busy === "postcode" ? "Finding your area" : "Use this postcode"}</Text>
+        <Text className={`font-semi text-[17px] ${empty ? "text-primary-foreground dark:text-muted-foreground" : "text-primary-foreground"}`}>{busy === "postcode" ? "Finding your area" : "Use this postcode"}</Text>
       </Pressable>
       <Pressable
         accessibilityRole="button"
