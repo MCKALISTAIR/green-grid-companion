@@ -2,6 +2,7 @@ import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { ActivityIndicator, Keyboard, Pressable, View } from "react-native";
 
+import { useShortScreen } from "@/lib/layout";
 import { PermissionPrimer } from "@/components/os/PermissionPrimer";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -25,6 +26,9 @@ interface AreaEntryProps {
 export function AreaEntry({ onChosen, quiet }: AreaEntryProps) {
   const c = useThemeColors();
   const toast = useToast();
+  // Short screens (folded Duo) keep 44 pt controls, so the Alerts description stays above the tab bar.
+  const short = useShortScreen();
+  const control = short ? "min-h-[44px]" : "min-h-[52px]";
   const [postcode, setPostcode] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState<"postcode" | "location" | null>(null);
@@ -81,7 +85,7 @@ export function AreaEntry({ onChosen, quiet }: AreaEntryProps) {
   };
 
   return (
-    <View className="gap-item">
+    <View className={short ? "gap-stack" : "gap-item"}>
       <Input
         value={postcode}
         onChangeText={(t) => {
@@ -98,7 +102,7 @@ export function AreaEntry({ onChosen, quiet }: AreaEntryProps) {
         maxLength={12}
         editable={!busy}
         onSubmitEditing={() => void submit()}
-        className="min-h-[52px] text-[17px]"
+        className={`${control} text-[17px]`}
       />
       {problem ? (
         <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-[16px] text-destructive">
@@ -110,7 +114,7 @@ export function AreaEntry({ onChosen, quiet }: AreaEntryProps) {
         accessibilityState={{ disabled: !!busy || empty, busy: busy === "postcode" }}
         disabled={!!busy || empty}
         onPress={() => void submit()}
-        className={`min-h-[52px] flex-row items-center justify-center gap-stack rounded-control bg-primary px-4 active:opacity-80 ${empty ? "opacity-50" : ""}`}
+        className={`${control} flex-row items-center justify-center gap-stack rounded-control bg-primary px-4 active:opacity-80 ${empty ? "opacity-50" : ""}`}
       >
         {busy === "postcode" ? <ActivityIndicator color={c.primaryForeground} /> : null}
         <Text className="font-semi text-[17px] text-primary-foreground">{busy === "postcode" ? "Finding your area" : "Use this postcode"}</Text>
@@ -120,7 +124,7 @@ export function AreaEntry({ onChosen, quiet }: AreaEntryProps) {
         accessibilityState={{ disabled: !!busy || !locationAvailable, busy: busy === "location" }}
         disabled={!!busy || !locationAvailable}
         onPress={() => void askLocation()}
-        className={`min-h-[52px] flex-row items-center justify-center gap-stack rounded-control bg-primary/15 px-4 active:bg-primary/20 ${locationAvailable ? "" : "opacity-50"}`}
+        className={`${control} flex-row items-center justify-center gap-stack rounded-control bg-primary/15 px-4 active:bg-primary/20 ${locationAvailable ? "" : "opacity-50"}`}
       >
         {busy === "location" ? (
           <ActivityIndicator color={c.primary} />

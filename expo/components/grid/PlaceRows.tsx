@@ -1,5 +1,5 @@
 import { SymbolView } from "expo-symbols";
-import { Pressable, View } from "react-native";
+import { Pressable, useWindowDimensions, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
@@ -22,6 +22,8 @@ export function PlaceRows({ onPicked, editable, compact = false }: PlaceRowsProp
   const c = useThemeColors();
   const toast = useToast();
   const { area, places } = useSaved();
+  // On narrow phones the 16 pt detail would wrap "Great Britain" onto its own line, so it starts under the tick column.
+  const narrow = useWindowDimensions().width < 390;
   const rows: Area[] = [GB_AREA, ...places];
 
   return (
@@ -49,7 +51,9 @@ export function PlaceRows({ onPicked, editable, compact = false }: PlaceRowsProp
               </View>
               <View className={compact ? "flex-1 py-inline" : "flex-1 py-stack"}>
                 <Text className={selected ? "font-semi text-[17px]" : "text-[17px]"}>{place.regionName}</Text>
-                <Text className="text-[16px] text-muted-foreground">{detail}</Text>
+                <Text className="text-[16px] text-muted-foreground" style={narrow ? { marginLeft: -36 } : undefined}>
+                  {detail}
+                </Text>
               </View>
             </Pressable>
             {editable && place.regionId !== 0 ? (

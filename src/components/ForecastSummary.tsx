@@ -147,7 +147,7 @@ export function ForecastSummary({
                             <ColumnLabel
                               short="Pred"
                               full="Forecast"
-                              className="text-[12px] text-muted-foreground uppercase scale-90"
+                              className="text-[12px] text-muted-foreground uppercase"
                             />
                           </div>
                           <div className="flex flex-col border-l border-border/30">
@@ -158,7 +158,7 @@ export function ForecastSummary({
                             <ColumnLabel
                               short={day.actualsEstimated ? 'Est' : 'Act'}
                               full={day.actualsEstimated ? 'GridSense estimate' : 'Actual'}
-                              className="text-[12px] text-primary uppercase scale-90"
+                              className="text-[12px] text-primary uppercase"
                             />
                           </div>
                         </div>
@@ -184,7 +184,7 @@ export function ForecastSummary({
                             <ColumnLabel
                               short="Pred"
                               full="Forecast"
-                              className="text-[12px] text-muted-foreground uppercase scale-90"
+                              className="text-[12px] text-muted-foreground uppercase"
                             />
                           </div>
                           <div className="flex flex-col border-l border-border/30">
@@ -195,7 +195,7 @@ export function ForecastSummary({
                             <ColumnLabel
                               short={day.actualsEstimated ? 'Est' : 'Act'}
                               full={day.actualsEstimated ? 'GridSense estimate' : 'Actual'}
-                              className="text-[12px] text-primary uppercase scale-90"
+                              className="text-[12px] text-primary uppercase"
                             />
                           </div>
                         </div>
@@ -221,7 +221,7 @@ export function ForecastSummary({
                             <ColumnLabel
                               short="Pred"
                               full="Forecast"
-                              className="text-[12px] text-muted-foreground uppercase scale-90"
+                              className="text-[12px] text-muted-foreground uppercase"
                             />
                           </div>
                           <div className="flex flex-col border-l border-border/30">
@@ -232,7 +232,7 @@ export function ForecastSummary({
                             <ColumnLabel
                               short={day.actualsEstimated ? 'Est' : 'Act'}
                               full={day.actualsEstimated ? 'GridSense estimate' : 'Actual'}
-                              className="text-[12px] text-primary uppercase scale-90"
+                              className="text-[12px] text-primary uppercase"
                             />
                           </div>
                         </div>
