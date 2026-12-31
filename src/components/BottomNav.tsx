@@ -58,6 +58,17 @@ export function BottomNav({ onHomeClick }: BottomNavProps) {
 
   return (
     <div id="bottom-nav" className="fixed bottom-0 left-0 right-0 z-50 pointer-events-none">
+      {/* Short fade from 28px above the dock to the page background at the dock's top, so content scrolling under it does not look cut off. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0"
+        style={{
+          height:
+            'calc(var(--bottom-nav-height) + var(--bottom-nav-gap) + var(--bottom-safe-area) + 28px)',
+          background:
+            'linear-gradient(to bottom, transparent, hsl(var(--background)) 28px, hsl(var(--background)))',
+        }}
+      />
       <div className="pointer-events-auto nav-dock max-w-md mx-auto" data-testid="bottom-nav">
         <div
           className="grid h-[3.85rem] px-1.5"

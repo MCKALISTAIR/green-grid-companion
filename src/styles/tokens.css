@@ -453,7 +453,7 @@
     --bottom-nav-gap: 12px;
     --bottom-safe-area: env(safe-area-inset-bottom, 0px);
     --bottom-content-inset: calc(
-      var(--bottom-nav-height) + 2px + var(--bottom-nav-gap) + var(--bottom-safe-area) + 1rem
+      var(--bottom-nav-height) + 2px + var(--bottom-nav-gap) + var(--bottom-safe-area) + 2rem
     );
   }
 
